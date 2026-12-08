@@ -3,11 +3,15 @@ import { IntakeAnalysisResult } from "../intake/types";
 
 export const CaseCategorySchema = z.enum([
   "labor",
+  "criminal_safety",
   "consumer_digital",
   "tenancy_contract",
   "finance_loans",
   "family_inheritance",
   "property_land",
+  "traffic_accident",
+  "public_admin",
+  "tax_business",
   "general_dispute",
 ]);
 

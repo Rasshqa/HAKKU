@@ -1,10 +1,15 @@
-/// Kategori sengketa yang dideteksi otomatis
+/// Kategori sengketa & hukum di Indonesia yang dideteksi otomatis
 enum DisputeCategory {
   labor('labor', 'Ketenagakerjaan'),
-  digitalScam('digital_scam', 'Penipuan Digital'),
-  tenancyContract('tenancy_contract', 'Sewa-Menyewa'),
-  consumerDispute('consumer_dispute', 'Sengketa Konsumen'),
-  generalCivil('general_civil', 'Perdata Umum'),
+  criminalSafety('criminal_safety', 'Pidana & Keamanan Jiwa'),
+  digitalScam('digital_scam', 'Siber, ITE & Penipuan Digital'),
+  tenancyContract('tenancy_contract', 'Sewa-Menyewa & Kontrak'),
+  consumerDispute('consumer_dispute', 'Konsumen & Pinjol/Fintech'),
+  familyInheritance('family_inheritance', 'Keluarga, Perkawinan & Waris'),
+  propertyLand('property_land', 'Pertanahan & Properti'),
+  trafficAccident('traffic_accident', 'Lalu Lintas & Kecelakaan'),
+  publicAdmin('public_admin', 'Administrasi Negara & Layanan Publik'),
+  generalCivil('general_civil', 'Perdata Umum & Bisnis'),
   other('other', 'Lainnya');
 
   final String code;
@@ -68,10 +73,41 @@ class IntakeEngine {
     'senjata',
     'pisau',
     'dianiaya',
+    'penculikan',
+    'diculik',
+    'culik',
+    'sandera',
+    'hilang',
+    'pembunuhan',
+    'pemerkosaan',
+    'perampokan',
   ];
 
   // Kata kunci per kategori (sederhana, tanpa regex kompleks)
   static const Map<DisputeCategory, List<String>> _categoryKeywords = {
+    DisputeCategory.criminalSafety: [
+      'penculikan',
+      'diculik',
+      'culik',
+      'sandera',
+      'disekap',
+      'kekerasan',
+      'dipukul',
+      'dianiaya',
+      'kdrt',
+      'diancam',
+      'ancaman',
+      'pemerasan',
+      'pencurian',
+      'dicuri',
+      'perampokan',
+      'pembunuhan',
+      'penganiayaan',
+      'pelecehan',
+      'pidana',
+      'polisi',
+      'lapor polisi',
+    ],
     DisputeCategory.labor: [
       'phk',
       'pecat',
@@ -124,6 +160,78 @@ class IntakeEngine {
       'refund',
       'garansi',
       'return',
+      'pinjol',
+      'pinjaman online',
+      'ojk',
+      'debt collector',
+      'bunga',
+      'fintech',
+    ],
+    DisputeCategory.familyInheritance: [
+      'cerai',
+      'perceraian',
+      'nafkah',
+      'hak asuh',
+      'anak',
+      'waris',
+      'warisan',
+      'harta gono gini',
+      'nikah',
+      'pernikahan',
+      'suami',
+      'istri',
+      'talak',
+    ],
+    DisputeCategory.propertyLand: [
+      'tanah',
+      'sertifikat',
+      'shm',
+      'hgb',
+      'sengketa tanah',
+      'penyerobotan',
+      'rumah',
+      'properti',
+      'developer',
+      'ajb',
+      'ppjb',
+      'bpn',
+    ],
+    DisputeCategory.trafficAccident: [
+      'kecelakaan',
+      'tabrak',
+      'tabrak lari',
+      'tilang',
+      'lalu lintas',
+      'laka lantas',
+      'sim',
+      'stnk',
+      'jasa raharja',
+    ],
+    DisputeCategory.publicAdmin: [
+      'ptun',
+      'maladministrasi',
+      'ombudsman',
+      'asn',
+      'pns',
+      'pemda',
+      'izin',
+      'kelurahan',
+      'kecamatan',
+      'pelayanan publik',
+      'ktp',
+      'bansos',
+    ],
+    DisputeCategory.generalCivil: [
+      'hutang',
+      'utang',
+      'piutang',
+      'wanprestasi',
+      'perjanjian',
+      'kontrak',
+      'ganti rugi',
+      'investasi',
+      'kerjasama',
+      'bisnis',
     ],
   };
 
@@ -240,4 +348,186 @@ class IntakeEngine {
         ];
     }
   }
+
+  /// Menghasilkan pertanyaan klarifikasi + rekomendasi jawaban (placeholder) yang dipersonalisasi sesuai kasus
+  static List<ClarifyingQuestion> getPersonalizedQuestions(
+      DisputeCategory category, String story) {
+    final lower = story.toLowerCase();
+    switch (category) {
+      case DisputeCategory.criminalSafety:
+        final isKidnapping = lower.contains('culik') ||
+            lower.contains('sekap') ||
+            lower.contains('hilang') ||
+            lower.contains('sandera');
+        return [
+          ClarifyingQuestion(
+            id: 'location_time',
+            question: isKidnapping
+                ? 'Kapan dan di mana korban terakhir terlihat atau hilang?'
+                : 'Kapan dan di mana peristiwa pidana terjadi?',
+            placeholder: isKidnapping
+                ? 'Contoh: Terakhir terlihat di dekat Stasiun Pasar Minggu, 14.00 WIB'
+                : 'Contoh: Di rumah/kantor pada 5 Des 2026 sekitar pukul 20.00 WIB',
+          ),
+          ClarifyingQuestion(
+            id: 'suspect_relation',
+            question: 'Apakah pelaku dikenal atau ada ciri-ciri khusus?',
+            placeholder: isKidnapping
+                ? 'Contoh: Tidak dikenal, mengendarai mobil minibus hitam plat B...'
+                : 'Contoh: Rekan kerja / tetangga / tidak dikenal, membawa senjata',
+          ),
+          ClarifyingQuestion(
+            id: 'report_status',
+            question: 'Apakah sudah melapor ke Polisi (110) atau mencari bantuan medis/visum?',
+            placeholder: 'Contoh: Belum melapor, baru menyimpan bukti rekaman CCTV & chat',
+          ),
+        ];
+      case DisputeCategory.labor:
+        return [
+          const ClarifyingQuestion(
+            id: 'contract_type',
+            question: 'Apa status kerja Anda (PKWT/Kontrak atau PKWTT/Tetap) & lama bekerja?',
+            placeholder: 'Contoh: Karyawan tetap (PKWTT), masa kerja 3 tahun 4 bulan',
+          ),
+          const ClarifyingQuestion(
+            id: 'salary_impact',
+            question: 'Berapa gaji terakhir dan hak apa yang belum dibayarkan?',
+            placeholder: 'Contoh: Gaji Rp5.500.000/bulan, pesangon & gaji bulan terakhir belum dibayar',
+          ),
+          const ClarifyingQuestion(
+            id: 'bipartite_status',
+            question: 'Apakah sudah ada surat PHK tertulis atau perundingan Bipartit?',
+            placeholder: 'Contoh: Hanya diberitahu lewat WhatsApp HRD, belum ada perundingan resmi',
+          ),
+        ];
+      case DisputeCategory.digitalScam:
+        return [
+          const ClarifyingQuestion(
+            id: 'platform_channel',
+            question: 'Melalui platform atau rekening bank apa transaksi terjadi?',
+            placeholder: 'Contoh: Transfer BCA ke rekening a.n. Budi via penawaran Instagram',
+          ),
+          const ClarifyingQuestion(
+            id: 'loss_amount',
+            question: 'Berapa total kerugian dan kapan transaksi dilakukan?',
+            placeholder: 'Contoh: Rp3.500.000 pada 2 Desember 2026',
+          ),
+          const ClarifyingQuestion(
+            id: 'evidence_status',
+            question: 'Bukti apa saja yang sudah Anda simpan?',
+            placeholder: 'Contoh: Screenshot chat WhatsApp, bukti transfer m-Banking, profil akun',
+          ),
+        ];
+      case DisputeCategory.tenancyContract:
+        return [
+          const ClarifyingQuestion(
+            id: 'agreement_type',
+            question: 'Apakah ada perjanjian sewa tertulis dan berapa nilai deposit?',
+            placeholder: 'Contoh: Ada kontrak tertulis 1 tahun, deposit Rp2.000.000 ditahan',
+          ),
+          const ClarifyingQuestion(
+            id: 'dispute_trigger',
+            question: 'Apa pelanggaran atau penyebab utama sengketa sewa?',
+            placeholder: 'Contoh: Pemilik kos mengusir sepihak sebelum masa sewa berakhir',
+          ),
+        ];
+      case DisputeCategory.consumerDispute:
+        return [
+          const ClarifyingQuestion(
+            id: 'product_service',
+            question: 'Produk, jasa, atau aplikasi pinjol/fintech apa yang bermasalah?',
+            placeholder: 'Contoh: Barang elektronik rusak saat diterima / penagihan pinjol ilegal',
+          ),
+          const ClarifyingQuestion(
+            id: 'seller_response',
+            question: 'Bagaimana respons penjual/penyedia jasa saat Anda komplain?',
+            placeholder: 'Contoh: Sudah komplain lewat CS tapi ditolak refund tanpa alasan jelas',
+          ),
+        ];
+      case DisputeCategory.familyInheritance:
+        return [
+          const ClarifyingQuestion(
+            id: 'family_issue',
+            question: 'Apa pokok masalah keluarga/waris yang sedang dihadapi?',
+            placeholder: 'Contoh: Pembagian harta waris / gugatan cerai & hak asuh anak',
+          ),
+          const ClarifyingQuestion(
+            id: 'legal_docs',
+            question: 'Dokumen resmi apa yang sudah dimiliki (Buku Nikah, Akta, Surat Wasiat)?',
+            placeholder: 'Contoh: Ada Buku Nikah dan Akta Kelahiran anak, belum ke Pengadilan Agama',
+          ),
+        ];
+      case DisputeCategory.propertyLand:
+        return [
+          const ClarifyingQuestion(
+            id: 'land_cert',
+            question: 'Apa status sertifikat tanah/properti (SHM, HGB, AJB, atau PPJB)?',
+            placeholder: 'Contoh: SHM atas nama orang tua, batas tanah diserobot tetangga',
+          ),
+          const ClarifyingQuestion(
+            id: 'property_action',
+            question: 'Apakah sudah pernah mediasi di kelurahan/BPN?',
+            placeholder: 'Contoh: Sudah mediasi di RT/RW tapi pihak lawan tidak hadir',
+          ),
+        ];
+      case DisputeCategory.trafficAccident:
+        return [
+          const ClarifyingQuestion(
+            id: 'accident_detail',
+            question: 'Kapan dan di mana kecelakaan/masalah lalu lintas terjadi?',
+            placeholder: 'Contoh: Kecelakaan di Jl. Sudirman, pengendara lain kabur (tabrak lari)',
+          ),
+          const ClarifyingQuestion(
+            id: 'police_report',
+            question: 'Apakah sudah ada laporan Laka Lantas atau bukti plat nomor/CCTV?',
+            placeholder: 'Contoh: Sudah catat plat nomor & ada saksi mata di lokasi',
+          ),
+        ];
+      case DisputeCategory.publicAdmin:
+        return [
+          const ClarifyingQuestion(
+            id: 'agency_name',
+            question: 'Instansi pemerintah atau layanan publik mana yang bermasalah?',
+            placeholder: 'Contoh: Dinas Kependudukan / Pemda terkait izin usaha yang dipersulit',
+          ),
+          const ClarifyingQuestion(
+            id: 'admin_timeline',
+            question: 'Sudah berapa lama pengajuan Anda terhambat dan ada bukti tanda terima?',
+            placeholder: 'Contoh: Sudah 2 bulan sejak berkas lengkap diserahkan, ada nomor resi',
+          ),
+        ];
+      case DisputeCategory.generalCivil:
+      case DisputeCategory.other:
+        return [
+          const ClarifyingQuestion(
+            id: 'parties_involved',
+            question: 'Siapa pihak yang terlibat dan apa hubungan hukumnya dengan Anda?',
+            placeholder: 'Contoh: Rekan bisnis yang meminjam dana Rp15 juta dengan perjanjian tertulis',
+          ),
+          const ClarifyingQuestion(
+            id: 'timeline_event',
+            question: 'Kapan kejadian berlangsung dan apa kerugian yang Anda alami?',
+            placeholder: 'Contoh: Jatuh tempo sejak 1 November 2026 namun belum ada pembayaran',
+          ),
+          const ClarifyingQuestion(
+            id: 'steps_taken',
+            question: 'Langkah apa yang sudah Anda lakukan sejauh ini?',
+            placeholder: 'Contoh: Sudah menagih lewat WhatsApp dan mengirim teguran lisan',
+          ),
+        ];
+    }
+  }
+}
+
+/// Pertanyaan klarifikasi dengan rekomendasi jawaban (placeholder) spesifik kasus
+class ClarifyingQuestion {
+  final String id;
+  final String question;
+  final String placeholder;
+
+  const ClarifyingQuestion({
+    required this.id,
+    required this.question,
+    required this.placeholder,
+  });
 }

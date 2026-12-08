@@ -1,10 +1,14 @@
 export type CaseCategory =
   | "labor"
+  | "criminal_safety"
   | "consumer_digital"
   | "tenancy_contract"
   | "finance_loans"
   | "family_inheritance"
   | "property_land"
+  | "traffic_accident"
+  | "public_admin"
+  | "tax_business"
   | "general_dispute";
 
 export type UrgencyLevel = "normal" | "urgent_safety" | "needs_attention";

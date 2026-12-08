@@ -9,11 +9,15 @@ import {
 
 export const CATEGORY_LABELS: Record<CaseCategory, string> = {
   labor: "Ketenagakerjaan & Hubungan Kerja",
+  criminal_safety: "Pidana & Keamanan Jiwa",
   consumer_digital: "Transaksi Digital & Perlindungan Konsumen",
   tenancy_contract: "Sewa Menyewa & Perjanjian Kontrak",
   finance_loans: "Pinjaman & Layanan Keuangan",
   family_inheritance: "Hukum Keluarga & Waris",
   property_land: "Pertanahan & Properti",
+  traffic_accident: "Lalu Lintas & Kecelakaan",
+  public_admin: "Administrasi Negara & Layanan Publik",
+  tax_business: "Pajak, Usaha & HAKI",
   general_dispute: "Sengketa Perdata & Kerugian Umum",
 };
 
@@ -30,6 +34,9 @@ const SAFETY_TRIGGERS = [
   "disekap",
   "penyekapan",
   "diculik",
+  "penculikan",
+  "culik",
+  "sandera",
   "pelecehan fisik",
   "ancaman senjata",
   "dikejar",
@@ -304,6 +311,58 @@ const QUESTION_BANK: Record<CaseCategory, ClarifyingQuestion[]> = {
       ],
     },
   ],
+  criminal_safety: [
+    {
+      id: "criminal_incident_detail",
+      category: "criminal_safety",
+      question: "Kapan dan di mana peristiwa pidana (penculikan/kekerasan/pencurian) terjadi?",
+      helperText: "Catat waktu, lokasi terakhir terlihat, serta ciri-ciri pelaku atau kendaraan.",
+      whyWeAsk: "Informasi lokasi dan waktu sangat krusial bagi Kepolisian (110) untuk melacak CCTV dan menerbitkan Laporan Polisi (LP).",
+      placeholder: "Contoh: Korban terakhir terlihat di Stasiun Pasar Minggu pukul 14.00 WIB, pelaku mengendarai mobil hitam...",
+    },
+    {
+      id: "criminal_report_status",
+      category: "criminal_safety",
+      question: "Apakah sudah ada laporan resmi ke Polisi (110) atau tindakan medis/visum?",
+      helperText: "Visum et Repertum dan Laporan Polisi adalah alat bukti utama dalam KUHAP.",
+      whyWeAsk: "Pasal 184 KUHAP mensyaratkan alat bukti sah (keterangan saksi, ahli/visum, surat, petunjuk) untuk proses penyidikan.",
+      options: [
+        "Belum melapor — baru mengumpulkan bukti awal",
+        "Sudah melapor ke Polisi / memiliki STTLP",
+        "Sedang dalam kondisi darurat & butuh pertolongan segera",
+      ],
+    },
+  ],
+  traffic_accident: [
+    {
+      id: "traffic_chronology",
+      category: "traffic_accident",
+      question: "Bagaimana kronologi kecelakaan/tilang dan apakah ada bukti plat nomor atau CCTV?",
+      helperText: "Sertakan lokasi jalan, waktu kejadian, serta identitas/plat kendaraan lawan.",
+      whyWeAsk: "UU No. 22 Tahun 2009 tentang LLAJ mengatur kewajiban pertolongan korban dan santunan Jasa Raharja.",
+      placeholder: "Contoh: Kecelakaan di Jl. Sudirman, pengendara mobil hitam kabur (tabrak lari), ada saksi mata...",
+    },
+  ],
+  public_admin: [
+    {
+      id: "public_admin_agency",
+      category: "public_admin",
+      question: "Instansi pemerintah mana yang bermasalah dan dokumen apa yang tertahan?",
+      helperText: "Sebutkan nama dinas/lembaga, tanggal pengajuan, dan nomor tanda terima.",
+      whyWeAsk: "UU No. 25/2009 & UU No. 30/2014 memberi hak melapor ke Ombudsman RI atau menggugat ke PTUN atas maladministrasi.",
+      placeholder: "Contoh: Pengajuan izin usaha di Dinas X tertahan 2 bulan tanpa kejelasan meski berkas lengkap...",
+    },
+  ],
+  tax_business: [
+    {
+      id: "tax_business_issue",
+      category: "tax_business",
+      question: "Apa objek sengketa pajak, merek/hak cipta, atau perjanjian usaha Anda?",
+      helperText: "Jelaskan jenis surat ketetapan pajak, merek yang ditiru, atau kontrak kemitraan.",
+      whyWeAsk: "Sengketa pajak dan HAKI memiliki tenggat waktu keberatan resmi (3 bulan sejak surat ketetapan).",
+      placeholder: "Contoh: Merek dagang UMKM saya ditiru pihak lain di marketplace atau keberatan tagihan pajak...",
+    },
+  ],
 };
 
 /**
@@ -386,16 +445,37 @@ export function analyzeUserStory(story: string): IntakeAnalysisResult {
       "rugi", "kerugian", "ingkar janji", "rusak", "perjanjian",
       "uang saya", "ganti rugi", "perbuatan melawan hukum",
     ],
+    criminal_safety: [
+      "penculikan", "diculik", "culik", "sandera", "disekap", "penyekapan",
+      "kekerasan", "dipukul", "penganiayaan", "kdrt", "ancaman", "pemerasan",
+      "pencurian", "perampokan", "pembunuhan", "pidana", "polisi",
+    ],
+    traffic_accident: [
+      "kecelakaan", "tabrak", "tabrak lari", "tilang", "lalu lintas",
+      "laka lantas", "jasa raharja",
+    ],
+    public_admin: [
+      "ptun", "maladministrasi", "ombudsman", "asn", "pns", "pemda",
+      "pelayanan publik", "izin usaha",
+    ],
+    tax_business: [
+      "pajak", "npwp", "merek", "hak cipta", "haki", "paten",
+      "umkm", "kemitraan",
+    ],
   };
 
   const detectedKeywords: string[] = [];
   const scoreMap: Record<CaseCategory, number> = {
     labor: 0,
+    criminal_safety: 0,
     consumer_digital: 0,
     tenancy_contract: 0,
     finance_loans: 0,
     family_inheritance: 0,
     property_land: 0,
+    traffic_accident: 0,
+    public_admin: 0,
+    tax_business: 0,
     general_dispute: 0,
   };
 
@@ -545,7 +625,7 @@ function evaluateScopeAssessment(
     return {
       status: "non_legal",
       headline: "Belum Masuk Klasifikasi Alur Terpandu",
-      reason: "Masalah yang Anda sampaikan mungkin berkaitan dengan hukum atau situasi khusus, namun belum masuk ke dalam klasifikasi perkara yang didukung Alur Terpandu 6 tahap saat ini.",
+      reason: "Masalah yang Anda sampaikan masih bersifat umum dan belum memuat kronologi hukum yang spesifik untuk Alur Pendampingan.",
       guidance: "Alur Terpandu dioptimalkan khusus untuk sengketa ketenagakerjaan (PP 35/2021), penipuan transaksi digital (UU ITE), dan sengketa sewa menyewa. Untuk permasalahan hukum lainnya yang lebih luas atau dinamis, Anda dapat mendiskusikannya langsung di Ruang Wawancara AI bersama Hakki.",
       suggestedAction: "redirect_general",
     };

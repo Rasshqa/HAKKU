@@ -198,6 +198,8 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: HakkuColors.textMain,
+        showCloseIcon: true,
+        closeIconColor: Colors.white,
         contentTextStyle: GoogleFonts.inter(
           fontSize: 13,
           fontWeight: FontWeight.w500,

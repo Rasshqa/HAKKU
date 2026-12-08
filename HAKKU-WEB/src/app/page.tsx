@@ -85,9 +85,6 @@ export default function HomePage() {
             <div className="lg:col-span-7 space-y-6">
               <div className="space-y-2">
                 <div className="w-8 h-1 bg-[#1B365D]" />
-                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1B365D]">
-                  HUKUM × AI × DAMPAK NYATA
-                </p>
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-slate-900 tracking-tight leading-[1.1] text-balance">
@@ -176,7 +173,7 @@ export default function HomePage() {
                     type="submit"
                     className="aether-btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 text-xs font-bold rounded-xl min-touch-target whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <span>Mulai Pendampingan 6 Tahap</span>
+                    <span>Mulai Pendampingan</span>
                     <ArrowRight className="w-4 h-4 text-white" />
                   </button>
                 </div>

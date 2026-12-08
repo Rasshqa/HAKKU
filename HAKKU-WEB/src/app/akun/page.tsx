@@ -199,7 +199,7 @@ export default function AccountPage() {
                 <Scale className="w-5 h-5" />
               </div>
               <span className="text-[10px] font-bold text-brand-muted">
-                6 Tahap
+                Terpandu
               </span>
             </div>
             <h3 className="text-sm font-bold text-brand-text group-hover:text-brand-primary transition-colors">

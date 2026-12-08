@@ -516,6 +516,164 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
       "Besaran ganti rugi imateriil bergantung sepenuhnya pada pertimbangan keyakinan majelis hakim di pengadilan.",
     ],
   },
+  criminal_safety: {
+    id: "src-criminal-safety",
+    title: "UU No. 1 Tahun 2023 (KUHP Baru) & KUHAP",
+    sourceType: "Undang-Undang",
+    issuer: "Pemerintah Republik Indonesia & DPR RI",
+    sourceUrl: "https://peraturan.bpk.go.id/Details/234935/uu-no-1-tahun-2023",
+    legalStatus: "verified_current",
+    verifiedAt: "2026-04-01",
+    category: "criminal_safety",
+    summary:
+      "Mengatur tindak pidana terhadap nyawa, kemerdekaan orang (penculikan/penyekapan), penganiayaan, pengancaman, dan pencurian beserta hak pelapor/korban.",
+    articles: [
+      {
+        articleLabel: "Pasal 450 & 451 UU No. 1 Tahun 2023 (KUHP Baru)",
+        topic: "Penculikan & Penyekapan",
+        officialContent:
+          "Setiap orang yang membawa pergi seseorang dari tempat kediamannya dengan maksud menempatkan di bawah kekuasaannya atau merampas kemerdekaannya diancam pidana penjara berat.",
+        explanation:
+          "Segera hubungi Polisi (110) agar dilakukan pelacakan darurat dan penerbitan Laporan Polisi (LP).",
+      },
+      {
+        articleLabel: "Pasal 184 KUHAP",
+        topic: "Alat Bukti Sah Perkara Pidana",
+        officialContent:
+          "Alat bukti yang sah ialah keterangan saksi, keterangan ahli (termasuk Visum et Repertum), surat, petunjuk, dan keterangan terdakwa.",
+        explanation:
+          "Amankan rekaman CCTV, tangkapan layar ancaman, dan lakukan visum medis di rumah sakit bila ada kekerasan fisik.",
+      },
+    ],
+    actionOptions: [
+      {
+        title: "Lapor Polisi Darurat (110) / SPKT Polres",
+        rationale: "Laporan resmi tindak pidana agar penyidikan dan pelacakan segera berjalan.",
+        preparation: ["Kronologi kejadian", "Ciri pelaku/kendaraan", "Bukti CCTV atau chat"],
+      },
+      {
+        title: "Visum et Repertum & Perlindungan LPSK",
+        rationale: "Minta surat pengantar visum dari Polisi dan ajukan perlindungan saksi/korban.",
+        preparation: ["Identitas korban", "Surat pengantar Polisi", "Rekam medis"],
+      },
+    ],
+    checklist: [
+      { title: "Kronologi waktu & lokasi", description: "Catat waktu, lokasi terakhir terlihat, dan ciri pelaku", required: true },
+      { title: "Bukti visual & digital", description: "Rekaman CCTV, foto luka, atau tangkapan layar ancaman", required: true },
+      { title: "Laporan Polisi (STTLP)", description: "Surat Tanda Terima Laporan Polisi dari SPKT", required: false },
+    ],
+    uncertainties: [
+      "Penetapan tersangka dan penahanan menjadi kewenangan penyidik Kepolisian sesuai KUHAP.",
+    ],
+  },
+  traffic_accident: {
+    id: "src-traffic-accident",
+    title: "UU No. 22 Tahun 2009 tentang Lalu Lintas dan Angkutan Jalan",
+    sourceType: "Undang-Undang",
+    issuer: "Pemerintah Republik Indonesia",
+    sourceUrl: "https://peraturan.bpk.go.id/Details/38654/uu-no-22-tahun-2009",
+    legalStatus: "verified_current",
+    verifiedAt: "2026-04-01",
+    category: "traffic_accident",
+    summary:
+      "Mengatur kewajiban pertolongan korban kecelakaan, tanggung jawab ganti rugi pengemudi, serta klaim santunan Jasa Raharja.",
+    articles: [
+      {
+        articleLabel: "Pasal 231 & 312 UU No. 22 Tahun 2009",
+        topic: "Kewajiban Menghentikan Kendaraan & Menolong Korban",
+        officialContent:
+          "Pengemudi yang terlibat kecelakaan wajib menghentikan kendaraan, memberi pertolongan, dan melaporkan ke Kepolisian terdekat.",
+        explanation:
+          "Pelaku tabrak lari diancam pidana tambahan berat dan tetap wajib mengganti kerugian korban.",
+      },
+    ],
+    actionOptions: [
+      {
+        title: "Laporan Laka Lantas Polres & Klaim Jasa Raharja",
+        rationale: "Dasar resmi pencairan santunan biaya perawatan medis korban kecelakaan.",
+        preparation: ["Foto TKP", "Data plat nomor", "Surat keterangan RS"],
+      },
+    ],
+    checklist: [
+      { title: "Foto lokasi & kendaraan", description: "Foto lokasi, plat nomor kendaraan, dan kerusakan", required: true },
+      { title: "Laporan Unit Laka Lantas", description: "Laporan Polisi Unit Laka Lantas Polres setempat", required: true },
+    ],
+    uncertainties: [
+      "Nilai ganti rugi materiil di luar santunan Jasa Raharja ditentukan berdasarkan kesepakatan atau putusan pengadilan.",
+    ],
+  },
+  public_admin: {
+    id: "src-public-admin",
+    title: "UU No. 25 Tahun 2009 (Pelayanan Publik) & UU No. 30 Tahun 2014",
+    sourceType: "Undang-Undang",
+    issuer: "Pemerintah Republik Indonesia",
+    sourceUrl: "https://peraturan.bpk.go.id/Details/38748/uu-no-25-tahun-2009",
+    legalStatus: "verified_current",
+    verifiedAt: "2026-04-01",
+    category: "public_admin",
+    summary:
+      "Melindungi warga dari maladministrasi, pungli, dan penundaan berlarut oleh instansi pemerintah.",
+    articles: [
+      {
+        articleLabel: "Pasal 18 & 50 UU No. 25 Tahun 2009",
+        topic: "Hak Pengaduan ke Ombudsman RI",
+        officialContent:
+          "Masyarakat berhak mengadukan penyelenggara pelayanan publik yang tidak melaksanakan kewajiban sesuai standar pelayanan.",
+        explanation:
+          "Ombudsman RI berwenang memeriksa instansi pemerintah secara gratis tanpa biaya perkara.",
+      },
+    ],
+    actionOptions: [
+      {
+        title: "Lapor Pengaduan ke Ombudsman RI (137)",
+        rationale: "Jalur pengawasan pelayanan publik atas penundaan berlarut atau maladministrasi.",
+        preparation: ["Tanda terima berkas", "Kronologi penundaan", "Identitas pelapor"],
+      },
+    ],
+    checklist: [
+      { title: "Tanda terima berkas", description: "Tanda terima pengajuan berkas / nomor resi resmi", required: true },
+      { title: "Bukti komunikasi instansi", description: "Bukti komunikasi atau penolakan tertulis instansi", required: false },
+    ],
+    uncertainties: [
+      "Gugatan pembatalan keputusan pejabat ke PTUN memiliki tenggat waktu 90 hari sejak keputusan diterima.",
+    ],
+  },
+  tax_business: {
+    id: "src-tax-business",
+    title: "UU KUP & UU No. 20 Tahun 2016 tentang Merek",
+    sourceType: "Undang-Undang",
+    issuer: "Pemerintah Republik Indonesia",
+    sourceUrl: "https://peraturan.bpk.go.id/Details/37595/uu-no-20-tahun-2016",
+    legalStatus: "verified_current",
+    verifiedAt: "2026-04-01",
+    category: "tax_business",
+    summary:
+      "Mengatur hak keberatan pajak, perlindungan merek/hak cipta UMKM, serta penyelesaian sengketa kemitraan usaha.",
+    articles: [
+      {
+        articleLabel: "Pasal 100 UU No. 20 Tahun 2016",
+        topic: "Pelanggaran Hak Merek",
+        officialContent:
+          "Setiap orang yang dengan tanpa hak menggunakan merek yang sama pada pokoknya atau keseluruhannya dengan merek terdaftar milik pihak lain dipidana dan digugat ganti rugi.",
+        explanation:
+          "Pemilik sertifikat merek terdaftar di DJKI berhak melayangkan somasi dan meminta takedown marketplace.",
+      },
+    ],
+    actionOptions: [
+      {
+        title: "Somasi & Pengajuan Takedown HAKI / Keberatan Pajak",
+        rationale: "Langkah hukum resmi sebelum gugatan niaga atau banding pengadilan pajak.",
+        preparation: ["Sertifikat DJKI / SKP", "Bukti pelanggaran", "Draf somasi"],
+      },
+    ],
+    checklist: [
+      { title: "Sertifikat / SKP", description: "Sertifikat Merek DJKI atau Surat Ketetapan Pajak", required: true },
+      { title: "Bukti pelanggaran", description: "Bukti pelanggaran / perjanjian kemitraan usaha", required: true },
+    ],
+    uncertainties: [
+      "Tenggat pengajuan keberatan pajak adalah 3 bulan sejak tanggal surat ketetapan dikirim.",
+    ],
+  },
 };
 
 /**

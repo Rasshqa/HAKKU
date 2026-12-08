@@ -24,6 +24,7 @@ class _IntakeFlowScreenState extends State<IntakeFlowScreen> {
   final Map<String, String?> _clarifications = {};
   bool _isAnalyzing = false;
   bool _isSaving = false;
+  bool _hasSaved = false;
   bool _restoredFromDraft = false;
 
   static const List<String> _stepTitles = [
@@ -131,6 +132,8 @@ class _IntakeFlowScreenState extends State<IntakeFlowScreen> {
     if (story.length < 20) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
+          duration: Duration(seconds: 3),
+          showCloseIcon: true,
           content: Text('Ceritakan sedikit lebih detail agar kami bisa membantu dengan tepat.'),
         ),
       );
@@ -158,7 +161,7 @@ class _IntakeFlowScreenState extends State<IntakeFlowScreen> {
   }
 
   Future<void> _saveCase() async {
-    if (_analysis == null) return;
+    if (_analysis == null || _isSaving || _hasSaved) return;
 
     setState(() => _isSaving = true);
     HapticFeedback.lightImpact();
@@ -196,28 +199,35 @@ class _IntakeFlowScreenState extends State<IntakeFlowScreen> {
       final syncedCloud = await CaseSyncService.pushCaseToCloud(record);
 
       if (mounted) {
-        setState(() => _isSaving = false);
+        setState(() {
+          _isSaving = false;
+          _hasSaved = true;
+        });
         HapticFeedback.mediumImpact();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
+            duration: const Duration(seconds: 3),
+            showCloseIcon: true,
             content: Text(
               syncedCloud
-                  ? 'Perkara $caseCode tersimpan & tersinkronisasi dengan Web HAKKU.'
-                  : 'Perkara $caseCode tersimpan aman di perangkat (terenkripsi AES-256).',
+                  ? 'Perkara $caseCode tersimpan & tersinkronisasi.'
+                  : 'Perkara $caseCode tersimpan di Kasus Saya.',
             ),
             action: SnackBarAction(
-              label: 'Lihat',
+              label: 'Kasus Saya',
               onPressed: () => context.go('/kasus/$caseCode'),
             ),
           ),
         );
-        context.go('/kasus/$caseCode');
+        context.go('/');
       }
     } catch (e) {
       setState(() => _isSaving = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
+            duration: Duration(seconds: 3),
+            showCloseIcon: true,
             content: Text('Gagal menyimpan. Coba lagi.'),
           ),
         );
@@ -545,17 +555,22 @@ class _ClarificationStep extends StatelessWidget {
           // Kategori terdeteksi
           _DetectedCategory(analysis: analysis),
           const SizedBox(height: 16),
-          // Pertanyaan yang belum diketahui
-          ...analysis.unknownFacts.asMap().entries.map((entry) {
+          // Pertanyaan yang dipersonalisasi sesuai kategori & kronologi kasus
+          ...IntakeEngine.getPersonalizedQuestions(
+                  analysis.category, analysis.originalStory)
+              .asMap()
+              .entries
+              .map((entry) {
             final idx = entry.key;
-            final question = entry.value;
+            final q = entry.value;
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: _ClarificationQuestion(
                 index: idx + 1,
-                question: question,
-                answer: clarifications[question],
-                onAnswer: (ans) => clarifications[question] = ans,
+                question: q.question,
+                placeholder: q.placeholder,
+                answer: clarifications[q.question],
+                onAnswer: (ans) => clarifications[q.question] = ans,
               ),
             );
           }),
@@ -645,12 +660,14 @@ class _DetectedCategory extends StatelessWidget {
 class _ClarificationQuestion extends StatefulWidget {
   final int index;
   final String question;
+  final String placeholder;
   final String? answer;
   final ValueChanged<String?> onAnswer;
 
   const _ClarificationQuestion({
     required this.index,
     required this.question,
+    required this.placeholder,
     required this.answer,
     required this.onAnswer,
   });
@@ -711,8 +728,8 @@ class _ClarificationQuestionState extends State<_ClarificationQuestion> {
           controller: _ctrl,
           maxLines: 2,
           onChanged: widget.onAnswer,
-          decoration: const InputDecoration(
-            hintText: 'Jawaban Anda (atau kosongkan jika tidak tahu)',
+          decoration: InputDecoration(
+            hintText: widget.placeholder,
           ),
         ),
       ],

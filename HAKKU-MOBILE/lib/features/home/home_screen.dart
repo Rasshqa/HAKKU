@@ -407,28 +407,6 @@ class _HomeScreenState extends State<HomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Tagline Atas
-        Row(
-          children: [
-            Container(
-              width: 8,
-              height: 8,
-              decoration: const BoxDecoration(
-                color: HakkuColors.primary,
-                shape: BoxShape.rectangle,
-              ),
-            ),
-            const SizedBox(width: 6),
-            Text(
-              'HUKUM × AI × DAMPAK NYATA',
-              style: GoogleFonts.jetBrainsMono(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.8,
-                color: HakkuColors.textMuted,
-              ),
-            ),
-          ],
-        ),
         const SizedBox(height: 8),
 
         // Headline Tingkat 1
@@ -637,9 +615,9 @@ class _HomeScreenState extends State<HomeScreen> {
           // Aksi Ganda Neo-Brutalis
           Column(
             children: [
-              // Tombol Primer: Mulai Pendampingan 6 Tahap
+              // Tombol Primer: Mulai Pendampingan
               _buildBrutalButton(
-                title: 'Mulai Pendampingan 6 Tahap',
+                title: 'Mulai Pendampingan',
                 subtitle: 'Klarifikasi Fakta & Matriks Bukti',
                 icon: Icons.arrow_forward_rounded,
                 isPrimary: true,
