@@ -17,8 +17,7 @@ class DocumentScreen extends StatefulWidget {
 class _DocumentScreenState extends State<DocumentScreen> {
   LegalDocumentType _selectedType = LegalDocumentType.bipartiteRequest;
 
-  final TextEditingController _cityController =
-      TextEditingController(text: 'Jakarta');
+  final TextEditingController _cityController = TextEditingController();
   final TextEditingController _senderNameController = TextEditingController();
   final TextEditingController _senderNikController = TextEditingController();
   final TextEditingController _senderPhoneController = TextEditingController();

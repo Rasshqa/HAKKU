@@ -6,6 +6,7 @@ import 'features/tools/tools_hub_screen.dart';
 import 'features/tools/calculator_screen.dart';
 import 'features/tools/evidence_screen.dart';
 import 'features/tools/document_screen.dart';
+import 'features/tools/deadline_calculator_screen.dart';
 import 'features/contract/contract_scanner_screen.dart';
 import 'features/referral/referral_directory_screen.dart';
 import 'features/about/about_screen.dart';
@@ -101,11 +102,17 @@ final appRouter = GoRouter(
               ),
               GoRoute(
                 path: 'bukti',
-                builder: (context, state) => const EvidenceScreen(),
+                builder: (context, state) => EvidenceScreen(
+                  initialCaseCode: state.uri.queryParameters['kasus'],
+                ),
               ),
               GoRoute(
                 path: 'kontrak',
                 builder: (context, state) => const ContractScannerScreen(),
+              ),
+              GoRoute(
+                path: 'tenggat',
+                builder: (context, state) => const DeadlineCalculatorScreen(),
               ),
             ],
           ),

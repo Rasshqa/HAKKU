@@ -16,12 +16,10 @@ class CalculatorScreen extends StatefulWidget {
 
 class _CalculatorScreenState extends State<CalculatorScreen> {
   ContractType _contractType = ContractType.pkwtt;
-  final TextEditingController _salaryController =
-      TextEditingController(text: '6500000');
-  final TextEditingController _leaveController =
-      TextEditingController(text: '0');
+  final TextEditingController _salaryController = TextEditingController();
+  final TextEditingController _leaveController = TextEditingController();
   final TextEditingController _remainingContractController =
-      TextEditingController(text: '0');
+      TextEditingController();
 
   DateTime _startDate = DateTime.now().subtract(const Duration(days: 365 * 3));
   DateTime _endDate = DateTime.now();
@@ -221,7 +219,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   decoration: const InputDecoration(
                     prefixText: 'Rp ',
-                    hintText: '6.500.000',
+                    hintText: '0',
                   ),
                   onChanged: (_) => _calculate(),
                 ),

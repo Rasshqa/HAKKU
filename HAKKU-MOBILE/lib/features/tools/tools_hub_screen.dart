@@ -72,6 +72,16 @@ class ToolsHubScreen extends StatelessWidget {
             ).animate().fadeIn(duration: 300.ms, delay: 200.ms),
             const SizedBox(height: 12),
             _ToolTile(
+              icon: Icons.event_available_outlined,
+              title: 'Kalkulator Tenggat & Daluwarsa Hukum',
+              subtitle:
+                  'Hitung batas waktu gugatan PHI, PTUN, delik aduan KUHP Baru, keberatan pajak, dan somasi',
+              tag: 'Batas Waktu',
+              color: HakkuColors.primary,
+              route: '/perangkat/tenggat',
+            ).animate().fadeIn(duration: 300.ms, delay: 220.ms),
+            const SizedBox(height: 12),
+            _ToolTile(
               icon: Icons.account_balance_outlined,
               title: 'Direktori Bantuan Hukum (LBH)',
               subtitle:

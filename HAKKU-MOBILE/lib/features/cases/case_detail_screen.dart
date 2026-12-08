@@ -339,30 +339,44 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Instrumen Terkait Perkara',
+                  'Perangkat Pendukung Kasus Ini',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
+                if (c.category == 'criminal_safety') ...[
+                  _ActionTile(
+                    icon: Icons.emergency_outlined,
+                    title: 'Hotline Darurat (110 / LPSK / SAPA 129)',
+                    subtitle: 'Hubungi bantuan darurat kepolisian & perlindungan korban',
+                    onTap: () {
+                      HapticFeedback.mediumImpact();
+                      context.push('/darurat');
+                    },
+                  ),
+                  const Divider(),
+                ],
                 _ActionTile(
-                  icon: Icons.description_outlined,
-                  title: 'Buat Draf Surat Formil',
-                  subtitle: isLabor
-                      ? 'Surat Permohonan Perundingan Bipartit (UU 2/2004)'
-                      : 'Surat Somasi / Teguran Hukum Tertulis (KUHPerdata 1238)',
+                  icon: Icons.verified_user_outlined,
+                  title: 'Audit Matriks Bukti (${c.categoryLabel})',
+                  subtitle:
+                      'Daftar bukti khusus kasus ini sesuai KUHAP / KUHPerdata / UU ITE',
                   onTap: () {
                     HapticFeedback.lightImpact();
-                    context.push('/perangkat/dokumen');
+                    context.push('/perangkat/bukti?kasus=${c.caseCode}');
                   },
                 ),
                 const Divider(),
                 _ActionTile(
-                  icon: Icons.verified_user_outlined,
-                  title: 'Audit Matriks Bukti',
-                  subtitle:
-                      'Cek kelengkapan dokumen tertulis, digital, & saksi',
+                  icon: Icons.description_outlined,
+                  title: 'Buat Draf Surat Formil',
+                  subtitle: isLabor
+                      ? 'Surat Permohonan Perundingan Bipartit / Disnaker (UU 2/2004)'
+                      : c.category == 'criminal_safety'
+                          ? 'Lembar Kronologi Laporan Polisi / Bantuan Hukum'
+                          : 'Surat Somasi / Teguran Hukum Tertulis (KUHPerdata 1238)',
                   onTap: () {
                     HapticFeedback.lightImpact();
-                    context.push('/perangkat/bukti');
+                    context.push('/perangkat/dokumen');
                   },
                 ),
                 if (isLabor) ...[
@@ -377,6 +391,38 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
                     },
                   ),
                 ],
+                if (isLabor || c.category == 'tenancy_contract' || c.category == 'general_civil') ...[
+                  const Divider(),
+                  _ActionTile(
+                    icon: Icons.gavel_outlined,
+                    title: 'Periksa Klausul Kontrak',
+                    subtitle: 'Deteksi pasal jebakan / pelanggaran hak pada dokumen perjanjian',
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      context.push('/perangkat/kontrak');
+                    },
+                  ),
+                ],
+                const Divider(),
+                _ActionTile(
+                  icon: Icons.event_available_outlined,
+                  title: 'Cek Tenggat & Daluwarsa Hukum',
+                  subtitle: 'Hitung batas waktu gugatan / pengaduan resmi agar tidak hangus',
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    context.push('/perangkat/tenggat');
+                  },
+                ),
+                const Divider(),
+                _ActionTile(
+                  icon: Icons.account_balance_outlined,
+                  title: 'Rujukan Lembaga Bantuan Hukum',
+                  subtitle: 'Kontak LBH, Posbankum, Disnaker, OJK, atau Ombudsman RI',
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    context.push('/rujukan');
+                  },
+                ),
               ],
             ),
           ),

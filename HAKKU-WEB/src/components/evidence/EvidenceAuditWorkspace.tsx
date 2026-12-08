@@ -221,9 +221,8 @@ export function EvidenceAuditWorkspace({
   caseCode,
   className = "",
 }: EvidenceAuditWorkspaceProps) {
-  const defaultPreset = PRESET_SCENARIOS.online_scam;
-  const [caseTitle, setCaseTitle] = useState(initialCaseTitle || defaultPreset.title);
-  const [category, setCategory] = useState(initialCaseTitle ? initialCategory : defaultPreset.category);
+  const [caseTitle, setCaseTitle] = useState(initialCaseTitle || "");
+  const [category, setCategory] = useState(initialCategory);
   const [reporterName, setReporterName] = useState("");
   const [reporterNik, setReporterNik] = useState("");
   const [reporterPhone, setReporterPhone] = useState("");
@@ -234,16 +233,10 @@ export function EvidenceAuditWorkspace({
   const [incidentLocationCity, setIncidentLocationCity] = useState("");
   const [incidentDateStart, setIncidentDateStart] = useState("");
   const [incidentDateEnd, setIncidentDateEnd] = useState("");
-  const [totalLossAmount, setTotalLossAmount] = useState<number>(
-    initialCaseTitle ? 0 : defaultPreset.loss
-  );
+  const [totalLossAmount, setTotalLossAmount] = useState<number>(0);
 
-  const [evidences, setEvidences] = useState<EvidenceItem[]>(
-    initialCaseTitle ? [] : defaultPreset.evidences
-  );
-  const [events, setEvents] = useState<ChronologyEvent[]>(
-    initialCaseTitle ? [] : defaultPreset.events
-  );
+  const [evidences, setEvidences] = useState<EvidenceItem[]>([]);
+  const [events, setEvents] = useState<ChronologyEvent[]>([]);
   const [lastAddedRowId, setLastAddedRowId] = useState<string | null>(null);
 
   // New evidence form inline state

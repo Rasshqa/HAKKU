@@ -92,6 +92,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/tenggat" className="hover:text-white transition-colors">
+                  Tenggat & Daluwarsa Hukum
+                </Link>
+              </li>
+              <li>
                 <Link href="/rujukan" className="hover:text-white transition-colors">
                   Direktori LBH & Posbankum
                 </Link>
