@@ -139,7 +139,7 @@ export default function OngoingCasesPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 space-y-6">
         {/* Controls: Search & Filter Tabs */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+          <div className="flex flex-wrap items-center gap-2">
             {[
               { id: "all", label: "Semua Perkara" },
               { id: "active", label: "Aktif Berjalan" },

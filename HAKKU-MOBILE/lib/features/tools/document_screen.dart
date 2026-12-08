@@ -141,34 +141,30 @@ class _DocumentScreenState extends State<DocumentScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Template Selector
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: LegalDocumentType.values.map((type) {
-                final isSelected = type == _selectedType;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(type.title),
-                    selected: isSelected,
-                    onSelected: (selected) {
-                      if (selected) {
-                        HapticFeedback.lightImpact();
-                        setState(() => _selectedType = type);
-                      }
-                    },
-                    selectedColor: HakkuColors.primary,
-                    labelStyle: TextStyle(
-                      color: isSelected ? Colors.white : HakkuColors.textMain,
-                      fontWeight:
-                          isSelected ? FontWeight.bold : FontWeight.normal,
-                      fontSize: 12,
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
+          // Template Selector (Wrap — tanpa swipe tersembunyi)
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: LegalDocumentType.values.map((type) {
+              final isSelected = type == _selectedType;
+              return ChoiceChip(
+                label: Text(type.title),
+                selected: isSelected,
+                onSelected: (selected) {
+                  if (selected) {
+                    HapticFeedback.lightImpact();
+                    setState(() => _selectedType = type);
+                  }
+                },
+                selectedColor: HakkuColors.primary,
+                labelStyle: TextStyle(
+                  color: isSelected ? Colors.white : HakkuColors.textMain,
+                  fontWeight:
+                      isSelected ? FontWeight.bold : FontWeight.normal,
+                  fontSize: 12,
+                ),
+              );
+            }).toList(),
           ),
 
           const SizedBox(height: 12),

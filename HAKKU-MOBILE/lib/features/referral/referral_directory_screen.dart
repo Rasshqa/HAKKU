@@ -186,44 +186,40 @@ class _ReferralDirectoryScreenState extends State<ReferralDirectoryScreen> {
             ),
           ),
           const SizedBox(height: 10),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: _categories.map((cat) {
-                final isSelected = _selectedCategory == cat['id'];
-                return Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: FilterChip(
-                    label: Text(
-                      cat['label']!,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: isSelected
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                        color: isSelected
-                            ? HakkuColors.primary
-                            : HakkuColors.textMuted,
-                      ),
-                    ),
-                    selected: isSelected,
-                    selectedColor: HakkuColors.primaryLight,
-                    backgroundColor: HakkuColors.background,
-                    side: BorderSide(
-                      color: isSelected
-                          ? HakkuColors.primary
-                          : HakkuColors.border,
-                    ),
-                    onSelected: (selected) {
-                      setState(() {
-                        _selectedCategory = cat['id']!;
-                      });
-                      _applyFilter();
-                    },
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: _categories.map((cat) {
+              final isSelected = _selectedCategory == cat['id'];
+              return FilterChip(
+                label: Text(
+                  cat['label']!,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: isSelected
+                        ? FontWeight.bold
+                        : FontWeight.normal,
+                    color: isSelected
+                        ? HakkuColors.primary
+                        : HakkuColors.textMuted,
                   ),
-                );
-              }).toList(),
-            ),
+                ),
+                selected: isSelected,
+                selectedColor: HakkuColors.primaryLight,
+                backgroundColor: HakkuColors.background,
+                side: BorderSide(
+                  color: isSelected
+                      ? HakkuColors.primary
+                      : HakkuColors.border,
+                ),
+                onSelected: (selected) {
+                  setState(() {
+                    _selectedCategory = cat['id']!;
+                  });
+                  _applyFilter();
+                },
+              );
+            }).toList(),
           ),
         ],
       ),
@@ -277,10 +273,13 @@ class _ReferralDirectoryScreenState extends State<ReferralDirectoryScreen> {
             ],
           ),
           const SizedBox(height: 6),
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                 decoration: BoxDecoration(
                   color: isFree
                       ? HakkuColors.successLight
@@ -298,33 +297,39 @@ class _ReferralDirectoryScreenState extends State<ReferralDirectoryScreen> {
                           : HakkuColors.warning,
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      org.feePolicy,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: isFree
-                            ? HakkuColors.success
-                            : HakkuColors.warning,
+                    Flexible(
+                      child: Text(
+                        org.feePolicy,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: isFree
+                              ? HakkuColors.success
+                              : HakkuColors.warning,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const Spacer(),
-              const Icon(
-                Icons.verified,
-                size: 12,
-                color: HakkuColors.primary,
-              ),
-              const SizedBox(width: 3),
-              const Text(
-                'Terverifikasi',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: HakkuColors.primary,
-                ),
+              const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.verified,
+                    size: 12,
+                    color: HakkuColors.primary,
+                  ),
+                  SizedBox(width: 3),
+                  Text(
+                    'Terverifikasi',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: HakkuColors.primary,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -361,6 +366,29 @@ class _ReferralDirectoryScreenState extends State<ReferralDirectoryScreen> {
               ),
             ],
           ),
+          if (org.phone != null) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                const Icon(
+                  Icons.phone_outlined,
+                  size: 14,
+                  color: HakkuColors.textMuted,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    org.phone!,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: HakkuColors.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 14),
           Row(
             children: [
@@ -370,7 +398,7 @@ class _ReferralDirectoryScreenState extends State<ReferralDirectoryScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: HakkuColors.primary,
                       foregroundColor: HakkuColors.textOnPrimary,
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -378,14 +406,12 @@ class _ReferralDirectoryScreenState extends State<ReferralDirectoryScreen> {
                     ),
                     onPressed: () => _makePhoneCall(org.phone!),
                     icon: const Icon(Icons.call, size: 14),
-                    label: Text(
-                      'Hubungi ${org.phone}',
-                      style: const TextStyle(
-                        fontSize: 11,
+                    label: const Text(
+                      'Hubungi',
+                      style: TextStyle(
+                        fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ),

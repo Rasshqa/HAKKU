@@ -556,22 +556,19 @@ class _QuickPrompts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 38,
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        scrollDirection: Axis.horizontal,
-        itemCount: _prompts.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (context, i) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: _prompts.map((prompt) {
           return GestureDetector(
             onTap: () {
               HapticFeedback.selectionClick();
-              onTap(_prompts[i]);
+              onTap(prompt);
             },
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
@@ -581,7 +578,7 @@ class _QuickPrompts extends StatelessWidget {
                 ),
               ),
               child: Text(
-                _prompts[i],
+                prompt,
                 style: GoogleFonts.inter(
                   fontSize: 11.5,
                   color: HakkuColors.primary,
@@ -590,7 +587,7 @@ class _QuickPrompts extends StatelessWidget {
               ),
             ),
           );
-        },
+        }).toList(),
       ),
     );
   }

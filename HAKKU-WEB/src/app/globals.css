@@ -44,6 +44,11 @@
   --space-unit: 4px;
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   background-color: var(--color-bg);
   color: var(--color-text);

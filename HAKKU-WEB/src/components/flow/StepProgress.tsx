@@ -31,7 +31,7 @@ export function StepProgress({ currentStep, steps }: StepProgressProps) {
         </div>
 
         {/* Desktop View */}
-        <div className="hidden lg:flex items-center justify-between overflow-x-auto">
+        <div className="hidden lg:flex flex-wrap items-center justify-between gap-y-2">
           {steps.map((step, idx) => {
             const isCompleted = currentStep > step.number;
             const isCurrent = currentStep === step.number;

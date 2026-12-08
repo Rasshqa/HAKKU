@@ -623,7 +623,7 @@ export default function KonsultasiPage() {
             <>
               {/* Tactical Quick Action Chips */}
               {!isLoading && rateLimitCooldown === 0 && (
-                <div className="px-4 py-2 border-t border-brand-border bg-gray-50/80 overflow-x-auto flex items-center gap-2 scrollbar-none">
+                <div className="px-4 py-2.5 border-t border-brand-border bg-gray-50/80 flex flex-wrap items-center gap-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-brand-muted shrink-0 flex items-center gap-1">
                     <MessageSquare className="w-3 h-3 text-[#1B365D]" />
                     Tanya Taktis:

@@ -210,45 +210,41 @@ class _ContractScannerScreenState extends State<ContractScannerScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: ContractDomainType.values.map((type) {
-              final isSelected = _selectedDomain == type;
-              return Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: ChoiceChip(
-                  label: Text(
-                    type.label,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight:
-                          isSelected ? FontWeight.bold : FontWeight.normal,
-                      color: isSelected
-                          ? HakkuColors.primary
-                          : HakkuColors.textMuted,
-                    ),
-                  ),
-                  selected: isSelected,
-                  selectedColor: HakkuColors.primaryLight,
-                  backgroundColor: HakkuColors.cardSurface,
-                  side: BorderSide(
-                    color: isSelected
-                        ? HakkuColors.primary
-                        : HakkuColors.border,
-                  ),
-                  onSelected: (selected) {
-                    if (selected) {
-                      setState(() {
-                        _selectedDomain = type;
-                      });
-                      _loadSample(type);
-                    }
-                  },
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: ContractDomainType.values.map((type) {
+            final isSelected = _selectedDomain == type;
+            return ChoiceChip(
+              label: Text(
+                type.label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight:
+                      isSelected ? FontWeight.bold : FontWeight.normal,
+                  color: isSelected
+                      ? HakkuColors.primary
+                      : HakkuColors.textMuted,
                 ),
-              );
-            }).toList(),
-          ),
+              ),
+              selected: isSelected,
+              selectedColor: HakkuColors.primaryLight,
+              backgroundColor: HakkuColors.cardSurface,
+              side: BorderSide(
+                color: isSelected
+                    ? HakkuColors.primary
+                    : HakkuColors.border,
+              ),
+              onSelected: (selected) {
+                if (selected) {
+                  setState(() {
+                    _selectedDomain = type;
+                  });
+                  _loadSample(type);
+                }
+              },
+            );
+          }).toList(),
         ),
       ],
     );
@@ -265,8 +261,11 @@ class _ContractScannerScreenState extends State<ContractScannerScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
             children: [
               const Text(
                 'Salin atau Masukkan Teks Kontrak',
@@ -277,10 +276,11 @@ class _ContractScannerScreenState extends State<ContractScannerScreen> {
                 ),
               ),
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   TextButton.icon(
                     style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
@@ -291,7 +291,7 @@ class _ContractScannerScreenState extends State<ContractScannerScreen> {
                   const SizedBox(width: 4),
                   TextButton(
                     style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
@@ -446,7 +446,9 @@ class _ContractScannerScreenState extends State<ContractScannerScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
               _buildCountBadge(
                 label: 'Risiko Tinggi',
@@ -454,14 +456,12 @@ class _ContractScannerScreenState extends State<ContractScannerScreen> {
                 color: HakkuColors.danger,
                 bgColor: HakkuColors.dangerLight,
               ),
-              const SizedBox(width: 8),
               _buildCountBadge(
                 label: 'Perlu Negosiasi',
                 count: result.warningCount,
                 color: HakkuColors.warning,
                 bgColor: HakkuColors.warningLight,
               ),
-              const SizedBox(width: 8),
               _buildCountBadge(
                 label: 'Sesuai UU',
                 count: result.safeCount,
