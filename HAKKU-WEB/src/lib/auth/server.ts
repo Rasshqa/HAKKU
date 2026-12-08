@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { cookies } from "next/headers";
 import { NextRequest } from "next/server";
 import { getDatabasePool } from "@/modules/db/client";
@@ -9,30 +10,63 @@ import {
 
 export type { SessionUser };
 
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Menghasilkan UUID valid (RFC 4122) secara deterministik dari seed (email/sub)
+ * agar selalu kompatibel dengan kolom `users.id UUID` dan `cases.user_id UUID` di PostgreSQL.
+ */
+export function toDeterministicUuid(seed: string): string {
+  if (UUID_REGEX.test(seed)) return seed.toLowerCase();
+  const hash = crypto.createHash("sha256").update(seed.toLowerCase()).digest("hex");
+  const versionByte = ((parseInt(hash.slice(12, 14), 16) & 0x0f) | 0x40)
+    .toString(16)
+    .padStart(2, "0");
+  const variantByte = ((parseInt(hash.slice(16, 18), 16) & 0x3f) | 0x80)
+    .toString(16)
+    .padStart(2, "0");
+  return [
+    hash.slice(0, 8),
+    hash.slice(8, 12),
+    `${versionByte}${hash.slice(14, 16)}`,
+    `${variantByte}${hash.slice(18, 20)}`,
+    hash.slice(20, 32),
+  ].join("-");
+}
+
 export async function resolveCanonicalUserIdByEmail(
   fallbackId: string,
   email: string,
   name: string
 ): Promise<string> {
+  const normalizedEmail = email.trim().toLowerCase();
+  const safeUuid = toDeterministicUuid(normalizedEmail || fallbackId);
   const pool = getDatabasePool();
-  if (!pool || !email) return fallbackId;
+  if (!pool || !normalizedEmail) return safeUuid;
+
   try {
     const existing = await pool.query<{ id: string }>(
       `SELECT id FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1`,
-      [email]
+      [normalizedEmail]
     );
     if (existing.rows.length > 0) {
       return existing.rows[0].id;
     }
-    await pool.query(
-      `INSERT INTO users (id, email, full_name, created_at)
-       VALUES ($1, $2, $3, NOW())
-       ON CONFLICT (id) DO NOTHING`,
-      [fallbackId, email.toLowerCase(), name || "Pengguna HAKKU"]
+
+    const inserted = await pool.query<{ id: string }>(
+      `INSERT INTO users (id, display_name, email, created_at, updated_at)
+       VALUES ($1::uuid, $2, $3, NOW(), NOW())
+       ON CONFLICT (email) DO UPDATE
+         SET display_name = EXCLUDED.display_name,
+             updated_at = NOW()
+       RETURNING id`,
+      [safeUuid, name.trim() || "Pengguna HAKKU", normalizedEmail]
     );
-    return fallbackId;
-  } catch {
-    return fallbackId;
+    return inserted.rows[0]?.id || safeUuid;
+  } catch (err) {
+    console.warn("[HAKKU AUTH] Failed to resolve canonical user UUID:", err);
+    return safeUuid;
   }
 }
 
