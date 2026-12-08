@@ -1027,10 +1027,7 @@ export function HakkiDuoInteractive({
               <span>KRONOLOGI SIAP</span>
             </>
           ) : (
-            <>
-              <Scale className="w-3 h-3 text-[#93C5FD]" />
-              <span>HAKKI · AI PARALEGAL</span>
-            </>
+            <span>HAKKI</span>
           )}
         </div>
       </div>

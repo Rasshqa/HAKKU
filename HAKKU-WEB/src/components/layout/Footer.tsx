@@ -5,9 +5,9 @@ import { AlertCircle } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="bg-[#0F172A] text-white border-t border-slate-800 mt-auto print:hidden">
+    <footer className="bg-[#13294B] text-white border-t border-[#1B365D] mt-auto print:hidden">
       {/* Legal Disclaimer Strip */}
-      <div className="bg-[#0F172A] border-b border-white/10 py-6 px-4 sm:px-6">
+      <div className="bg-[#13294B] border-b border-white/10 py-6 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-start gap-4">
           <div className="p-2 bg-[#1B365D] text-white border border-white/20 rounded-lg shrink-0">
             <AlertCircle className="w-5 h-5" aria-hidden="true" />

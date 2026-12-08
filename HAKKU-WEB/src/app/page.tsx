@@ -330,23 +330,23 @@ export default function HomePage() {
 
             <Link
               href="/bukti"
-              className="bg-[#0F172A] text-white border border-slate-700 shadow-sm rounded-2xl p-6 flex flex-col justify-between hover:border-slate-500 transition-colors group"
+              className="aether-card rounded-2xl p-6 flex flex-col justify-between hover:-translate-y-1 transition-transform group"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="w-10 h-10 rounded-xl bg-[#1B365D] text-white border border-white/20 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-[#1B365D] text-white flex items-center justify-center">
                     <Scale className="w-5 h-5" />
                   </div>
-                  <span className="font-mono text-xs text-[#93C5FD]">05 / 05</span>
+                  <span className="font-mono text-xs text-brand-muted">05 / 05</span>
                 </div>
-                <h3 className="text-base font-extrabold text-white group-hover:text-[#93C5FD] transition-colors">
+                <h3 className="text-base font-extrabold text-slate-900 group-hover:text-[#1B365D]">
                   Matriks Alat Bukti
                 </h3>
-                <p className="text-xs text-slate-300 leading-relaxed">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   Cek kelengkapan bukti sesuai Pasal 184 KUHAP & UU ITE, lalu cetak kronologi resmi.
                 </p>
               </div>
-              <div className="pt-4 mt-4 border-t border-white/15 font-mono text-xs font-bold text-[#93C5FD]">
+              <div className="pt-4 mt-4 border-t border-slate-200 font-mono text-xs font-bold text-[#1B365D]">
                 <span>AUDIT ALAT BUKTI</span>
               </div>
             </Link>
