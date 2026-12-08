@@ -4,7 +4,7 @@ import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X, User, AlertTriangle } from "lucide-react";
+import { Menu, X, User, AlertTriangle, ChevronDown } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
 
 interface NavLink {
@@ -12,17 +12,23 @@ interface NavLink {
   label: string;
 }
 
-const PRIMARY_LINKS: NavLink[] = [
+const MAIN_LINKS: NavLink[] = [
   { href: "/pendampingan", label: "Pendampingan" },
   { href: "/konsultasi", label: "Wawancara" },
   { href: "/ongoing", label: "Perkara Berjalan" },
+  { href: "/kasus", label: "Kasus Saya" },
+];
+
+const TOOL_LINKS: NavLink[] = [
   { href: "/kontrak", label: "Cek Kontrak" },
   { href: "/kalkulator", label: "Kalkulator PHK" },
-  { href: "/dokumen", label: "Draf Surat" },
+  { href: "/dokumen", label: "Draf Surat Resmi" },
   { href: "/bukti", label: "Matriks Bukti" },
-  { href: "/tenggat", label: "Tenggat Hukum" },
-  { href: "/kasus", label: "Berkas Perkara" },
+  { href: "/tenggat", label: "Tenggat & Daluwarsa" },
+  { href: "/rujukan", label: "Direktori LBH" },
 ];
+
+const PRIMARY_LINKS: NavLink[] = [...MAIN_LINKS, ...TOOL_LINKS];
 
 function AetherLogoMark() {
   return (
@@ -42,6 +48,7 @@ function AetherLogoMark() {
 function HeaderInner() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [user, setUser] = useState<{ name?: string; email?: string } | null>(null);
 
   useEffect(() => {
@@ -79,7 +86,10 @@ function HeaderInner() {
   if (pathname !== prevPathname) {
     setPrevPathname(pathname);
     setMobileMenuOpen(false);
+    setToolsOpen(false);
   }
+
+  const isToolActive = TOOL_LINKS.some((t) => pathname === t.href);
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-slate-200">
@@ -96,12 +106,70 @@ function HeaderInner() {
           </span>
         </Link>
 
-        {/* Zone 2: Clean Single-Line Text Navigation Links */}
+        {/* Zone 2: Clean Single-Line Navigation (Never Overflows) */}
         <nav
-          className="hidden xl:flex items-center gap-5 text-sm font-medium"
+          className="hidden lg:flex items-center gap-6 text-sm font-medium"
           aria-label="Navigasi Utama"
         >
-          {PRIMARY_LINKS.map((link) => {
+          {MAIN_LINKS.slice(0, 2).map((link) => {
+            const isActive = pathname === link.href;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`relative py-2.5 transition-colors whitespace-nowrap shrink-0 ${
+                  isActive
+                    ? "text-[#1B365D] font-bold after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-[2.5px] after:bg-[#1B365D]"
+                    : "text-slate-600 hover:text-[#1B365D]"
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+
+          {/* Dropdown Perangkat Hukum */}
+          <div
+            className="relative"
+            onMouseEnter={() => setToolsOpen(true)}
+            onMouseLeave={() => setToolsOpen(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setToolsOpen((prev) => !prev)}
+              aria-expanded={toolsOpen}
+              className={`relative py-2.5 inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 ${
+                isToolActive
+                  ? "text-[#1B365D] font-bold after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-[2.5px] after:bg-[#1B365D]"
+                  : "text-slate-600 hover:text-[#1B365D]"
+              }`}
+            >
+              <span>Perangkat</span>
+              <ChevronDown className={`w-4 h-4 transition-transform ${toolsOpen ? "rotate-180" : ""}`} />
+            </button>
+            {toolsOpen && (
+              <div className="absolute left-0 top-full pt-1 w-56 z-50">
+                <div className="bg-white border border-slate-200 rounded-xl shadow-lg py-1.5">
+                  {TOOL_LINKS.map((tool) => (
+                    <Link
+                      key={tool.href}
+                      href={tool.href}
+                      onClick={() => setToolsOpen(false)}
+                      className={`block px-4 py-2 text-xs font-semibold transition-colors ${
+                        pathname === tool.href
+                          ? "bg-[#E8EEF5] text-[#1B365D]"
+                          : "text-slate-700 hover:bg-slate-50 hover:text-[#1B365D]"
+                      }`}
+                    >
+                      {tool.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {MAIN_LINKS.slice(2).map((link) => {
             const isActive = pathname === link.href;
             return (
               <Link
@@ -119,37 +187,32 @@ function HeaderInner() {
           })}
         </nav>
 
-        {/* Zone 3: Primary Action */}
-        <div className="hidden xl:flex items-center gap-2.5 shrink-0">
+        {/* Zone 3: Compact Primary Actions */}
+        <div className="hidden lg:flex items-center gap-2 shrink-0">
+          <Link
+            href="/darurat"
+            className="min-touch-target inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#B3261E] bg-[#FEE2E2] hover:bg-red-100 border border-[#B3261E]/30 rounded-lg transition-colors whitespace-nowrap shrink-0"
+          >
+            <AlertTriangle className="w-3.5 h-3.5" />
+            <span>Darurat</span>
+          </Link>
+
           {user ? (
             <Link
               href="/akun"
               className="aether-btn-cyan min-touch-target inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap shrink-0"
             >
               <User className="w-4 h-4" />
-              <span>{user.name ? user.name.split(" ")[0] : "Ruang Akun"}</span>
+              <span>{user.name ? user.name.split(" ")[0] : "Akun"}</span>
             </Link>
           ) : (
-            <div className="flex items-center gap-2">
+            <>
               <Link
                 href="/auth/masuk"
-                className="min-touch-target inline-flex items-center px-3 py-2 text-xs font-bold text-slate-700 hover:text-[#1B365D] transition-colors whitespace-nowrap shrink-0"
-              >
-                <span>Masuk</span>
-              </Link>
-              <Link
-                href="/auth/daftar"
                 className="min-touch-target inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#1B365D] bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
                 <User className="w-3.5 h-3.5 text-[#1B365D]" />
-                <span>Daftar Akun</span>
-              </Link>
-              <Link
-                href="/darurat"
-                className="min-touch-target inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#B3261E] bg-[#FEE2E2] hover:bg-red-100 border border-[#B3261E]/30 rounded-lg transition-colors whitespace-nowrap shrink-0"
-              >
-                <AlertTriangle className="w-3.5 h-3.5" />
-                <span>Darurat</span>
+                <span>Masuk</span>
               </Link>
               <Link
                 href="/pendampingan"
@@ -157,12 +220,12 @@ function HeaderInner() {
               >
                 <span>Mulai Pendampingan</span>
               </Link>
-            </div>
+            </>
           )}
         </div>
 
         {/* Mobile / Tablet Menu Trigger */}
-        <div className="flex xl:hidden items-center gap-2">
+        <div className="flex lg:hidden items-center gap-2">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -181,7 +244,7 @@ function HeaderInner() {
         <div
           role="dialog"
           aria-label="Menu Navigasi"
-          className="xl:hidden border-b border-slate-200 bg-white px-4 py-5 space-y-4 animate-slide-up-fade shadow-lg"
+          className="lg:hidden border-b border-slate-200 bg-white px-4 py-5 space-y-4 animate-slide-up-fade shadow-lg"
         >
           <div className="flex flex-col space-y-1">
             <Link
