@@ -26,6 +26,7 @@ const TOOL_LINKS: NavLink[] = [
   { href: "/bukti", label: "Matriks Bukti" },
   { href: "/tenggat", label: "Tenggat & Daluwarsa" },
   { href: "/rujukan", label: "Direktori LBH" },
+  { href: "/unduh", label: "Unduh Aplikasi (Android & iOS)" },
 ];
 
 const PRIMARY_LINKS: NavLink[] = [...MAIN_LINKS, ...TOOL_LINKS];

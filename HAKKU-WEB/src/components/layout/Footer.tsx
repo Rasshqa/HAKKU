@@ -115,6 +115,11 @@ export function Footer() {
             </h3>
             <ul className="space-y-2 text-xs text-zinc-400">
               <li>
+                <Link href="/unduh" className="hover:text-white transition-colors">
+                  Unduh Aplikasi (Android &amp; iOS)
+                </Link>
+              </li>
+              <li>
                 <Link href="/tentang" className="hover:text-white transition-colors">
                   Tentang HAKKU
                 </Link>

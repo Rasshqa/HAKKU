@@ -70,11 +70,11 @@ jobs:
           mkdir -p build/ios/ipa/Payload
           cp -r build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
           cd build/ios/ipa
-          zip -r -9 HAKKU-iOS-unsigned.ipa Payload
+          zip -r -9 HAKKU.ipa Payload
 
       - name: Upload Unsigned IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HAKKU-iOS-unsigned-ipa
-          path: HAKKU-MOBILE/build/ios/ipa/HAKKU-iOS-unsigned.ipa
+          name: HAKKU-iOS-IPA
+          path: HAKKU-MOBILE/build/ios/ipa/HAKKU.ipa
           retention-days: 30
