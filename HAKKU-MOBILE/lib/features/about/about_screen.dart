@@ -374,24 +374,48 @@ class AboutScreen extends StatelessWidget {
   }
 
   Widget _buildFooterBadge() {
-    return const Center(
+    return Center(
       child: Column(
         children: [
-          Text(
-            'HAKKU Mobile • Versi 1.0.0',
+          const Text(
+            '© 2026 Rashqa Andrean Fitrah Sulaeman',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: HakkuColors.textMuted,
+              color: HakkuColors.textMain,
             ),
           ),
-          SizedBox(height: 2),
-          Text(
-            'Dirancang untuk Akses Keadilan Warga Indonesia',
+          const SizedBox(height: 4),
+          const Text(
+            'HAKKU Mobile • Versi 1.0.0',
             style: TextStyle(
               fontSize: 11,
               color: HakkuColors.textMuted,
             ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => launchUrl(
+                  Uri.parse('https://instagram.com/rasshqa.tsx'),
+                  mode: LaunchMode.externalApplication,
+                ),
+                icon: const Icon(Icons.camera_alt_outlined, size: 16),
+                label: const Text('@rasshqa.tsx', style: TextStyle(fontSize: 12)),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => launchUrl(
+                  Uri.parse('https://github.com/Rasshqa'),
+                  mode: LaunchMode.externalApplication,
+                ),
+                icon: const Icon(Icons.code, size: 16),
+                label: const Text('github.com/rasshqa', style: TextStyle(fontSize: 12)),
+              ),
+            ],
           ),
         ],
       ),
