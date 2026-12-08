@@ -4,6 +4,8 @@ import {
   CalculationBreakdownItem,
   TerminationReasonMeta,
 } from "./types";
+import { formatRupiah } from "@/lib/formatters";
+export { formatRupiah };
 
 export const TERMINATION_REASONS: TerminationReasonMeta[] = [
   {
@@ -14,7 +16,7 @@ export const TERMINATION_REASONS: TerminationReasonMeta[] = [
     upmkMultiplier: 1.0,
     legalBasis: "Pasal 43 ayat (1) PP No. 35 Tahun 2021",
     description:
-      "Perusahaan melakukan PHK karena mengalami kerugian terbukti selama 2 tahun berturut-turut.",
+      "Perusahaan melakukan efisiensi karena mengalami kerugian (berbeda dengan penutupan karena rugi 2 tahun berturut-turut di Pasal 44 ayat 1).",
   },
   {
     id: "efficiency_prevent",
@@ -28,23 +30,23 @@ export const TERMINATION_REASONS: TerminationReasonMeta[] = [
   },
   {
     id: "merger_worker_refuse",
-    label: "Penggabungan / Peleburan (Pekerja Menolak Lanjut)",
+    label: "Pengambilalihan + Perubahan Syarat (Pekerja Menolak)",
     applicableTo: ["pkwtt"],
     pesangonMultiplier: 0.5,
     upmkMultiplier: 1.0,
-    legalBasis: "Pasal 41 PP No. 35 Tahun 2021",
+    legalBasis: "Pasal 42 ayat (2) PP No. 35 Tahun 2021",
     description:
-      "Perusahaan melakukan merger atau akuisisi dan pekerja tidak bersedia melanjutkan hubungan kerja.",
+      "Terjadi pengambilalihan perusahaan disertai perubahan syarat kerja dan pekerja tidak bersedia melanjutkan hubungan kerja.",
   },
   {
     id: "merger_company_refuse",
-    label: "Penggabungan / Peleburan (Pengusaha Menolak Lanjut)",
+    label: "Penggabungan / Peleburan / Pemisahan (Pasal 41)",
     applicableTo: ["pkwtt"],
     pesangonMultiplier: 1.0,
     upmkMultiplier: 1.0,
-    legalBasis: "Pasal 42 ayat (2) PP No. 35 Tahun 2021",
+    legalBasis: "Pasal 41 PP No. 35 Tahun 2021",
     description:
-      "Perusahaan hasil merger/akuisisi tidak bersedia melanjutkan hubungan kerja dengan pekerja.",
+      "Perusahaan melakukan penggabungan, peleburan, atau pemisahan dan pekerja atau pengusaha tidak bersedia melanjutkan hubungan kerja.",
   },
   {
     id: "bankruptcy",
@@ -52,7 +54,7 @@ export const TERMINATION_REASONS: TerminationReasonMeta[] = [
     applicableTo: ["pkwtt"],
     pesangonMultiplier: 0.5,
     upmkMultiplier: 1.0,
-    legalBasis: "Pasal 44 PP No. 35 Tahun 2021",
+    legalBasis: "Pasal 47 PP No. 35 Tahun 2021",
     description: "Perusahaan dinyatakan pailit berdasarkan putusan Pengadilan Niaga.",
   },
   {
@@ -80,7 +82,7 @@ export const TERMINATION_REASONS: TerminationReasonMeta[] = [
     applicableTo: ["pkwtt"],
     pesangonMultiplier: 2.0,
     upmkMultiplier: 1.0,
-    legalBasis: "Pasal 47 PP No. 35 Tahun 2021",
+    legalBasis: "Pasal 55 PP No. 35 Tahun 2021",
     description:
       "Pekerja mengalami sakit menahun melebihi 12 bulan terus menerus atau disabilitas akibat kecelakaan kerja.",
   },
@@ -166,29 +168,30 @@ export function getBaseUpmkMonths(totalServiceMonths: number): number {
   return 10; // 24 tahun atau lebih: 10 bulan upah
 }
 
-import { formatRupiah } from "@/lib/formatters";
-export { formatRupiah };
-
 /**
  * Menghitung durasi masa kerja dari dua tanggal
  */
 export function calculateTenureFromDates(startDate: Date, endDate: Date): { years: number; months: number; totalMonths: number } {
+  if (endDate.getTime() <= startDate.getTime()) {
+    return { years: 0, months: 0, totalMonths: 0 };
+  }
+
   let years = endDate.getFullYear() - startDate.getFullYear();
   let months = endDate.getMonth() - startDate.getMonth();
-  
+
   if (endDate.getDate() < startDate.getDate()) {
     months--;
   }
-  
+
   if (months < 0) {
     years--;
     months += 12;
   }
-  
+
   years = Math.max(0, years);
   months = Math.max(0, months);
   const totalMonths = years * 12 + months;
-  
+
   return { years, months, totalMonths };
 }
 
@@ -209,9 +212,12 @@ export function calculateCompensation(
   const tenureRemainingMonths = totalMonths % 12;
   const tenureFormatted = `${tenureYears} Tahun ${tenureRemainingMonths} Bulan (${totalMonths} Bulan)`;
 
+  const matchedReason = TERMINATION_REASONS.find((r) => r.id === input.terminationReason);
   const reasonMeta =
-    TERMINATION_REASONS.find((r) => r.id === input.terminationReason) ||
-    TERMINATION_REASONS[0];
+    matchedReason && matchedReason.applicableTo.includes(input.employmentType)
+      ? matchedReason
+      : TERMINATION_REASONS.find((r) => r.applicableTo.includes(input.employmentType)) ||
+        TERMINATION_REASONS[0];
 
   const breakdown: CalculationBreakdownItem[] = [];
   const legalNotes: string[] = [];
@@ -252,7 +258,7 @@ export function calculateCompensation(
     // Jika PHK sepihak oleh pengusaha sebelum kontrak selesai (Pasal 17 PP 35/2021 jo. Pasal 62 UU Ketenagakerjaan)
     if (input.terminationReason === "pkwt_early_employer") {
       const remainingMonths = Math.max(0, input.remainingContractMonths || 0);
-      remainingContractPenaltyAmount = remainingMonths * salary;
+      remainingContractPenaltyAmount = Math.round(remainingMonths * salary);
       breakdown.push({
         key: "pkwt_remaining_penalty",
         title: "Ganti Rugi Sisa Masa Kontrak",
@@ -304,7 +310,7 @@ export function calculateCompensation(
         title: "Uang Pisah",
         amount: voluntarySeparationPayAmount,
         formula: "Sesuai Perjanjian Kerja / PP / PKB Perusahaan",
-        legalBasis: "Pasal 50 & 58 PP No. 35 Tahun 2021",
+        legalBasis: "Pasal 50 PP No. 35 Tahun 2021",
         description:
           "Besaran uang pisah diatur dalam Perjanjian Kerja, Peraturan Perusahaan (PP), atau Perjanjian Kerja Bersama (PKB).",
       });
@@ -336,7 +342,7 @@ export function calculateCompensation(
       title: "Tunggakan Gaji Berjalan",
       amount: unpaidWagesAmount,
       formula: `${unpaidWagesMonths} bulan × ${formatRupiah(salary)}`,
-      legalBasis: "Pasal 53 PP No. 36 Tahun 2021 jo. Pasal 88A UU Ketenagakerjaan",
+      legalBasis: "Pasal 55 & 61 PP No. 36 Tahun 2021 jo. PP No. 51 Tahun 2023",
       description:
         "Upah pokok dan tunjangan tetap yang wajib dilunasi oleh perusahaan dan tidak boleh dipotong sepihak.",
     });

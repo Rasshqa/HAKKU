@@ -69,42 +69,46 @@ export interface ListCasesFilter {
 
 export const CreateCaseInputSchema = z.object({
   title: z.string().min(3).max(160).optional(),
-  userId: z.string().optional().nullable(),
+  userId: z.string().max(128).optional().nullable(),
   factSummary: z.object({
-    originalStory: z.string().min(10, "Cerita minimal 10 karakter"),
+    originalStory: z.string().min(10, "Cerita minimal 10 karakter").max(5000),
     category: CaseCategorySchema,
-    categoryLabel: z.string().min(1),
+    categoryLabel: z.string().min(1).max(120),
     urgencyLevel: UrgencyLevelSchema,
-    knownFacts: z.array(z.string()),
-    unknownFacts: z.array(z.string()),
-    clarifications: z.array(
-      z.object({
-        questionId: z.string(),
-        questionText: z.string(),
-        answer: z.string(),
-        isSkipped: z.boolean(),
-      })
-    ),
-    userNotes: z.string().optional(),
-    confirmedAt: z.string().optional(),
+    knownFacts: z.array(z.string().max(500)).max(30),
+    unknownFacts: z.array(z.string().max(500)).max(30),
+    clarifications: z
+      .array(
+        z.object({
+          questionId: z.string().max(100),
+          questionText: z.string().max(500),
+          answer: z.string().max(1000),
+          isSkipped: z.boolean(),
+        })
+      )
+      .max(20),
+    userNotes: z.string().max(2000).optional(),
+    confirmedAt: z.string().max(64).optional(),
   }),
   legalSource: z.object({
-    id: z.string(),
-    title: z.string(),
-    sourceUrl: z.string(),
-    articles: z.array(z.any()),
-    actionOptions: z.array(z.any()),
-    uncertainties: z.array(z.string()),
+    id: z.string().max(100),
+    title: z.string().max(240),
+    sourceUrl: z.string().max(500),
+    articles: z.array(z.record(z.string(), z.unknown())).max(30),
+    actionOptions: z.array(z.record(z.string(), z.unknown())).max(20),
+    uncertainties: z.array(z.string().max(500)).max(20),
   }),
-  checklistItems: z.array(
-    z.object({
-      id: z.string(),
-      title: z.string(),
-      description: z.string(),
-      required: z.boolean(),
-      isCompleted: z.boolean(),
-    })
-  ),
+  checklistItems: z
+    .array(
+      z.object({
+        id: z.string().max(100),
+        title: z.string().max(240),
+        description: z.string().max(1000),
+        required: z.boolean(),
+        isCompleted: z.boolean(),
+      })
+    )
+    .max(50),
 });
 
 export type CreateCaseInput = z.infer<typeof CreateCaseInputSchema>;

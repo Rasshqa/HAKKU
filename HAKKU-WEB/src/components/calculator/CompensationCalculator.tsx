@@ -627,7 +627,7 @@ export function CompensationCalculator({
                               )} / bulan (${result.reasonLabel}).`,
                               ...result.breakdown.map(
                                 (b) =>
-                                  `${b.title}: ${formatRupiah(b.amount)} (${b.formula} — ${b.legalBasis}).`
+                                  `${b.title}: ${formatRupiah(b.amount)} (${b.formula}, ${b.legalBasis}).`
                               ),
                               `Total estimasi hak normatif sesuai PP No. 35/2021: ${formatRupiah(
                                 result.grandTotal

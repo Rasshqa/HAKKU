@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   AlertCircle,
   ArrowRight,
-  Sparkles,
   CheckCircle2,
   LogIn,
   UserPlus,
@@ -136,7 +135,7 @@ function SignUpContent() {
           {/* AI Feature Access Notice */}
           {(callbackUrl.includes("konsultasi") || callbackUrl.includes("pendampingan")) && (
             <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-[#1B365D] flex items-start gap-2.5 animate-slide-up-fade">
-              <Sparkles className="w-4 h-4 shrink-0 mt-0.5 text-[#1B365D]" />
+              <Scale className="w-4 h-4 shrink-0 mt-0.5 text-[#1B365D]" />
               <div className="space-y-0.5">
                 <span className="font-bold block">Pendaftaran Cepat untuk Akses Fitur AI</span>
                 <p className="text-[11px] text-slate-600 leading-relaxed">
@@ -149,7 +148,7 @@ function SignUpContent() {
           {/* Registration Advantages List */}
           <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 space-y-2.5 text-xs text-slate-700">
             <div className="flex items-center gap-2 font-bold text-emerald-900">
-              <Sparkles className="w-4 h-4 text-emerald-600" />
+              <Scale className="w-4 h-4 text-[#0F766E]" />
               <span>Manfaat Memiliki Akun HAKKU:</span>
             </div>
             <ul className="space-y-2 text-[11px] text-slate-700">
@@ -225,7 +224,7 @@ function SignUpContent() {
             <span>Kepatuhan UU PDP No. 27/2022</span>
           </span>
           <span>•</span>
-          <span>Enkripsi Data Berstandar Industri</span>
+          <span>Koneksi Terenkripsi HTTPS/TLS & Isolasi Akun</span>
         </div>
       </div>
     </div>

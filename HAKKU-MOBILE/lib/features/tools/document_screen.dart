@@ -19,20 +19,17 @@ class _DocumentScreenState extends State<DocumentScreen> {
 
   final TextEditingController _cityController =
       TextEditingController(text: 'Jakarta');
-  final TextEditingController _senderNameController =
-      TextEditingController(text: 'Ahmad Faisal');
-  final TextEditingController _senderPhoneController =
-      TextEditingController(text: '081234567890');
+  final TextEditingController _senderNameController = TextEditingController();
+  final TextEditingController _senderNikController = TextEditingController();
+  final TextEditingController _senderPhoneController = TextEditingController();
   final TextEditingController _senderAddressController =
-      TextEditingController(text: 'Jl. Merdeka No. 12, Jakarta');
+      TextEditingController();
   final TextEditingController _recipientNameController =
-      TextEditingController(text: 'PT Maju Bersama Sejahtera');
+      TextEditingController();
   final TextEditingController _recipientAddressController =
-      TextEditingController(text: 'Gedung Wisma Niaga Lt. 8, Jakarta');
-  final TextEditingController _fact1Controller = TextEditingController(
-      text: 'Pemberitahuan pemutusan hubungan kerja sepihak tanpa perundingan bipartit terlebih dahulu.');
-  final TextEditingController _fact2Controller = TextEditingController(
-      text: 'Hak kompensasi pesangon statuter belum dibayarkan sesuai ketentuan PP No. 35 Tahun 2021.');
+      TextEditingController();
+  final TextEditingController _fact1Controller = TextEditingController();
+  final TextEditingController _fact2Controller = TextEditingController();
 
   bool _isGeneratingPdf = false;
 
@@ -40,6 +37,7 @@ class _DocumentScreenState extends State<DocumentScreen> {
   void dispose() {
     _cityController.dispose();
     _senderNameController.dispose();
+    _senderNikController.dispose();
     _senderPhoneController.dispose();
     _senderAddressController.dispose();
     _recipientNameController.dispose();
@@ -70,6 +68,7 @@ class _DocumentScreenState extends State<DocumentScreen> {
 
     final fields = DocumentCustomFields(
       senderName: _senderNameController.text,
+      senderNik: _senderNikController.text,
       senderPhone: _senderPhoneController.text,
       senderAddress: _senderAddressController.text,
       recipientName: _recipientNameController.text,

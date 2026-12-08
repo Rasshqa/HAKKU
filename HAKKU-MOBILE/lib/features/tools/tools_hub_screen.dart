@@ -24,7 +24,7 @@ class ToolsHubScreen extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Tersedia sepenuhnya offline — tanpa koneksi internet',
+              'Tersedia sepenuhnya offline (tanpa koneksi internet)',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: HakkuColors.success,
                     fontWeight: FontWeight.w500,
@@ -35,7 +35,7 @@ class ToolsHubScreen extends StatelessWidget {
               icon: Icons.calculate_outlined,
               title: 'Kalkulator Pesangon',
               subtitle:
-                  'Hitung hak kompensasi PHK secara akurat sesuai PP No. 35/2021 — Pasal 40 (UP, UPMK, UPH)',
+                  'Hitung hak kompensasi PHK secara akurat sesuai PP No. 35/2021 (Pasal 40: UP, UPMK, UPH)',
               tag: 'PP 35/2021',
               color: HakkuColors.primary,
               route: '/perangkat/kalkulator',
@@ -216,25 +216,25 @@ class _LegalCorpusSection extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         _LegalChip(
-            label: 'PP 35/2021 — Ketenagakerjaan',
+            label: 'PP 35/2021: Ketenagakerjaan',
             color: HakkuColors.primary),
         const SizedBox(height: 8),
         _LegalChip(
-            label: 'UU 2/2004 — PHI & Bipartit', color: HakkuColors.primary),
+            label: 'UU 2/2004: PHI & Bipartit', color: HakkuColors.primary),
         const SizedBox(height: 8),
         _LegalChip(
-            label: 'UU 13/2003 — Ketenagakerjaan',
+            label: 'UU 13/2003: Ketenagakerjaan',
             color: HakkuColors.primary),
         const SizedBox(height: 8),
         _LegalChip(
-            label: 'KUHPerdata 1238 — Somasi', color: HakkuColors.accent),
+            label: 'KUHPerdata 1238: Somasi', color: HakkuColors.accent),
         const SizedBox(height: 8),
         _LegalChip(
-            label: 'UU 1/2024 ITE — Bukti Digital',
+            label: 'UU 1/2024 ITE: Bukti Digital',
             color: HakkuColors.success),
         const SizedBox(height: 8),
         _LegalChip(
-            label: 'UU 16/2011 — Bantuan Hukum',
+            label: 'UU 16/2011: Bantuan Hukum',
             color: HakkuColors.success),
         const SizedBox(height: 16),
         Container(

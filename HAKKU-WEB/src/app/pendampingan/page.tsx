@@ -212,7 +212,7 @@ export default function PendampinganPage() {
                 <div className="bg-brand-primary h-full w-3/4 rounded-full animate-pulse" />
               </div>
               <p className="text-[11px] text-brand-muted font-medium">
-                Kerahasiaan Anda terjamin • Analisis server-side bebas halusinasi
+                Privasi dijaga sesuai UU PDP • Analisis terstruktur berbasis korpus JDIH resmi
               </p>
             </div>
           ) : analysis?.scopeAssessment && analysis.scopeAssessment.status !== "valid_legal_case" && !bypassOutOfScope ? (

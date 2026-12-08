@@ -28,10 +28,22 @@ export async function POST(request: NextRequest) {
     }
 
     const sessionUser = await getServerSessionUser(request);
-    // Cegah IDOR / user impersonation: userId harus berasal dari sesi terautentikasi
+    if (!sessionUser) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Silakan masuk dengan akun Anda untuk menyimpan berkas perkara ke cloud secara privat.",
+          requiresAuth: true,
+        },
+        { status: 401 }
+      );
+    }
+
+    // Cegah IDOR / user impersonation: userId wajib berasal dari sesi terautentikasi
     const bodyWithUser = {
       ...rawBody,
-      userId: sessionUser?.id ?? null,
+      userId: sessionUser.id,
     };
 
     const parseResult = CreateCaseInputSchema.safeParse(bodyWithUser);
@@ -81,8 +93,28 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
+  const rateLimitResponse = enforceRateLimit(
+    request,
+    { burstLimit: 30, hourlyLimit: 180 },
+    "cases-list"
+  );
+  if (rateLimitResponse) {
+    return rateLimitResponse;
+  }
+
   try {
     const sessionUser = await getServerSessionUser(request);
+    if (!sessionUser) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Autentikasi diperlukan untuk mengakses daftar perkara cloud Anda.",
+          requiresAuth: true,
+        },
+        { status: 401 }
+      );
+    }
+
     const { searchParams } = new URL(request.url);
     const limitParam = searchParams.get("limit");
     const statusParam = (searchParams.get("status") || "all") as CaseStatus | "all";
@@ -98,7 +130,7 @@ export async function GET(request: NextRequest) {
       status: statusParam,
       category: categoryParam,
       search: searchQuery,
-      userId: sessionUser?.id ?? null,
+      userId: sessionUser.id,
     });
 
     return NextResponse.json(

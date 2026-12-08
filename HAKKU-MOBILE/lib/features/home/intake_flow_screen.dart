@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/services/case_sync_service.dart';
 import '../../core/storage/local_storage.dart';
 import '../../core/utils/formatters.dart';
 import '../../domain/intake/intake_engine.dart';
@@ -23,15 +24,104 @@ class _IntakeFlowScreenState extends State<IntakeFlowScreen> {
   final Map<String, String?> _clarifications = {};
   bool _isAnalyzing = false;
   bool _isSaving = false;
+  bool _restoredFromDraft = false;
+
+  static const List<String> _stepTitles = [
+    'Ceritakan Masalah',
+    'Klarifikasi Fakta',
+    'Ringkasan & Simpan',
+  ];
 
   @override
   void initState() {
     super.initState();
-    _storyController = TextEditingController(text: widget.initialStory ?? '');
+    final initial = widget.initialStory?.trim() ?? '';
+    if (initial.isNotEmpty) {
+      _storyController = TextEditingController(text: initial);
+    } else {
+      final draft = LocalStorage.getIntakeDraft();
+      final savedStory = (draft?['story'] as String?)?.trim() ?? '';
+      _storyController = TextEditingController(text: savedStory);
+      if (savedStory.isNotEmpty) {
+        _restoredFromDraft = true;
+        final savedClarifications = draft?['clarifications'];
+        if (savedClarifications is Map) {
+          savedClarifications.forEach((k, v) {
+            _clarifications[k.toString()] = v?.toString();
+          });
+        }
+        final savedStep = (draft?['step'] as int?) ?? 0;
+        if (savedStep > 0 && savedStory.length >= 20) {
+          final analysis = IntakeEngine.analyzeStory(savedStory);
+          if (!analysis.requiresEmergencyEscalation) {
+            _analysis = analysis;
+            _currentStep = savedStep.clamp(0, 2);
+          }
+        }
+      }
+    }
+    _storyController.addListener(_persistDraft);
+  }
+
+  void _persistDraft() {
+    final text = _storyController.text;
+    if (text.trim().isEmpty) {
+      LocalStorage.clearIntakeDraft();
+      return;
+    }
+    LocalStorage.saveIntakeDraft(
+      story: text,
+      step: _currentStep,
+      clarifications: Map<String, String?>.from(_clarifications),
+    );
+  }
+
+  Future<void> _confirmResetDraft() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Mulai Cerita Baru?'),
+        content: const Text(
+          'Draf cerita dan jawaban klarifikasi sementara akan dikosongkan.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: HakkuColors.primary),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Ya, Mulai Baru'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      await LocalStorage.clearIntakeDraft();
+      setState(() {
+        _storyController.clear();
+        _analysis = null;
+        _clarifications.clear();
+        _currentStep = 0;
+        _restoredFromDraft = false;
+      });
+    }
+  }
+
+  void _goBackOrHome() {
+    _persistDraft();
+    if (_currentStep > 0) {
+      setState(() => _currentStep--);
+      _persistDraft();
+    } else {
+      context.go('/');
+    }
   }
 
   @override
   void dispose() {
+    _storyController.removeListener(_persistDraft);
     _storyController.dispose();
     super.dispose();
   }
@@ -50,24 +140,21 @@ class _IntakeFlowScreenState extends State<IntakeFlowScreen> {
     HapticFeedback.lightImpact();
     setState(() => _isAnalyzing = true);
 
-    // Simulasi analisis (dalam production, panggil /api/intake/analyze)
-    Future.delayed(const Duration(milliseconds: 800), () {
-      final result = IntakeEngine.analyzeStory(story);
+    final result = IntakeEngine.analyzeStory(story);
+    if (!mounted) return;
 
-      // Cek darurat
-      if (!mounted) return;
-      if (result.requiresEmergencyEscalation) {
-        setState(() => _isAnalyzing = false);
-        context.push('/darurat');
-        return;
-      }
+    if (result.requiresEmergencyEscalation) {
+      setState(() => _isAnalyzing = false);
+      context.push('/darurat');
+      return;
+    }
 
-      setState(() {
-        _analysis = result;
-        _isAnalyzing = false;
-        _currentStep = 1;
-      });
+    setState(() {
+      _analysis = result;
+      _isAnalyzing = false;
+      _currentStep = 1;
     });
+    _persistDraft();
   }
 
   Future<void> _saveCase() async {
@@ -81,8 +168,13 @@ class _IntakeFlowScreenState extends State<IntakeFlowScreen> {
       final caseCode = HakkuFormatters.generateCaseCode();
       final category = _analysis!.category;
 
-      // Generate checklist awal berdasarkan kategori
       final checklist = _generateChecklist(category);
+      final combinedFacts = <String>[
+        ..._analysis!.knownFacts,
+        ..._clarifications.entries
+            .where((e) => e.value != null && e.value!.trim().isNotEmpty)
+            .map((e) => '${e.key}: ${e.value!.trim()}'),
+      ];
 
       final record = LocalCaseRecord(
         caseCode: caseCode,
@@ -93,19 +185,26 @@ class _IntakeFlowScreenState extends State<IntakeFlowScreen> {
         originalStory: story,
         status: 'active',
         createdAt: DateTime.now(),
-        knownFacts: _analysis!.knownFacts,
+        knownFacts: combinedFacts,
         unknownFacts: _analysis!.unknownFacts,
         checklist: checklist,
       );
 
       await LocalStorage.saveCase(record);
+      await LocalStorage.clearIntakeDraft();
+      // Sinkronkan ke cloud HAKKU-WEB bila terhubung akun Google
+      final syncedCloud = await CaseSyncService.pushCaseToCloud(record);
 
       if (mounted) {
         setState(() => _isSaving = false);
         HapticFeedback.mediumImpact();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Perkara $caseCode tersimpan dengan aman.'),
+            content: Text(
+              syncedCloud
+                  ? 'Perkara $caseCode tersimpan & tersinkronisasi dengan Web HAKKU.'
+                  : 'Perkara $caseCode tersimpan aman di perangkat (terenkripsi AES-256).',
+            ),
             action: SnackBarAction(
               label: 'Lihat',
               onPressed: () => context.go('/kasus/$caseCode'),
@@ -149,7 +248,7 @@ class _IntakeFlowScreenState extends State<IntakeFlowScreen> {
           'Catat nomor rekening dan identitas pelaku (jika diketahui)',
           'Screenshot profil pelaku di marketplace/media sosial',
           'Buat laporan di platform jual-beli yang digunakan',
-          'Siapkan laporan ke polisi (Pasal 378 KUHP atau UU ITE)',
+          'Siapkan laporan ke polisi (Pasal 492 KUHP Baru UU 1/2023 atau UU ITE)',
         ];
       case DisputeCategory.tenancyContract:
         return [
@@ -172,56 +271,133 @@ class _IntakeFlowScreenState extends State<IntakeFlowScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Ceritakan Masalahmu'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            if (_currentStep > 0) {
-              setState(() => _currentStep--);
-            } else {
-              context.go('/');
-            }
-          },
-        ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(4),
-          child: LinearProgressIndicator(
-            value: (_currentStep + 1) / 3,
-            backgroundColor: HakkuColors.border,
-            color: HakkuColors.primary,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          _goBackOrHome();
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _stepTitles[_currentStep],
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+              ),
+              Text(
+                'Langkah ${_currentStep + 1} dari 3 • Draf tersimpan otomatis',
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                  color: HakkuColors.textMuted,
+                ),
+              ),
+            ],
+          ),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            tooltip: _currentStep > 0 ? 'Langkah sebelumnya' : 'Kembali ke Beranda',
+            onPressed: _goBackOrHome,
+          ),
+          actions: [
+            if (_storyController.text.trim().isNotEmpty)
+              IconButton(
+                icon: const Icon(Icons.refresh),
+                tooltip: 'Mulai cerita baru',
+                onPressed: _confirmResetDraft,
+              ),
+            TextButton.icon(
+              onPressed: () {
+                _persistDraft();
+                context.go('/');
+              },
+              icon: const Icon(Icons.home_outlined, size: 18),
+              label: const Text(
+                'Beranda',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              ),
+              style: TextButton.styleFrom(
+                foregroundColor: HakkuColors.primary,
+                minimumSize: const Size(48, 48),
+              ),
+            ),
+          ],
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(4),
+            child: LinearProgressIndicator(
+              value: (_currentStep + 1) / 3,
+              backgroundColor: HakkuColors.borderSubtle,
+              color: HakkuColors.primary,
+            ),
           ),
         ),
-      ),
-      body: IndexedStack(
-        index: _currentStep,
-        children: [
-          // Langkah 1: Input Cerita
-          _StoryInputStep(
-            controller: _storyController,
-            isAnalyzing: _isAnalyzing,
-            onAnalyze: _analyzeStory,
-          ),
-          // Langkah 2: Klarifikasi
-          _analysis == null
-              ? const SizedBox()
-              : _ClarificationStep(
-                  analysis: _analysis!,
-                  clarifications: _clarifications,
-                  onNext: () => setState(() => _currentStep = 2),
+        body: Column(
+          children: [
+            if (_restoredFromDraft)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                color: HakkuColors.primaryLight,
+                child: Row(
+                  children: [
+                    const Icon(Icons.history, size: 16, color: HakkuColors.primary),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'Progres cerita Anda sebelumnya dipulihkan otomatis.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: HakkuColors.primary,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => setState(() => _restoredFromDraft = false),
+                      child: const Text('Tutup', style: TextStyle(fontSize: 11)),
+                    ),
+                  ],
                 ),
-          // Langkah 3: Ringkasan Fakta & Simpan
-          _analysis == null
-              ? const SizedBox()
-              : _FactSummaryStep(
-                  analysis: _analysis!,
-                  story: _storyController.text,
-                  isSaving: _isSaving,
-                  onSave: _saveCase,
-                  onEdit: () => setState(() => _currentStep = 1),
-                ),
-        ],
+              ),
+            Expanded(
+              child: IndexedStack(
+                index: _currentStep,
+                children: [
+                  _StoryInputStep(
+                    controller: _storyController,
+                    isAnalyzing: _isAnalyzing,
+                    onAnalyze: _analyzeStory,
+                  ),
+                  _analysis == null
+                      ? const SizedBox()
+                      : _ClarificationStep(
+                          analysis: _analysis!,
+                          clarifications: _clarifications,
+                          onNext: () {
+                            setState(() => _currentStep = 2);
+                            _persistDraft();
+                          },
+                        ),
+                  _analysis == null
+                      ? const SizedBox()
+                      : _FactSummaryStep(
+                          analysis: _analysis!,
+                          story: _storyController.text,
+                          isSaving: _isSaving,
+                          onSave: _saveCase,
+                          onEdit: () {
+                            setState(() => _currentStep = 1);
+                            _persistDraft();
+                          },
+                        ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -261,7 +437,7 @@ class _StoryInputStep extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Gunakan kata-katamu sendiri. Tidak perlu mengetahui istilah hukumnya — cukup ceritakan situasinya.',
+            'Gunakan kata-katamu sendiri. Tidak perlu mengetahui istilah hukumnya, cukup ceritakan situasinya.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: HakkuColors.textMuted,
                   height: 1.6,
@@ -291,7 +467,7 @@ class _StoryInputStep extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '💡 Tips agar bantuan lebih tepat:',
+                  'Tips agar bantuan lebih tepat:',
                   style: Theme.of(context)
                       .textTheme
                       .bodySmall
@@ -588,7 +764,7 @@ class _FactSummaryStep extends StatelessWidget {
 
           // Fakta yang diketahui
           _FactSection(
-            title: '✅ Fakta yang Dinyatakan',
+            title: 'Fakta yang Dinyatakan',
             color: HakkuColors.success,
             items: analysis.knownFacts,
             emptyMessage: 'Cerita telah dicatat.',
@@ -597,7 +773,7 @@ class _FactSummaryStep extends StatelessWidget {
 
           // Informasi yang masih dibutuhkan
           _FactSection(
-            title: '❓ Informasi yang Belum Diketahui',
+            title: 'Informasi yang Belum Diketahui',
             color: HakkuColors.warning,
             items: analysis.unknownFacts,
             emptyMessage: 'Tidak ada informasi tambahan yang dibutuhkan.',
@@ -615,7 +791,7 @@ class _FactSummaryStep extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('📝 Cerita Asli Anda',
+                Text('Cerita Asli Anda',
                     style: Theme.of(context)
                         .textTheme
                         .bodySmall
@@ -683,7 +859,7 @@ class _FactSummaryStep extends StatelessWidget {
                           child: CircularProgressIndicator(
                               strokeWidth: 2, color: Colors.white),
                         )
-                      : const Text('Simpan Perkara ✓'),
+                      : const Text('Simpan Perkara'),
                 ),
               ),
             ],

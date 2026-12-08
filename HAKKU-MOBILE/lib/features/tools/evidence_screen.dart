@@ -80,7 +80,7 @@ class _EvidenceScreenState extends State<EvidenceScreen> {
       HapticFeedback.mediumImpact();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('🎉 Luar biasa! Berkas Anda telah memenuhi standar formil pelaporan.'),
+          content: Text('Berkas Anda telah memenuhi standar formil pelaporan.'),
           duration: Duration(seconds: 3),
           backgroundColor: HakkuColors.success,
         ),

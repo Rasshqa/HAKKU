@@ -25,7 +25,7 @@ class BiometricSecurityService {
     if (!enabled) return true;
 
     final canAuthenticate = await isBiometricsAvailable();
-    if (!canAuthenticate) return true;
+    if (!canAuthenticate) return false;
 
     try {
       return await _auth.authenticate(

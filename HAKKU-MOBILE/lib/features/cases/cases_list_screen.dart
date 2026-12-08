@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/services/biometric_service.dart';
+import '../../core/services/case_sync_service.dart';
 import '../../core/storage/local_storage.dart';
 import '../../core/utils/formatters.dart';
 
@@ -17,11 +18,46 @@ class CasesListScreen extends StatefulWidget {
 class _CasesListScreenState extends State<CasesListScreen> {
   List<LocalCaseRecord> _cases = [];
   bool _biometricEnabled = false;
+  bool _isSyncing = false;
 
   @override
   void initState() {
     super.initState();
     _loadData();
+    LocalStorage.casesRevision.addListener(_onCasesChanged);
+    _syncCloudCases(silent: true);
+  }
+
+  Future<void> _syncCloudCases({bool silent = false}) async {
+    if (_isSyncing || !CaseSyncService.canSyncWithCloud) return;
+    if (!silent && mounted) setState(() => _isSyncing = true);
+    final count = await CaseSyncService.syncFromCloud();
+    if (!mounted) return;
+    setState(() => _isSyncing = false);
+    _loadData();
+    if (!silent) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            count > 0
+                ? 'Sinkronisasi berhasil: $count pembaruan perkara dari Web HAKKU.'
+                : 'Data perkara sudah sinkron dengan Web HAKKU.',
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    LocalStorage.casesRevision.removeListener(_onCasesChanged);
+    super.dispose();
+  }
+
+  void _onCasesChanged() {
+    if (mounted) {
+      _loadData();
+    }
   }
 
   void _loadData() {
@@ -60,6 +96,21 @@ class _CasesListScreenState extends State<CasesListScreen> {
       appBar: AppBar(
         title: const Text('Ruang Kasus Saya'),
         actions: [
+          if (CaseSyncService.canSyncWithCloud)
+            IconButton(
+              icon: _isSyncing
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: HakkuColors.primary,
+                      ),
+                    )
+                  : const Icon(Icons.sync, color: HakkuColors.primary),
+              tooltip: 'Sinkronkan dengan Web HAKKU',
+              onPressed: _isSyncing ? null : () => _syncCloudCases(silent: false),
+            ),
           IconButton(
             icon: Icon(
               _biometricEnabled ? Icons.fingerprint : Icons.lock_outline,
@@ -70,7 +121,11 @@ class _CasesListScreenState extends State<CasesListScreen> {
           ),
         ],
       ),
-      body: _cases.isEmpty ? _buildEmptyState() : _buildCaseList(),
+      body: RefreshIndicator(
+        color: HakkuColors.primary,
+        onRefresh: () => _syncCloudCases(silent: false),
+        child: _cases.isEmpty ? _buildEmptyState() : _buildCaseList(),
+      ),
     );
   }
 

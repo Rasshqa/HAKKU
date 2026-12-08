@@ -64,39 +64,59 @@ PANTANGAN:
 - Selalu ingatkan bahwa konsultasi ini adalah telaah paralegal awal, bukan kuasa hukum beracara di persidangan.
 ''';
 
-  /// Stream jawaban dari AI model (Gemini Cloud atau Local Engine)
+  /// Menyamar data pribadi sensitif sebelum dikirim ke LLM eksternal (UU PDP)
+  static String scrubPii(String input) {
+    var result = input;
+    result = result.replaceAll(RegExp(r'\b\d{16}\b'), '[NIK_DISAMARKAN]');
+    result = result.replaceAll(
+      RegExp(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b'),
+      '[EMAIL_DISAMARKAN]',
+    );
+    result = result.replaceAll(
+      RegExp(r'(?:\+62|62|0)8[1-9][0-9\-\s]{7,13}\b'),
+      '[NOMOR_HP_DISAMARKAN]',
+    );
+    return result;
+  }
+
   static Stream<String> streamReply({
     required List<ConsultationMessage> history,
     required String currentMessage,
-    void Function(String statusPhase)? onStatusUpdate,
+    void Function(String status)? onStatusUpdate,
     CancelToken? cancelToken,
   }) async* {
     final apiKey = LocalStorage.getGeminiApiKey();
     final modelName = LocalStorage.getLlmModel();
 
     onStatusUpdate?.call('Menganalisis duduk perkara...');
-    await Future.delayed(const Duration(milliseconds: 140));
+    await Future.delayed(const Duration(milliseconds: 120));
 
-    // Jika user mengonfigurasi Gemini API Key, gunakan streaming Google Gemini
-    if (apiKey != null && apiKey.trim().isNotEmpty && apiKey != 'your_api_key_here') {
-      onStatusUpdate?.call('Menghubungkan ke $modelName...');
-      bool geminiFailed = false;
-
+    // 1. Jika user mengonfigurasi Gemini API Key & memilih model cloud, gunakan streaming Gemini
+    if (modelName != 'offline-engine' &&
+        apiKey != null &&
+        apiKey.trim().isNotEmpty &&
+        apiKey != 'your_api_key_here') {
+      onStatusUpdate?.call('Menghubungkan ke $modelName (PII tersamar)...');
       final controller = StreamController<String>();
       _streamFromGemini(
-        apiKey: apiKey,
+        apiKey: apiKey.trim(),
         modelName: modelName,
         history: history,
-        currentMessage: currentMessage,
+        currentMessage: scrubPii(currentMessage),
         controller: controller,
         cancelToken: cancelToken,
-      ).catchError((_) {
-        geminiFailed = true;
-      });
+      );
 
-      yield* controller.stream;
-
-      if (!geminiFailed) return;
+      var emittedAny = false;
+      try {
+        await for (final chunk in controller.stream) {
+          emittedAny = true;
+          yield chunk;
+        }
+        if (emittedAny) return;
+      } catch (_) {
+        onStatusUpdate?.call('Koneksi cloud terganggu, beralih ke mesin hukum offline...');
+      }
     }
 
     // Default High-Precision Offline Engine dengan LLM Token-Streaming
@@ -141,17 +161,17 @@ PANTANGAN:
     ));
 
     final url =
-        'https://generativelanguage.googleapis.com/v1beta/models/$modelName:streamGenerateContent?alt=sse&key=$apiKey';
+        'https://generativelanguage.googleapis.com/v1beta/models/$modelName:streamGenerateContent?alt=sse';
 
     final contents = <Map<String, dynamic>>[];
 
-    // Masukkan sliding history (maks 6 pesan terakhir)
+    // Masukkan sliding history (maks 6 pesan terakhir) dengan penyamaran PII
     final recent = history.length > 6 ? history.sublist(history.length - 6) : history;
     for (final m in recent) {
       contents.add({
         'role': m.role.toApiRole(),
         'parts': [
-          {'text': m.content}
+          {'text': m.role.toApiRole() == 'user' ? scrubPii(m.content) : m.content}
         ],
       });
     }
@@ -183,47 +203,68 @@ PANTANGAN:
         data: jsonEncode(requestBody),
         options: Options(
           responseType: ResponseType.stream,
-          headers: {'Content-Type': 'application/json'},
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
         ),
         cancelToken: cancelToken,
       );
 
       final fullAccumulated = StringBuffer();
+      final stream = response.data?.stream;
+      if (stream == null) {
+        if (!controller.isClosed) {
+          controller.addError(Exception('Empty SSE stream'));
+          await controller.close();
+        }
+        return;
+      }
 
-      response.data?.stream.listen(
-        (List<int> chunk) {
-          final textChunk = utf8.decode(chunk, allowMalformed: true);
-          final lines = textChunk.split('\n');
-
-          for (final line in lines) {
-            if (line.startsWith('data: ')) {
-              final jsonStr = line.substring(6).trim();
-              if (jsonStr.isEmpty) continue;
-              try {
-                final data = jsonDecode(jsonStr) as Map<String, dynamic>;
-                final candidates = data['candidates'] as List<dynamic>?;
-                if (candidates != null && candidates.isNotEmpty) {
-                  final parts =
-                      candidates[0]['content']?['parts'] as List<dynamic>?;
-                  if (parts != null && parts.isNotEmpty) {
-                    final partText = parts[0]['text'] as String?;
-                    if (partText != null) {
-                      fullAccumulated.write(partText);
+      stream
+          .map((chunk) => chunk.toList())
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .listen(
+        (String line) {
+          if (line.startsWith('data: ')) {
+            final jsonStr = line.substring(6).trim();
+            if (jsonStr.isEmpty) return;
+            try {
+              final data = jsonDecode(jsonStr) as Map<String, dynamic>;
+              final candidates = data['candidates'] as List<dynamic>?;
+              if (candidates != null && candidates.isNotEmpty) {
+                final parts =
+                    candidates[0]['content']?['parts'] as List<dynamic>?;
+                if (parts != null && parts.isNotEmpty) {
+                  final partText = parts[0]['text'] as String?;
+                  if (partText != null) {
+                    fullAccumulated.write(partText);
+                    if (!controller.isClosed) {
                       controller.add(fullAccumulated.toString());
                     }
                   }
                 }
-              } catch (_) {}
-            }
+              }
+            } catch (_) {}
           }
         },
-        onDone: () => controller.close(),
-        onError: (e) => controller.addError(e),
+        onDone: () {
+          if (!controller.isClosed) controller.close();
+        },
+        onError: (e) {
+          if (!controller.isClosed) {
+            controller.addError(e);
+            controller.close();
+          }
+        },
         cancelOnError: true,
       );
     } catch (e) {
-      controller.addError(e);
-      controller.close();
+      if (!controller.isClosed) {
+        controller.addError(e);
+        await controller.close();
+      }
     }
   }
 

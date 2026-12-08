@@ -9,7 +9,7 @@ class HakkuApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'HAKKU — Pendamping Hukum Digital',
+      title: 'HAKKU: Pendamping Hukum Digital',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       routerConfig: appRouter,

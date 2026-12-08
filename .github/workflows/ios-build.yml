@@ -1,0 +1,80 @@
+name: iOS Build (Unsigned IPA)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'HAKKU-MOBILE/**'
+      - '.github/workflows/ios-build.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'HAKKU-MOBILE/**'
+      - '.github/workflows/ios-build.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios-build:
+    name: Build HAKKU iOS (Unsigned IPA)
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: HAKKU-MOBILE
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Configure Google OAuth iOS Client ID (Optional Secret)
+        env:
+          GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+          GOOGLE_IOS_REVERSED_CLIENT_ID: ${{ secrets.GOOGLE_IOS_REVERSED_CLIENT_ID }}
+        run: |
+          if [ -n "$GOOGLE_IOS_CLIENT_ID" ] && [ -n "$GOOGLE_IOS_REVERSED_CLIENT_ID" ]; then
+            printf 'GOOGLE_IOS_CLIENT_ID = %s\nGOOGLE_IOS_REVERSED_CLIENT_ID = %s\n' \
+              "$GOOGLE_IOS_CLIENT_ID" "$GOOGLE_IOS_REVERSED_CLIENT_ID" \
+              > ios/Flutter/GoogleOAuth.xcconfig
+            echo "Injected Google OAuth iOS Client ID from GitHub Secrets."
+          else
+            echo "No GOOGLE_IOS_CLIENT_ID secret set; using placeholder values from Release.xcconfig."
+          fi
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Static Dart Analysis
+        run: flutter analyze
+
+      - name: Run Unit & Widget Tests
+        run: flutter test
+
+      - name: Install CocoaPods dependencies
+        working-directory: HAKKU-MOBILE/ios
+        run: pod install --repo-update
+
+      - name: Build iOS Release (No Codesign)
+        run: flutter build ios --release --no-codesign
+
+      - name: Package Unsigned IPA (for Sideloadly / AltStore)
+        run: |
+          mkdir -p build/ios/ipa/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          cd build/ios/ipa
+          zip -r -9 HAKKU-iOS-unsigned.ipa Payload
+
+      - name: Upload Unsigned IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HAKKU-iOS-unsigned-ipa
+          path: HAKKU-MOBILE/build/ios/ipa/HAKKU-iOS-unsigned.ipa
+          retention-days: 30

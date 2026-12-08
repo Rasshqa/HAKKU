@@ -11,18 +11,29 @@ import {
 } from "@/modules/ai/consultation";
 import { enforceRateLimit } from "@/lib/rate-limiter";
 import { getServerSessionUser } from "@/lib/auth/server";
+import { resolveGeminiModelName } from "@/modules/ai/factory";
+import {
+  scrubPiiForLlm,
+  verifyCitationsAgainstCorpus,
+  wrapUserInputForPrompt,
+} from "@/modules/ai/privacy";
+import {
+  assertJsonBodySize,
+  detectPromptInjection,
+  sanitizeTextInput,
+} from "@/lib/security";
 
 const ChatRequestSchema = z.object({
   messages: z
     .array(
       z.object({
-        id: z.string().optional(),
-        role: z.enum(["user", "assistant", "system"]),
+        id: z.string().max(100).optional(),
+        role: z.enum(["user", "assistant"]),
         content: z
           .string()
           .min(1, "Pesan tidak boleh kosong")
           .max(MAX_USER_MESSAGE_LENGTH, `Pesan maksimal ${MAX_USER_MESSAGE_LENGTH} karakter`),
-        timestamp: z.string().optional(),
+        timestamp: z.string().max(64).optional(),
       })
     )
     .min(1, "Daftar pesan tidak boleh kosong")
@@ -55,6 +66,11 @@ export async function POST(request: NextRequest) {
     return rateLimitResponse;
   }
 
+  const sizeError = assertJsonBodySize(request, 128 * 1024);
+  if (sizeError) {
+    return sizeError;
+  }
+
   try {
     const rawBody = await request.json().catch(() => null);
 
@@ -71,10 +87,24 @@ export async function POST(request: NextRequest) {
     }
 
     const { mode } = parseResult.data;
-    const allMessages = parseResult.data.messages as ChatMessage[];
+    const allMessages = (parseResult.data.messages as ChatMessage[]).map((m) => ({
+      ...m,
+      content: m.role === "user" ? sanitizeTextInput(m.content) : m.content,
+    }));
     const userMessages = allMessages.filter((m) => m.role === "user").map((m) => m.content);
     const userTurns = userMessages.length;
     const lastUserMessage = userMessages[userMessages.length - 1] || "";
+
+    if (!lastUserMessage || detectPromptInjection(lastUserMessage)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Pesan mengandung pola instruksi sistem yang tidak diperbolehkan. Ceritakan fakta masalah hukum Anda secara wajar.",
+        },
+        { status: 400 }
+      );
+    }
 
     const assessment = buildConsultationAssessment(userMessages, lastUserMessage);
 
@@ -105,26 +135,29 @@ export async function POST(request: NextRequest) {
     const contextMessages = allMessages.slice(-MAX_CONTEXT_MESSAGES);
 
     const apiKey = (process.env.GEMINI_API_KEY || process.env.LLM_API_KEY || "").trim();
-    const model = "gemini-3.8-flash";
+    const model = resolveGeminiModelName();
 
     let aiReplyText = "";
     const groundingSources: { title: string; uri: string }[] = [];
+    let piiRedactedCount = 0;
 
     if (apiKey && apiKey !== "your_api_key_here") {
       try {
         const ai = new GoogleGenAI({
           apiKey,
-          httpOptions: {
-            headers: {
-              "User-Agent": "aistudio-build",
-            },
-          },
         });
 
-        const contents = contextMessages.map((m) => ({
-          role: m.role === "assistant" ? "model" : "user",
-          parts: [{ text: m.content }],
-        }));
+        const contents = contextMessages.map((m) => {
+          if (m.role === "assistant") {
+            return { role: "model", parts: [{ text: m.content }] };
+          }
+          const { scrubbed, redactedCount } = scrubPiiForLlm(m.content);
+          piiRedactedCount += redactedCount;
+          return {
+            role: "user",
+            parts: [{ text: wrapUserInputForPrompt("pesan_warga", scrubbed) }],
+          };
+        });
 
         const turnInstruction = isFinalTurn
           ? "\nPERINGATAN SISTEM: Ini adalah giliran tanya-jawab terakhir dalam wawancara ini. Buat rangkuman akhir yang utuh dan pandu warga untuk mengambil langkah penyelesaian nyata (Bipartit/Somasi)."
@@ -172,6 +205,11 @@ export async function POST(request: NextRequest) {
 
     aiReplyText = sanitizeResponse(aiReplyText);
 
+    const citationCheck = verifyCitationsAgainstCorpus(aiReplyText);
+    if (citationCheck.deprecatedWarnings.length > 0) {
+      aiReplyText += `\n\n${citationCheck.deprecatedWarnings.join("\n")}`;
+    }
+
     if (isFinalTurn) {
       aiReplyText += "\n\nCatatan Paralegal: Ini adalah giliran tanya-jawab terakhir dalam sesi wawancara ini. Duduk perkara dan bukti Anda telah tercatat. Silakan simpan berkas atau gunakan tombol di bawah untuk membuat draf dokumen resmi.";
     }
@@ -182,6 +220,11 @@ export async function POST(request: NextRequest) {
         reply: aiReplyText,
         assessment,
         groundingSources,
+        privacyMeta: {
+          piiRedactedCount,
+          modelUsed: apiKey && apiKey !== "your_api_key_here" ? model : "rule-engine",
+          verifiedCorpusIds: citationCheck.matchedCorpusIds,
+        },
         turnInfo: {
           currentTurn: userTurns,
           maxTurns: MAX_CONSULTATION_TURNS,

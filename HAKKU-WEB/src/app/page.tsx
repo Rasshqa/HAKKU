@@ -90,24 +90,23 @@ export default function HomePage() {
                 </p>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold text-black tracking-tight leading-[1.08] text-balance">
+              <h1 className="text-4xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-slate-900 tracking-tight leading-[1.1] text-balance">
                 Solusi Hukum Cerdas.{" "}
-                <span className="inline-block bg-[#1B365D] text-white px-3 py-0.5 border-2 border-black shadow-[4px_4px_0px_#000000]">
+                <span className="inline-block rounded-lg bg-[#1B365D] text-white px-3 py-0.5">
                   Pahami Hakmu.
                 </span>
               </h1>
 
-              <p className="text-base sm:text-lg text-brand-muted max-w-2xl leading-relaxed">
-                Ceritakan persoalan Anda dengan bahasa sehari-hari. HAKKU memadukan kecerdasan buatan dengan korpus perundang-undangan resmi Republik Indonesia untuk memetakan pasal sah, mengaudit bukti, dan menyusun dokumen hukum siap pakai.
+              <p className="text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed">
+                Ceritakan masalah hukum Anda. Dapatkan dasar pasal JDIH, hitungan hak, dan draf surat resmi gratis.
               </p>
 
-              {/* Unboxed Editorial Metadata */}
-              <div className="flex flex-wrap items-center gap-3 pt-1 font-mono text-xs text-black font-medium">
-                <span>JDIH Terverifikasi</span>
-                <span aria-hidden="true" className="text-brand-muted">·</span>
-                <span>Kepatuhan UU PDP No. 27/2022</span>
-                <span aria-hidden="true" className="text-brand-muted">·</span>
-                <span>6 Tahap Pendampingan</span>
+              <div className="flex flex-wrap items-center gap-3 pt-1 font-mono text-xs text-slate-700 font-medium">
+                <span>JDIH Resmi</span>
+                <span aria-hidden="true" className="text-slate-400">·</span>
+                <span>UU PDP No. 27/2022</span>
+                <span aria-hidden="true" className="text-slate-400">·</span>
+                <span>Gratis untuk Warga</span>
               </div>
             </div>
 
@@ -147,7 +146,7 @@ export default function HomePage() {
                   if (errorMsg) setErrorMsg("");
                 }}
                 placeholder="Contoh: Saya sudah bekerja 2 tahun dengan kontrak PKWT, tetapi saat kontrak berakhir perusahaan menolak membayar uang kompensasi dan menahan ijazah asli saya..."
-                className="w-full px-4 py-3.5 text-sm text-black bg-[#F8F9FA] border-2 border-black rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1B365D] transition-colors resize-y placeholder:text-zinc-400"
+                className="w-full px-4 py-3.5 text-sm text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:border-[#1B365D] focus:ring-2 focus:ring-[#1B365D]/25 transition-colors resize-y placeholder:text-slate-500"
                 aria-describedby={errorMsg ? "story-error" : undefined}
               />
 
@@ -168,7 +167,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={handleConsultAI}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 text-xs font-bold text-black bg-white hover:bg-[#F8F9FA] border-2 border-black rounded-xl transition-colors min-touch-target whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 text-xs font-bold text-[#1B365D] bg-white hover:bg-slate-50 border border-slate-300 rounded-xl transition-colors min-touch-target whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <MessageSquare className="w-4 h-4" />
                     <span>Wawancara AI Paralegal</span>
@@ -199,9 +198,8 @@ export default function HomePage() {
                     onClick={() => handleSelectExample(topic.sample)}
                     className="p-3.5 text-left rounded-xl bg-[#F8F9FA] border border-black/20 hover:border-[#1B365D] hover:bg-[#E8EEF5] transition-all cursor-pointer group"
                   >
-                    <div className="flex items-center justify-between font-mono text-[11px] text-brand-muted mb-1">
+                    <div className="flex items-center justify-between font-mono text-[11px] text-slate-600 mb-1">
                       <span>KASUS {topic.code}</span>
-                      <span className="text-[#1B365D] font-bold group-hover:translate-x-0.5 transition-transform">→</span>
                     </div>
                     <span className="text-xs font-extrabold text-black block">
                       {topic.title}
@@ -236,7 +234,7 @@ export default function HomePage() {
           <div className="lg:col-span-5 aether-card-cyan rounded-2xl p-7 flex flex-col justify-between min-h-[340px]">
             <div className="flex items-center justify-between border-b border-white/20 pb-3 font-mono text-xs font-bold text-[#93C5FD]">
               <span>HAKKU CORE</span>
-              <span>01 / 04</span>
+              <span>01 / 05</span>
             </div>
 
             <div className="my-8 space-y-3">
@@ -254,7 +252,7 @@ export default function HomePage() {
               </span>
               <Link
                 href="/pendampingan"
-                className="w-10 h-10 rounded-xl bg-white text-[#1B365D] flex items-center justify-center hover:scale-105 transition-transform"
+                className="min-touch-target w-11 h-11 rounded-xl bg-white text-[#1B365D] flex items-center justify-center hover:bg-slate-100 transition-colors"
                 aria-label="Mulai Pendampingan"
               >
                 <ArrowRight className="w-5 h-5" />
@@ -275,16 +273,15 @@ export default function HomePage() {
                   </div>
                   <span className="font-mono text-xs text-brand-muted">02 / 05</span>
                 </div>
-                <h3 className="text-base font-extrabold text-black group-hover:text-[#1B365D] group-hover:underline">
-                  Generator Surat Resmi (Bipartit, Tripartit & Somasi)
+                <h3 className="text-base font-extrabold text-slate-900 group-hover:text-[#1B365D]">
+                  Generator Surat Resmi
                 </h3>
-                <p className="text-xs text-brand-muted leading-relaxed">
-                  Susun surat sesuai tata naskah resmi Indonesia: Bipartit, Mediasi Tripartit Disnaker, Somasi KUHPerdata, Pengaduan BPSK, dan LBH siap cetak A4.
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Buat surat Bipartit, Tripartit Disnaker, Somasi, BPSK, atau LBH format A4 siap cetak.
                 </p>
               </div>
-              <div className="pt-4 mt-4 border-t border-[#E9ECEF] flex items-center justify-between font-mono text-xs font-bold text-[#1B365D]">
+              <div className="pt-4 mt-4 border-t border-slate-200 font-mono text-xs font-bold text-[#1B365D]">
                 <span>BUAT DRAF SURAT</span>
-                <span>→</span>
               </div>
             </Link>
 
@@ -299,16 +296,15 @@ export default function HomePage() {
                   </div>
                   <span className="font-mono text-xs text-brand-muted">03 / 05</span>
                 </div>
-                <h3 className="text-base font-extrabold text-black group-hover:text-[#1B365D] group-hover:underline">
-                  Pemeriksa Klausul Kontrak (PKWT & Sewa)
+                <h3 className="text-base font-extrabold text-slate-900 group-hover:text-[#1B365D]">
+                  Pemeriksa Kontrak
                 </h3>
-                <p className="text-xs text-brand-muted leading-relaxed">
-                  Deteksi klausul berbahaya atau batal demi hukum dalam kontrak kerja (penahanan ijazah, probation PKWT) maupun sewa beserta usulan revisinya.
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Deteksi klausul merugikan pada kontrak kerja atau sewa beserta saran revisi.
                 </p>
               </div>
-              <div className="pt-4 mt-4 border-t border-[#E9ECEF] flex items-center justify-between font-mono text-xs font-bold text-[#1B365D]">
+              <div className="pt-4 mt-4 border-t border-slate-200 font-mono text-xs font-bold text-[#1B365D]">
                 <span>PERIKSA KONTRAK</span>
-                <span>→</span>
               </div>
             </Link>
 
@@ -323,22 +319,21 @@ export default function HomePage() {
                   </div>
                   <span className="font-mono text-xs text-brand-muted">04 / 05</span>
                 </div>
-                <h3 className="text-base font-extrabold text-black group-hover:text-[#1B365D] group-hover:underline">
-                  Kalkulator Pesangon (PP 35/2021)
+                <h3 className="text-base font-extrabold text-slate-900 group-hover:text-[#1B365D]">
+                  Kalkulator Pesangon
                 </h3>
-                <p className="text-xs text-brand-muted leading-relaxed">
-                  Hitung estimasi Uang Pesangon (UP), Uang Penghargaan Masa Kerja (UPMK), UPH, dan Kompensasi PKWT secara presisi sesuai regulasi.
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Hitung estimasi Pesangon, UPMK, UPH, dan kompensasi PKWT sesuai PP 35/2021.
                 </p>
               </div>
-              <div className="pt-4 mt-4 border-t border-[#E9ECEF] flex items-center justify-between font-mono text-xs font-bold text-[#1B365D]">
+              <div className="pt-4 mt-4 border-t border-slate-200 font-mono text-xs font-bold text-[#1B365D]">
                 <span>HITUNG KOMPENSASI</span>
-                <span>→</span>
               </div>
             </Link>
 
             <Link
               href="/bukti"
-              className="bg-[#0F172A] text-white border-2 border-black shadow-[4px_4px_0px_#1B365D] rounded-2xl p-6 flex flex-col justify-between hover:-translate-y-1 transition-transform group"
+              className="bg-[#0F172A] text-white border border-slate-700 shadow-sm rounded-2xl p-6 flex flex-col justify-between hover:border-slate-500 transition-colors group"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
@@ -348,15 +343,14 @@ export default function HomePage() {
                   <span className="font-mono text-xs text-[#93C5FD]">05 / 05</span>
                 </div>
                 <h3 className="text-base font-extrabold text-white group-hover:text-[#93C5FD] transition-colors">
-                  Audit Matriks Alat Bukti (P-1, P-2)
+                  Matriks Alat Bukti
                 </h3>
-                <p className="text-xs text-zinc-300 leading-relaxed">
-                  Evaluasi kelengkapan bukti elektronik dan surat sesuai Pasal 184 KUHAP & Pasal 5 UU ITE serta cetak Berita Acara Kronologis Kejadian.
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  Cek kelengkapan bukti sesuai Pasal 184 KUHAP & UU ITE, lalu cetak kronologi resmi.
                 </p>
               </div>
-              <div className="pt-4 mt-4 border-t border-white/15 flex items-center justify-between font-mono text-xs font-bold text-[#93C5FD]">
+              <div className="pt-4 mt-4 border-t border-white/15 font-mono text-xs font-bold text-[#93C5FD]">
                 <span>AUDIT ALAT BUKTI</span>
-                <span>→</span>
               </div>
             </Link>
           </div>

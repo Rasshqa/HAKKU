@@ -455,35 +455,20 @@ class _HakkiMascotWidgetState extends State<HakkiMascotWidget>
         Positioned(
           bottom: -6,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             decoration: BoxDecoration(
-              color: HakkuColors.border,
+              color: HakkuColors.primary,
               borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: Colors.black, width: 1.5),
-              boxShadow: HakkuColors.neoShadow(
-                color: HakkuColors.primary,
-                offset: 2,
-              ),
+              border: Border.all(color: HakkuColors.primaryHover, width: 1),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.balance,
-                  color: Color(0xFF00F0FF),
-                  size: 10,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  'HAKKI · AI PARALEGAL',
-                  style: GoogleFonts.jetBrainsMono(
-                    fontSize: 8.5,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    letterSpacing: 0.7,
-                  ),
-                ),
-              ],
+            child: Text(
+              'HAKKI',
+              style: GoogleFonts.jetBrainsMono(
+                fontSize: 9,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+                letterSpacing: 1.0,
+              ),
             ),
           ),
         ),

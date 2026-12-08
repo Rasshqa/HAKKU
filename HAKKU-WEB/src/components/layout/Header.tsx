@@ -2,19 +2,19 @@
 
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X, User, ArrowUpRight } from "lucide-react";
+import { Menu, X, User } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
 
 interface NavLink {
   href: string;
   label: string;
-  isAi?: boolean;
 }
 
 const PRIMARY_LINKS: NavLink[] = [
-  { href: "/pendampingan", label: "Pendampingan", isAi: true },
-  { href: "/konsultasi", label: "Wawancara", isAi: true },
+  { href: "/pendampingan", label: "Pendampingan" },
+  { href: "/konsultasi", label: "Wawancara" },
   { href: "/ongoing", label: "Perkara Berjalan" },
   { href: "/kontrak", label: "Cek Kontrak" },
   { href: "/kalkulator", label: "Kalkulator PHK" },
@@ -25,10 +25,13 @@ const PRIMARY_LINKS: NavLink[] = [
 
 function AetherLogoMark() {
   return (
-    <div className="relative w-9 h-9 rounded-xl border-2 border-black shadow-[2.5px_2.5px_0px_#000000] flex items-center justify-center shrink-0 overflow-hidden transition-transform group-hover:-translate-y-0.5 bg-[#1B365D]">
-      <img
+    <div className="relative w-9 h-9 rounded-xl border border-slate-200 shadow-xs flex items-center justify-center shrink-0 overflow-hidden bg-[#1B365D]">
+      <Image
         src="/HakkuIcon.png"
         alt="Logo HAKKU"
+        width={36}
+        height={36}
+        priority
         className="w-full h-full object-cover"
       />
     </div>
@@ -60,6 +63,17 @@ function HeaderInner() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen]);
+
   const [prevPathname, setPrevPathname] = useState(pathname);
   if (pathname !== prevPathname) {
     setPrevPathname(pathname);
@@ -67,23 +81,23 @@ function HeaderInner() {
   }
 
   return (
-    <header className="sticky top-0 z-50 bg-[#F8F9FA]/95 backdrop-blur-md border-b-2 border-black">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-slate-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         {/* Zone 1: Brand Wordmark */}
         <Link
           href="/"
-          className="flex items-center gap-3 group whitespace-nowrap shrink-0"
+          className="flex items-center gap-2.5 group whitespace-nowrap shrink-0 min-h-[44px]"
           aria-label="Beranda HAKKU"
         >
           <AetherLogoMark />
-          <span className="font-extrabold text-xl tracking-tight text-black">
+          <span className="font-extrabold text-xl tracking-tight text-[#0F172A]">
             HAKKU
           </span>
         </Link>
 
         {/* Zone 2: Clean Single-Line Text Navigation Links */}
         <nav
-          className="hidden lg:flex items-center gap-6 text-sm font-medium"
+          className="hidden xl:flex items-center gap-5 text-sm font-medium"
           aria-label="Navigasi Utama"
         >
           {PRIMARY_LINKS.map((link) => {
@@ -92,67 +106,59 @@ function HeaderInner() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
+                className={`relative py-2.5 transition-colors whitespace-nowrap shrink-0 ${
                   isActive
-                    ? "text-[#1B365D] font-bold after:content-[''] after:absolute after:left-0 after:right-0 after:-bottom-1 after:h-[3px] after:bg-[#1B365D]"
-                    : "text-brand-muted hover:text-black"
+                    ? "text-[#1B365D] font-bold after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-[2.5px] after:bg-[#1B365D]"
+                    : "text-slate-600 hover:text-[#1B365D]"
                 }`}
               >
-                <span className="flex items-center gap-1.5">
-                  <span>{link.label}</span>
-                  {link.isAi && (
-                    <span className="text-[9px] font-mono font-extrabold px-1.5 py-0.5 rounded bg-blue-100 text-[#1B365D] border border-blue-200 uppercase tracking-wider">
-                      AI
-                    </span>
-                  )}
-                </span>
+                {link.label}
               </Link>
             );
           })}
         </nav>
 
-        {/* Zone 3: Single Primary Action */}
-        <div className="hidden lg:flex items-center gap-3 shrink-0">
+        {/* Zone 3: Primary Action */}
+        <div className="hidden xl:flex items-center gap-2.5 shrink-0">
           {user ? (
             <Link
               href="/akun"
-              className="aether-btn-cyan inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap shrink-0"
+              className="aether-btn-cyan min-touch-target inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap shrink-0"
             >
-              <User className="w-3.5 h-3.5" />
+              <User className="w-4 h-4" />
               <span>{user.name ? user.name.split(" ")[0] : "Ruang Akun"}</span>
             </Link>
           ) : (
             <div className="flex items-center gap-2">
               <Link
                 href="/auth/masuk"
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 hover:text-black transition-colors whitespace-nowrap shrink-0"
+                className="min-touch-target inline-flex items-center px-3 py-2 text-xs font-bold text-slate-700 hover:text-[#1B365D] transition-colors whitespace-nowrap shrink-0"
               >
                 <span>Masuk</span>
               </Link>
               <Link
                 href="/auth/daftar"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-slate-800 bg-white hover:bg-slate-50 border-2 border-black rounded-lg transition-colors shadow-[2px_2px_0px_#000000] whitespace-nowrap shrink-0"
+                className="min-touch-target inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#1B365D] bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
-                <User className="w-3.5 h-3.5 text-slate-600" />
+                <User className="w-3.5 h-3.5 text-[#1B365D]" />
                 <span>Daftar Akun</span>
               </Link>
               <Link
                 href="/pendampingan"
-                className="aether-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap shrink-0"
+                className="aether-btn-primary min-touch-target inline-flex items-center px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap shrink-0"
               >
                 <span>Mulai Pendampingan</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-white" />
               </Link>
             </div>
           )}
         </div>
 
-        {/* Mobile Menu Trigger */}
-        <div className="flex lg:hidden items-center gap-2">
+        {/* Mobile / Tablet Menu Trigger */}
+        <div className="flex xl:hidden items-center gap-2">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="px-3 py-2 text-black bg-white border-2 border-black shadow-[2px_2px_0px_#000000] rounded-lg flex items-center gap-1.5 text-xs font-bold whitespace-nowrap shrink-0"
+            className="min-touch-target px-3.5 py-2 text-[#0F172A] bg-white border border-slate-300 hover:bg-slate-50 rounded-lg flex items-center gap-1.5 text-xs font-bold whitespace-nowrap shrink-0"
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? "Tutup menu" : "Buka menu navigasi"}
           >
@@ -164,13 +170,17 @@ function HeaderInner() {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-b-2 border-black bg-white px-4 py-5 space-y-4 animate-slide-up-fade">
+        <div
+          role="dialog"
+          aria-label="Menu Navigasi"
+          className="xl:hidden border-b border-slate-200 bg-white px-4 py-5 space-y-4 animate-slide-up-fade shadow-lg"
+        >
           <div className="flex flex-col space-y-1">
             <Link
               href="/"
               onClick={() => setMobileMenuOpen(false)}
-              className={`px-3 py-2.5 rounded-lg text-sm font-bold ${
-                pathname === "/" ? "bg-[#1B365D] text-white border border-black" : "text-black hover:bg-[#F8F9FA]"
+              className={`min-h-[44px] flex items-center px-3 py-2.5 rounded-lg text-sm font-bold ${
+                pathname === "/" ? "bg-[#1B365D] text-white" : "text-slate-800 hover:bg-slate-50"
               }`}
             >
               Beranda
@@ -182,38 +192,31 @@ function HeaderInner() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`px-3 py-2.5 rounded-lg text-sm font-bold ${
+                  className={`min-h-[44px] flex items-center px-3 py-2.5 rounded-lg text-sm font-bold ${
                     isActive
-                      ? "bg-[#1B365D] text-white border border-black"
-                      : "text-black hover:bg-[#F8F9FA]"
+                      ? "bg-[#1B365D] text-white"
+                      : "text-slate-800 hover:bg-slate-50"
                   }`}
                 >
-                  <span className="flex items-center justify-between">
-                    <span>{link.label}</span>
-                    {link.isAi && (
-                      <span className="text-[9px] font-mono font-extrabold px-1.5 py-0.5 rounded bg-blue-100 text-[#1B365D] border border-blue-200 uppercase tracking-wider">
-                        AI
-                      </span>
-                    )}
-                  </span>
+                  {link.label}
                 </Link>
               );
             })}
             <Link
               href="/tentang"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2.5 rounded-lg text-sm font-medium text-brand-muted hover:text-black"
+              className="min-h-[44px] flex items-center px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:text-[#1B365D] hover:bg-slate-50"
             >
               Tentang & Privasi
             </Link>
           </div>
 
-          <div className="pt-3 border-t border-brand-border flex items-center gap-2">
+          <div className="pt-3 border-t border-slate-200 flex items-center gap-2">
             {user ? (
               <Link
                 href="/akun"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex-1 text-center px-4 py-2.5 text-xs font-bold text-black bg-[#F8F9FA] border-2 border-black rounded-lg"
+                className="min-touch-target flex-1 flex items-center justify-center px-4 py-2.5 text-xs font-bold text-[#1B365D] bg-slate-50 border border-slate-300 rounded-lg"
               >
                 Akun ({user.name?.split(" ")[0] || "Warga"})
               </Link>
@@ -222,14 +225,14 @@ function HeaderInner() {
                 <Link
                   href="/auth/masuk"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex-1 text-center px-3 py-2.5 text-xs font-bold text-slate-800 bg-white border-2 border-black rounded-lg shadow-[2px_2px_0px_#000000]"
+                  className="min-touch-target flex-1 flex items-center justify-center px-3 py-2.5 text-xs font-bold text-slate-800 bg-white border border-slate-300 rounded-lg"
                 >
                   Masuk
                 </Link>
                 <Link
                   href="/auth/daftar"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex-1 text-center px-3 py-2.5 text-xs font-bold text-white bg-[#1B365D] border-2 border-black rounded-lg shadow-[2px_2px_0px_#000000]"
+                  className="min-touch-target flex-1 flex items-center justify-center px-3 py-2.5 text-xs font-bold text-white bg-[#1B365D] rounded-lg"
                 >
                   Daftar Baru
                 </Link>
@@ -244,11 +247,11 @@ function HeaderInner() {
 
 function HeaderFallback() {
   return (
-    <header className="sticky top-0 z-50 bg-[#F8F9FA] border-b-2 border-black">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-        <Link href="/" className="flex items-center gap-3">
+    <header className="sticky top-0 z-50 bg-white border-b border-slate-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <Link href="/" className="flex items-center gap-2.5">
           <AetherLogoMark />
-          <span className="font-extrabold text-xl tracking-tight text-black">HAKKU</span>
+          <span className="font-extrabold text-xl tracking-tight text-[#0F172A]">HAKKU</span>
         </Link>
       </div>
     </header>

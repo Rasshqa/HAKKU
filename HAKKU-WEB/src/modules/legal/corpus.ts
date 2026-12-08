@@ -46,7 +46,7 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
       "Peraturan ketenagakerjaan mengatur perlindungan hak normatif pekerja mencakup ketepatan pembayaran upah, uang lembur, kompensasi akhir kontrak, dan tata cara perundingan bipartit saat terjadi perselisihan.",
     articles: [
       {
-        articleLabel: "PP No. 36/2021 Pasal 55 & UU 13/2003 Pasal 93",
+        articleLabel: "PP No. 36/2021 jo. PP No. 51/2023 Pasal 55 & Pasal 61",
         topic: "Kewajiban Pembayaran Upah & Denda Keterlambatan",
         officialContent:
           "Pengusaha wajib membayar upah kepada pekerja/buruh pada waktu yang telah diperjanjikan. Keterlambatan pembayaran upah dikenakan denda dengan persentase tertentu dari upah pekerja.",
@@ -128,7 +128,7 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
     title: "UU No. 1 Tahun 2024 jo. UU No. 11 Tahun 2008 (UU ITE) & UU No. 8 Tahun 1999 (Perlindungan Konsumen)",
     sourceType: "Undang-Undang Republik Indonesia",
     issuer: "Pemerintah Republik Indonesia / DPR RI",
-    sourceUrl: "https://jdih.kominfo.go.id",
+    sourceUrl: "https://jdih.komdigi.go.id",
     legalStatus: "verified_current",
     verifiedAt: "2026-01-10",
     category: "consumer_digital",
@@ -144,12 +144,12 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
           "Pelaku penipuan online yang memajang barang fiktif atau menerima transfer tanpa berniat mengirimkan barang dapat dipidana berdasarkan ketentuan UU ITE.",
       },
       {
-        articleLabel: "KUHP Pasal 378",
+        articleLabel: "UU No. 1 Tahun 2023 (KUHP Baru) Pasal 492 (ex Pasal 378 KUHP)",
         topic: "Tindak Pidana Penipuan",
         officialContent:
-          "Barang siapa dengan maksud untuk menguntungkan diri sendiri atau orang lain secara melawan hukum, dengan memakai nama palsu atau martabat palsu, dengan tipu muslihat, ataupun rangkaian kebohongan, menggerakkan orang lain untuk menyerahkan barang sesuatu kepadanya, diancam karena penipuan.",
+          "Setiap orang yang dengan maksud untuk menguntungkan diri sendiri atau orang lain secara melawan hukum dengan memakai nama palsu atau kedudukan palsu, menggunakan tipu muslihat atau rangkaian kata bohong, menggerakkan orang supaya menyerahkan suatu barang, memberi utang, membuat pengakuan utang, atau menghapus piutang, dipidana karena penipuan.",
         explanation:
-          "Pasal dasar penipuan umum yang digunakan oleh kepolisian dalam laporan pengaduan transaksi fiktif.",
+          "Pasal penipuan yang berlaku efektif sejak 2 Januari 2026 (KUHP Baru) dan menjadi dasar laporan pengaduan kepolisian atas transaksi fiktif.",
       },
       {
         articleLabel: "UU No. 8 Tahun 1999 Pasal 4 & Pasal 7",
@@ -295,19 +295,19 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
   },
 
   finance_loans: {
-    id: "src_loans_pojk10_uupdp",
-    title: "POJK No. 10/POJK.05/2022 & UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)",
+    id: "src_loans_pojk40_uupdp",
+    title: "POJK No. 40 Tahun 2024 (LPBBTI) & UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)",
     sourceType: "Peraturan Otoritas Jasa Keuangan & Undang-Undang",
     issuer: "Otoritas Jasa Keuangan & Pemerintah RI",
     sourceUrl: "https://www.ojk.go.id",
     legalStatus: "verified_current",
-    verifiedAt: "2026-01-14",
+    verifiedAt: "2026-12-08",
     category: "finance_loans",
     summary:
-      "Peraturan pinjaman daring mengatur batas etika penagihan, larangan penyebaran data pribadi ke pihak ketiga tanpa persetujuan, serta penindakan pidana terhadap pinjol ilegal oleh Satgas PASTI.",
+      "Peraturan pinjaman daring (POJK 40/2024 yang menggantikan POJK 10/POJK.05/2022) mengatur batas etika penagihan, larangan penyebaran data pribadi ke pihak ketiga tanpa persetujuan, serta penindakan terhadap pinjol ilegal oleh Satgas PASTI.",
     articles: [
       {
-        articleLabel: "POJK 10/2022 & Standar Etika AFPI",
+        articleLabel: "POJK No. 40 Tahun 2024 & Pedoman Perilaku AFPI",
         topic: "Larangan Intimidasi & Batas Waktu Penagihan",
         officialContent:
           "Penyelenggara wajib memastikan penagihan dilakukan dengan etika, tidak menggunakan ancaman, kekerasan, atau tindakan yang bersifat mempermalukan peminjam, serta dilarang menghubungi pihak di luar kontak darurat yang disetujui.",
@@ -419,7 +419,7 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
       "UUPA menetapkan bahwa Sertifikat Hak Milik (SHM) merupakan alat pembuktian yang kuat mengenai kepemilikan hak atas tanah dan batas-batasnya.",
     articles: [
       {
-        articleLabel: "UUPA Pasal 19 ayat (2) c jo. PP No. 24/1997",
+        articleLabel: "UUPA Pasal 19 ayat (2) huruf c jo. PP No. 24/1997 & PP No. 18/2021",
         topic: "Kekuatan Pembuktian Sertifikat Hak Atas Tanah",
         officialContent:
           "Surat-surat tanda bukti hak berlaku sebagai alat pembuktian yang kuat mengenai kepemilikan tanah dan data fisik serta yuridis yang tercantum di dalamnya.",

@@ -383,6 +383,20 @@ export class PostgresCaseRepository implements CaseRepository {
       const now = new Date().toISOString();
       const title = input.title?.trim() || `Perkara ${input.factSummary.categoryLabel}`;
 
+      if (input.userId) {
+        await client.query(
+          `INSERT INTO users (id, email, full_name, created_at)
+           VALUES ($1, $2, $3, $4)
+           ON CONFLICT (id) DO NOTHING`,
+          [
+            input.userId,
+            `${input.userId}@users.hakku.local`,
+            "Pengguna HAKKU",
+            now,
+          ]
+        );
+      }
+
       await client.query(
         `INSERT INTO cases (id, case_code, user_id, title, category, category_label, urgency_level, status, created_at, updated_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
@@ -432,34 +446,41 @@ export class PostgresCaseRepository implements CaseRepository {
         ]
       );
 
-      const checklists: CaseChecklistRecord[] = [];
-      for (const item of input.checklistItems) {
-        const checkId = crypto.randomUUID();
+      const checklists: CaseChecklistRecord[] = input.checklistItems.map((item) => ({
+        id: crypto.randomUUID(),
+        caseId,
+        itemKey: item.id,
+        title: item.title,
+        description: item.description,
+        required: item.required,
+        isCompleted: item.isCompleted,
+        updatedAt: now,
+      }));
+
+      if (checklists.length > 0) {
+        const valuesPlaceholders: string[] = [];
+        const batchParams: unknown[] = [];
+        checklists.forEach((c, idx) => {
+          const base = idx * 8;
+          valuesPlaceholders.push(
+            `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6}, $${base + 7}, $${base + 8})`
+          );
+          batchParams.push(
+            c.id,
+            c.caseId,
+            c.itemKey,
+            c.title,
+            c.description,
+            c.required,
+            c.isCompleted,
+            c.updatedAt
+          );
+        });
         await client.query(
           `INSERT INTO case_checklists (id, case_id, item_key, title, description, required, is_completed, updated_at)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-          [
-            checkId,
-            caseId,
-            item.id,
-            item.title,
-            item.description,
-            item.required,
-            item.isCompleted,
-            now,
-          ]
+           VALUES ${valuesPlaceholders.join(", ")}`,
+          batchParams
         );
-
-        checklists.push({
-          id: checkId,
-          caseId,
-          itemKey: item.id,
-          title: item.title,
-          description: item.description,
-          required: item.required,
-          isCompleted: item.isCompleted,
-          updatedAt: now,
-        });
       }
 
       await client.query(
@@ -524,12 +545,30 @@ export class PostgresCaseRepository implements CaseRepository {
     }
   }
 
+  private static readonly UUID_REGEX =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  private static resolveIdentifier(caseIdOrCode: string): {
+    isUuid: boolean;
+    value: string;
+  } {
+    const trimmed = caseIdOrCode.trim();
+    if (PostgresCaseRepository.UUID_REGEX.test(trimmed)) {
+      return { isUuid: true, value: trimmed };
+    }
+    return { isUuid: false, value: trimmed.toUpperCase() };
+  }
+
   async getCaseByCode(code: string): Promise<SavedCaseDetails | null> {
     return this.fetchJoinedCase(`c.case_code = $1`, [code.trim().toUpperCase()]);
   }
 
   async getCaseById(id: string): Promise<SavedCaseDetails | null> {
-    return this.fetchJoinedCase(`c.id::text = $1`, [id.trim()]);
+    const trimmed = id.trim();
+    if (!PostgresCaseRepository.UUID_REGEX.test(trimmed)) {
+      return null;
+    }
+    return this.fetchJoinedCase(`c.id = $1::uuid`, [trimmed]);
   }
 
   private async fetchJoinedCase(
@@ -635,14 +674,17 @@ export class PostgresCaseRepository implements CaseRepository {
     const pool = getDatabasePool();
     if (!pool) return false;
 
+    const { isUuid, value } = PostgresCaseRepository.resolveIdentifier(caseIdOrCode);
+    const matchClause = isUuid ? "c.id = $2::uuid" : "c.case_code = $2";
+
     const updateRes = await pool.query(
       `UPDATE case_checklists cc
        SET is_completed = $1, updated_at = NOW()
        FROM cases c
        WHERE cc.case_id = c.id
-         AND (c.id::text = $2 OR c.case_code = $2)
+         AND ${matchClause}
          AND cc.item_key = $3`,
-      [isCompleted, caseIdOrCode, itemKey]
+      [isCompleted, value, itemKey]
     );
 
     return (updateRes.rowCount ?? 0) > 0;
@@ -658,12 +700,15 @@ export class PostgresCaseRepository implements CaseRepository {
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
+      const { isUuid, value } = PostgresCaseRepository.resolveIdentifier(caseIdOrCode);
+      const matchClause = isUuid ? "id = $2::uuid" : "case_code = $2";
+
       const res = await client.query<PostgresJoinedCaseRow>(
         `UPDATE cases
          SET status = $1, updated_at = NOW()
-         WHERE id::text = $2 OR case_code = $2
+         WHERE ${matchClause}
          RETURNING id, case_code, user_id, title, category, category_label, urgency_level, status, created_at, updated_at`,
-        [status, caseIdOrCode]
+        [status, value]
       );
 
       if (res.rows.length === 0) {
@@ -771,9 +816,12 @@ export class PostgresCaseRepository implements CaseRepository {
     const pool = getDatabasePool();
     if (!pool) return false;
 
+    const { isUuid, value } = PostgresCaseRepository.resolveIdentifier(caseIdOrCode);
+    const matchClause = isUuid ? "id = $1::uuid" : "case_code = $1";
+
     const delRes = await pool.query(
-      `DELETE FROM cases WHERE id::text = $1 OR case_code = $1`,
-      [caseIdOrCode]
+      `DELETE FROM cases WHERE ${matchClause}`,
+      [value]
     );
 
     return (delRes.rowCount ?? 0) > 0;

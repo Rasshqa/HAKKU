@@ -6,7 +6,6 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/storage/local_storage.dart';
 import '../../domain/ai/ai_legal_service.dart';
 
 class ConsultationScreen extends StatefulWidget {
@@ -24,7 +23,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
     ConsultationMessage(
       role: ChatRole.assistant,
       content:
-          'Halo! Saya Hakki, asisten paralegal digital Anda. 👋\n\nSaya siap membedah duduk perkara Anda, memeriksa hak hukum positif RI (PP 35/2021, UU ITE, UU Ketenagakerjaan, KUHPerdata), dan memandu langkah taktis penyelesaian.\n\nApa persoalan hukum yang sedang Anda hadapi saat ini?',
+          'Halo, saya Hakki. Ceritakan masalah hukum Anda, saya bantu cek dasar pasal JDIH dan langkah penyelesaiannya.',
     ),
   ];
 
@@ -162,219 +161,8 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
     });
   }
 
-  void _openModelSettingsSheet() {
-    HapticFeedback.lightImpact();
-    final currentModel = LocalStorage.getLlmModel();
-    final currentKey = LocalStorage.getGeminiApiKey() ?? '';
-    final keyController = TextEditingController(text: currentKey);
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (context, setModalState) {
-            return Padding(
-              padding: EdgeInsets.only(
-                left: 20,
-                right: 20,
-                top: 20,
-                bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.psychology,
-                              color: HakkuColors.primary, size: 24),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Model & Mesin AI Hukum',
-                            style: GoogleFonts.sora(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: HakkuColors.textMain,
-                            ),
-                          ),
-                        ],
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () => Navigator.pop(ctx),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Pilih model AI untuk konsultasi hukum yang lebih cerdas, responsif, dan mutakhir:',
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
-                      color: HakkuColors.textMuted,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Model Selection Options
-                  _buildModelOptionTile(
-                    title: 'Google Gemini 2.5 Flash (Direkomendasikan)',
-                    subtitle: 'Kecepatan tinggi, penalaran hukum tajam & latensi ultra rendah.',
-                    modelCode: 'gemini-2.5-flash',
-                    selectedModel: currentModel,
-                    onSelect: (val) async {
-                      await LocalStorage.setLlmModel(val);
-                      setModalState(() {});
-                      setState(() {});
-                    },
-                  ),
-                  const SizedBox(height: 8),
-                  _buildModelOptionTile(
-                    title: 'Google Gemini 3.8 Flash (Next-Gen)',
-                    subtitle: 'Model reasoning terbaru untuk bedah kasus sengketa rumit.',
-                    modelCode: 'gemini-3.8-flash',
-                    selectedModel: currentModel,
-                    onSelect: (val) async {
-                      await LocalStorage.setLlmModel(val);
-                      setModalState(() {});
-                      setState(() {});
-                    },
-                  ),
-                  const SizedBox(height: 8),
-                  _buildModelOptionTile(
-                    title: 'Hakki Legal Neural Engine (Offline-First)',
-                    subtitle: 'Pemrosesan lokal tanpa kuota internet dengan rujukan regulasi RI.',
-                    modelCode: 'offline-engine',
-                    selectedModel: currentModel,
-                    onSelect: (val) async {
-                      await LocalStorage.setLlmModel(val);
-                      setModalState(() {});
-                      setState(() {});
-                    },
-                  ),
-                  const SizedBox(height: 16),
-
-                  // API Key input
-                  Text(
-                    'Google Gemini API Key (Opsional untuk Cloud LLM):',
-                    style: GoogleFonts.sora(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: HakkuColors.textMain,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  TextField(
-                    controller: keyController,
-                    obscureText: true,
-                    decoration: InputDecoration(
-                      hintText: 'AIzaSy... (kosongkan jika pakai offline)',
-                      hintStyle: GoogleFonts.inter(fontSize: 12),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: HakkuColors.border),
-                      ),
-                      suffixIcon: IconButton(
-                        icon: const Icon(Icons.save, size: 20),
-                        onPressed: () async {
-                          await LocalStorage.setGeminiApiKey(keyController.text);
-                          if (ctx.mounted) {
-                            ScaffoldMessenger.of(ctx).showSnackBar(
-                              const SnackBar(
-                                content: Text('Pengaturan API Key disimpan.'),
-                                duration: Duration(seconds: 1),
-                              ),
-                            );
-                          }
-                        },
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildModelOptionTile({
-    required String title,
-    required String subtitle,
-    required String modelCode,
-    required String selectedModel,
-    required ValueChanged<String> onSelect,
-  }) {
-    final isSelected = selectedModel == modelCode;
-    return GestureDetector(
-      onTap: () => onSelect(modelCode),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: isSelected ? HakkuColors.primaryLight : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? HakkuColors.primary : HakkuColors.border,
-            width: isSelected ? 1.8 : 1.0,
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              isSelected
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_unchecked,
-              color: isSelected ? HakkuColors.primary : HakkuColors.textMuted,
-              size: 20,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: GoogleFonts.sora(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: HakkuColors.textMain,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: GoogleFonts.inter(
-                      fontSize: 10.5,
-                      color: HakkuColors.textMuted,
-                      height: 1.3,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final activeModel = LocalStorage.getLlmModel();
-
     return Scaffold(
       backgroundColor: HakkuColors.background,
       appBar: AppBar(
@@ -410,28 +198,12 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                       color: HakkuColors.textMain,
                     ),
                   ),
-                  GestureDetector(
-                    onTap: _openModelSettingsSheet,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          activeModel.contains('flash')
-                              ? '✨ ${activeModel.toUpperCase()}'
-                              : '⚖️ LEGAL ENGINE',
-                          style: GoogleFonts.jetBrainsMono(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w700,
-                            color: HakkuColors.primary,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        const Icon(
-                          Icons.tune,
-                          size: 11,
-                          color: HakkuColors.primary,
-                        ),
-                      ],
+                  Text(
+                    'Asisten Paralegal Digital • Korpus JDIH RI',
+                    style: GoogleFonts.inter(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      color: HakkuColors.textMuted,
                     ),
                   ),
                 ],
@@ -462,7 +234,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'Telaah awal paralegal berbasis hukum positif RI — Bukan pengganti advokat.',
+                    'Telaah awal paralegal berbasis hukum positif RI (bukan pengganti advokat).',
                     style: GoogleFonts.inter(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,

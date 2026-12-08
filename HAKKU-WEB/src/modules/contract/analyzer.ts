@@ -167,7 +167,7 @@ const STATUTORY_CLAUSE_RULES: StatutoryClauseRule[] = [
     severity: "high_risk",
     severityLabel: "Melanggar UU PDP & POJK",
     legalBasis:
-      "Pasal 20 & 65 UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) jo. POJK No. 10/POJK.05/2022",
+      "Pasal 20 & 65 UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) jo. POJK No. 40 Tahun 2024",
     explanation:
       "Penyelenggara layanan pinjaman hanya diizinkan mengakses Kamera, Mikrofon, dan Lokasi (Camilan). Pengambilan daftar kontak telepon dan penyebaran data pribadi kepada pihak ketiga dilarang keras dan diancam pidana.",
     recommendedRevision:
@@ -298,10 +298,10 @@ export function analyzeContractClauses(
 
   const overallRiskLabel =
     overallRisk === "high_risk"
-      ? "Berisiko Tinggi — Terdapat Klausul Batal Demi Hukum / Melanggar UU"
+      ? "Berisiko Tinggi: Terdapat Klausul Batal Demi Hukum / Melanggar UU"
       : overallRisk === "warning"
-        ? "Perlu Negosiasi — Terdapat Klausul Timpang yang Merugikan"
-        : "Relatif Aman — Klausul Pokok Sesuai Koridor Hukum";
+        ? "Perlu Negosiasi: Terdapat Klausul Timpang yang Merugikan"
+        : "Relatif Aman: Klausul Pokok Sesuai Koridor Hukum";
 
   const summaryText =
     highRiskCount > 0

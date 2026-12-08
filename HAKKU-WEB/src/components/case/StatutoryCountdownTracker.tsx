@@ -195,7 +195,7 @@ export function StatutoryCountdownTracker({
         <div className="text-left sm:text-right shrink-0">
           {calculations.isExpired ? (
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-bold">
-              <ShieldAlert className="w-4 h-4 text-red-600 animate-pulse" />
+              <ShieldAlert className="w-4 h-4 text-red-600" />
               <span>Batas Waktu Terpenuhi (Hak Lapor Aktif)</span>
             </div>
           ) : (
@@ -231,7 +231,7 @@ export function StatutoryCountdownTracker({
         >
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold tracking-wider uppercase text-blue-700">Tahap 2 • Aktif</span>
-            <Clock className={`w-4 h-4 ${calculations.isExpired ? "text-emerald-600" : "text-blue-600 animate-spin"}`} />
+            <Clock className={`w-4 h-4 ${calculations.isExpired ? "text-emerald-700" : "text-brand-primary"}`} />
           </div>
           <h4 className="text-xs font-bold text-slate-900">Masa Tunggu {durationDays} Hari</h4>
           <p className="text-[11px] text-slate-600 leading-relaxed">
@@ -285,25 +285,27 @@ export function StatutoryCountdownTracker({
       {/* Date Configuration Form */}
       <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         <div>
-          <label className="block font-semibold text-slate-700 mb-1">
+          <label htmlFor="tracker-delivery-date" className="block font-semibold text-slate-700 mb-1">
             Tanggal Surat Diterima Pihak Lawan:
           </label>
           <input
+            id="tracker-delivery-date"
             type="date"
             value={deliveryDateStr}
             onChange={(e) => handleDeliveryDateChange(e.target.value)}
-            className="w-full px-3 py-1.5 border border-slate-300 rounded bg-white text-slate-800 focus:outline-hidden focus:border-brand-primary"
+            className="w-full min-h-[44px] px-3 py-2 border border-slate-300 rounded-lg bg-white text-slate-800 focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/25"
           />
         </div>
 
         <div>
-          <label className="block font-semibold text-slate-700 mb-1">
+          <label htmlFor="tracker-duration-days" className="block font-semibold text-slate-700 mb-1">
             Masa Tenggat Tanggapan Sesuai Surat:
           </label>
           <select
+            id="tracker-duration-days"
             value={durationDays}
             onChange={(e) => handleDurationChange(Number(e.target.value))}
-            className="w-full px-3 py-1.5 border border-slate-300 rounded bg-white text-slate-800 focus:outline-hidden focus:border-brand-primary"
+            className="w-full min-h-[44px] px-3 py-2 border border-slate-300 rounded-lg bg-white text-slate-800 focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/25"
           >
             <option value={7}>7 Hari Kalender (Standar Somasi Teguran)</option>
             <option value={14}>14 Hari Kalender (Standar Formil Pra-Litigasi)</option>
@@ -321,46 +323,49 @@ export function StatutoryCountdownTracker({
 
         <div className="space-y-2">
           <label
-            onClick={() => toggleStep("letterSent")}
-            className="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer select-none text-xs transition-colors"
+            htmlFor="step-letter-sent"
+            className="flex items-start gap-2.5 p-3 min-h-[44px] rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer select-none text-xs transition-colors"
           >
             <input
+              id="step-letter-sent"
               type="checkbox"
               checked={stepsCompleted.letterSent}
-              readOnly
-              className="mt-0.5 rounded text-brand-primary focus:ring-brand-primary"
+              onChange={() => toggleStep("letterSent")}
+              className="mt-0.5 h-4 w-4 rounded text-brand-primary focus:ring-2 focus:ring-brand-primary"
             />
-            <span className={stepsCompleted.letterSent ? "line-through text-slate-400" : "text-slate-800 font-medium"}>
+            <span className={stepsCompleted.letterSent ? "line-through text-slate-600" : "text-slate-800 font-medium"}>
               Surat permohonan bipartit / somasi telah dicetak dan dikirimkan ke alamat resmi.
             </span>
           </label>
 
           <label
-            onClick={() => toggleStep("receiptSaved")}
-            className="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer select-none text-xs transition-colors"
+            htmlFor="step-receipt-saved"
+            className="flex items-start gap-2.5 p-3 min-h-[44px] rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer select-none text-xs transition-colors"
           >
             <input
+              id="step-receipt-saved"
               type="checkbox"
               checked={stepsCompleted.receiptSaved}
-              readOnly
-              className="mt-0.5 rounded text-brand-primary focus:ring-brand-primary"
+              onChange={() => toggleStep("receiptSaved")}
+              className="mt-0.5 h-4 w-4 rounded text-brand-primary focus:ring-2 focus:ring-brand-primary"
             />
-            <span className={stepsCompleted.receiptSaved ? "line-through text-slate-400" : "text-slate-800 font-medium"}>
+            <span className={stepsCompleted.receiptSaved ? "line-through text-slate-600" : "text-slate-800 font-medium"}>
               Foto nomor resi ekspedisi atau tanda terima fisik tersimpan di Matriks Alat Bukti.
             </span>
           </label>
 
           <label
-            onClick={() => toggleStep("followupPrepared")}
-            className="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer select-none text-xs transition-colors"
+            htmlFor="step-followup-prepared"
+            className="flex items-start gap-2.5 p-3 min-h-[44px] rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer select-none text-xs transition-colors"
           >
             <input
+              id="step-followup-prepared"
               type="checkbox"
               checked={stepsCompleted.followupPrepared}
-              readOnly
-              className={stepsCompleted.followupPrepared ? "line-through text-slate-400" : "text-slate-800 font-medium"}
+              onChange={() => toggleStep("followupPrepared")}
+              className="mt-0.5 h-4 w-4 rounded text-brand-primary focus:ring-2 focus:ring-brand-primary"
             />
-            <span className={stepsCompleted.followupPrepared ? "line-through text-slate-400" : "text-slate-800 font-medium"}>
+            <span className={stepsCompleted.followupPrepared ? "line-through text-slate-600" : "text-slate-800 font-medium"}>
               Berita Acara Kronologis Kejadian (BAP-Mandiri) telah disiapkan jika lawan tidak merespons.
             </span>
           </label>

@@ -2,8 +2,11 @@
 class ApiEndpoints {
   ApiEndpoints._();
 
-  /// URL dasar HAKKU Web API — ganti dengan URL production saat live
-  static const String baseUrl = 'https://hakku-web.vercel.app';
+  /// URL dasar HAKKU Web API (dapat ditimpa via --dart-define=HAKKU_API_BASE_URL=...)
+  static const String baseUrl = String.fromEnvironment(
+    'HAKKU_API_BASE_URL',
+    defaultValue: 'https://www.hakku.biz.id',
+  );
 
   // Intake & Analysis
   static const String intakeAnalyze = '/api/intake/analyze';

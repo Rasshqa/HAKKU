@@ -9,10 +9,16 @@ async function runMigration() {
     process.exit(1);
   }
 
-  console.log("[Neon Migration] Connecting to Neon Lakebase Postgres...");
+  const isRemote =
+    databaseUrl.includes("neon.tech") ||
+    databaseUrl.includes("supabase.co") ||
+    databaseUrl.includes("aws") ||
+    databaseUrl.includes("sslmode=require");
+
+  console.log("[HAKKU Migration] Connecting to PostgreSQL...");
   const pool = new Pool({
     connectionString: databaseUrl,
-    ssl: { rejectUnauthorized: false },
+    ssl: isRemote ? { rejectUnauthorized: true } : undefined,
   });
 
   try {

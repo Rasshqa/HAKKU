@@ -1,52 +1,47 @@
-# HAKKU Design System & Direction
+# HAKKU Design System & Direction (Institutional Deep Navy Modern)
 
-> **Project**: HAKKU (Digital Legal Companion)  
-> **Target Audience**: Masyarakat Indonesia pencari keadilan dan kepastian hukum  
-> **Brand Persona**: Berwibawa, objektif, menenangkan, terstruktur, berbasis peraturan perundang-undangan Republik Indonesia
+> **Project**: HAKKU (Digital Legal Companion & Paralegal AI)
+> **Platforms**: `HAKKU-WEB` (Next.js) & `HAKKU-MOBILE` (Flutter)
+> **Target Audience**: Masyarakat Indonesia pencari keadilan dan kepastian hukum
+> **Brand Persona**: Berwibawa, objektif, menenangkan, terstruktur, berbasis peraturan perundang-undangan Republik Indonesia (JDIH)
 
 ---
 
 ## 1. Dial Liveliness (Antislop Direction)
 
-- **ENERGY**: `2` (Seimbang, profesional hukum, bukan landing page startup mencolok atau template gelap tanpa alasan).
-- **RHYTHM**: `2` (Struktur bertahap mengikuti langkah formil hukum: Cerita Masalah -> Klarifikasi Fakta -> Ringkasan Kasus -> Opsi & Checklist Tindakan).
-- **MOTION**: `1` (Animasi fungsional dan halus hanya saat transisi status atau pergantian langkah, zero endless loops/spins).
+- **ENERGY**: `2` (Seimbang, institusional modern, berwibawa seperti layanan publik & produk teknologi tier-1 — bukan template startup gelap atau neo-brutalist berlebihan).
+- **RHYTHM**: `2` (Struktur bertahap mengikuti alur kerja hukum nyata: Cerita Masalah -> Klarifikasi Fakta -> Ringkasan Kasus -> Opsi & Checklist Tindakan).
+- **MOTION**: `1` (Animasi fungsional dan halus hanya pada transisi status atau pergantian langkah; **nol** infinite spin/bounce/float, mematuhi `prefers-reduced-motion`).
 
 ---
 
-## 2. Palet Warna (Color System)
+## 2. Palet Warna Tunggal (Web & Mobile — WCAG AA >= 4.5:1)
 
-- **Primary Brand**: `#005bbb` (Biru Institusional Terpercaya, rasio kontras 6.28:1 terhadap latar putih, memenuhi WCAG AA).
-- **Primary Hover**: `#004691`
-- **Primary Light**: `#e8f0fe` (Latar aksen lembut, kontras 5.5:1 terhadap teks primer).
-- **Accent**: `#ff8c00` (Oranye Penegas untuk batas perhatian penting).
-- **Latar Belakang**: `#f9fafb` (Netral lembut, ramah di mata).
-- **Permukaan (Card/Modal)**: `#ffffff`
-- **Teks Utama**: `#202124` (Kontras 16.0:1 terhadap latar putih).
-- **Teks Pendukung (Muted)**: `#5f6368` (Kontras 6.03:1 terhadap latar putih).
-- **Border**: `#dadce0`
-- **Status Hijau (Sukses/Sah)**: `#137333` / `#e6f4ea`
-- **Status Kuning (Peringatan/Perhatian)**: `#8a4b08` / `#fef7e0`
-- **Status Merah (Bahaya/Kedaruratan)**: `#b3261e` / `#fce8e6`
+- **Primary Brand (Deep Navy)**: `#1B365D` (Kontras 11.9:1 pada putih)
+- **Primary Hover**: `#13294B`
+- **Primary Light**: `#E8EEF5`
+- **Accent Secondary (Dark Teal / Sah)**: `#0F766E` (Kontras 5.4:1 pada putih; latar `#CCFBF1`)
+- **Accent Attention (Amber / Peringatan)**: `#B45309` (Kontras 5.02:1 pada putih; latar `#FEF3C7`)
+- **Status Bahaya / Kedaruratan**: `#B3261E` (Kontras 6.4:1 pada putih; latar `#FEE2E2`)
+- **Latar Belakang**: `#F8FAFC`
+- **Permukaan (Card/Modal)**: `#FFFFFF`
+- **Teks Utama**: `#0F172A` (Kontras 17.8:1 pada putih)
+- **Teks Pendukung (Muted)**: `#475569` (Kontras 7.5:1 pada putih; **dilarang** memakai `slate-400` untuk teks terbaca)
+- **Border**: `#CBD5E1` / `#E2E8F0` (Halus 1px, **tanpa** border hitam neo-brutalist dan **tanpa** neon cyan `#00F0FF`)
 
 ---
 
 ## 3. Tipografi
 
-- **Font Family**: System UI sans-serif (`system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`).
-- **Skala Ukuran**:
-  - H1 / Hero: `text-2xl` s.d. `text-4xl`, `font-extrabold`, `tracking-tight`
-  - H2 / Section: `text-xl` s.d. `text-2xl`, `font-bold`
-  - H3 / Card: `text-base` s.d. `text-lg`, `font-bold`
-  - Body: `text-sm` / `text-base`, `leading-relaxed`
-  - Caption / Legal Note: `text-xs` / `text-[11px]`, `text-brand-muted`
-- **Prinsip**: Tipografi mengutamakan keterbacaan (*legibility*) dokumen hukum bagi masyarakat awam tanpa trik monospace dekoratif.
+- **Display / UI Sans**: `Sora` (fallback `system-ui, -apple-system, sans-serif`)
+- **Tabular / Kode Perkara / Nominal Rupiah**: `JetBrains Mono` (khusus angka, kode `HK-YYYY-XXXX`, dan nominal; tidak dipakai untuk heading dekoratif)
+- **Prinsip**: Keterbacaan tinggi untuk dokumen dan penjelasan hukum warga awam.
 
 ---
 
-## 4. Komponen & Aksesibilitas
+## 4. Komponen, Aksesibilitas & Privasi
 
-- **Sentuhan Mobile (Tap Targets)**: Semua elemen interaktif wajib memenuhi batas sentuh minimum 44 x 44 px (`.min-touch-target`).
-- **Fokus Keyboard**: Setiap elemen input/tombol memiliki indikator fokus `:focus-visible` (ring 2px solid) untuk pengguna keyboard.
-- **Hierarki Kartu**: Kartu draf dan kalkulator disusun berbasis konten nyata (bukan bento-grid generic atau template 3 kolom tanpa dasar).
-- **Ikonografi**: Menggunakan ikon domain hukum nyata (`Scale`, `FileText`, `Calculator`, `ShieldCheck`, `CheckCircle2`), menolak glif generik AI (`Sparkles`).
+- **Sentuhan Mobile (Tap Targets)**: Seluruh tombol, tab, chip, dan input wajib >= 44 x 44 px (Web `.min-touch-target`) / 48 x 48 dp (Mobile).
+- **Fokus Keyboard & ARIA**: Setiap kontrol memiliki `:focus-visible` ring 2px `#1B365D`; semua modal wajib mendukung `Escape`, `role="dialog"`, dan `aria-modal="true"`.
+- **Kejujuran Konten**: Dilarang menampilkan data demo tersamar, klaim enkripsi/akurasi tanpa bukti, ikon generik AI (`Sparkles`), atau tanda em-dash (`—`).
+- **Ikonografi**: Ikon domain hukum nyata (`Scale`, `FileText`, `Calculator`, `ShieldCheck`, `CheckCircle2`, `Phone`).

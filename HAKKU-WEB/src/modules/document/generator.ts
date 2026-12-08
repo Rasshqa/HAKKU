@@ -152,15 +152,32 @@ function buildPlainTextFromStructured(
   return lines.join("\n");
 }
 
+function getRomanMonth(date: Date): string {
+  const romans = [
+    "I", "II", "III", "IV", "V", "VI",
+    "VII", "VIII", "IX", "X", "XI", "XII",
+  ];
+  return romans[date.getMonth()] || "I";
+}
+
+function getDefaultMeetingDate(baseDate: Date): string {
+  const target = new Date(baseDate.getTime() + 7 * 24 * 60 * 60 * 1000);
+  return new Intl.DateTimeFormat("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(target);
+}
+
 export function generateLegalDocument(
   type: LegalDocumentType,
   factSummary: CaseFactSummary,
   fields: DocumentCustomFields,
   currentDate?: Date
 ): GeneratedLegalDocument {
-  const dateFormatted = currentDate
-    ? formatIndonesianDate(currentDate)
-    : "24 Oktober 2026";
+  const effectiveDate = currentDate ?? new Date();
+  const dateFormatted = formatIndonesianDate(effectiveDate);
   const city = fields.letterCity.trim() || "Jakarta";
 
   if (type === "bipartite_request") {
@@ -201,7 +218,7 @@ function generateBipartiteDocument(
   const recipientName = fields.recipientName || "[Nama Pimpinan / Perusahaan]";
   const recipientAddress = fields.recipientAddress || "di tempat";
   const meetingDate =
-    fields.proposedMeetingDate || "Senin, 28 Oktober 2026";
+    fields.proposedMeetingDate || getDefaultMeetingDate(new Date());
   const meetingTime = fields.proposedMeetingTime || "09.00 WIB - Selesai";
   const meetingDay = fields.proposedMeetingDay || "Senin";
 
@@ -218,12 +235,12 @@ function generateBipartiteDocument(
         fields.institutionAddress ||
         fields.senderAddress ||
         "Jl. Gatot Subroto Kav. 51, Jakarta Selatan",
-      phone: fields.senderPhone || "021-5255733 / 0812-3456-7890",
+      phone: fields.senderPhone || "[Nomor Kontak Aktif]",
     },
     city,
     dateFormatted,
     letterNumber:
-      fields.letterNumber || `005/BIPARTIT-PPHI/X/${new Date().getFullYear()}`,
+      fields.letterNumber || `005/BIPARTIT-PPHI/${getRomanMonth(new Date())}/${new Date().getFullYear()}`,
     attachment: fields.attachmentText || "1 (satu) berkas rincian hak",
     subject: "Permohonan Perundingan Bipartit",
     recipientTitle: `Bapak/Ibu Pimpinan ${recipientName}`,
@@ -306,12 +323,12 @@ function generateDisnakerTripartiteDocument(
         fields.institutionAddress ||
         fields.senderAddress ||
         "Jl. Gatot Subroto Kav. 51, Jakarta Selatan",
-      phone: fields.senderPhone || "021-5255733 / 0812-3456-7890",
+      phone: fields.senderPhone || "[Nomor Kontak Aktif]",
     },
     city,
     dateFormatted,
     letterNumber:
-      fields.letterNumber || `012/TRIPARTIT-PHI/X/${new Date().getFullYear()}`,
+      fields.letterNumber || `012/TRIPARTIT-PHI/${getRomanMonth(new Date())}/${new Date().getFullYear()}`,
     attachment:
       fields.attachmentText || "1 (satu) bundel risalah bipartit & bukti kerja",
     subject:
@@ -400,12 +417,12 @@ function generateSomasiDocument(
         fields.institutionAddress ||
         fields.senderAddress ||
         "Jl. Merdeka Selatan No. 10, Jakarta",
-      phone: fields.senderPhone || "0812-3456-7890",
+      phone: fields.senderPhone || "[Nomor Kontak Aktif]",
     },
     city,
     dateFormatted,
     letterNumber:
-      fields.letterNumber || `008/SOMASI-PDT/X/${new Date().getFullYear()}`,
+      fields.letterNumber || `008/SOMASI-PDT/${getRomanMonth(new Date())}/${new Date().getFullYear()}`,
     attachment: fields.attachmentText || "1 (satu) berkas bukti perikatan",
     subject: "Somasi / Teguran Hukum Tertulis (Pasal 1238 KUHPerdata)",
     recipientTitle: `Bapak/Ibu ${recipientName}`,
@@ -495,12 +512,12 @@ function generateBpskComplaintDocument(
         fields.institutionAddress ||
         fields.senderAddress ||
         "Jl. Merdeka No. 10, Jakarta",
-      phone: fields.senderPhone || "0812-3456-7890",
+      phone: fields.senderPhone || "[Nomor Kontak Aktif]",
     },
     city,
     dateFormatted,
     letterNumber:
-      fields.letterNumber || `004/PENGADUAN-BPSK/X/${new Date().getFullYear()}`,
+      fields.letterNumber || `004/PENGADUAN-BPSK/${getRomanMonth(new Date())}/${new Date().getFullYear()}`,
     attachment: fields.attachmentText || "1 (satu) berkas bukti transaksi",
     subject:
       "Pengaduan Sengketa Konsumen & Permohonan Penyelesaian (UU No. 8/1999)",
@@ -594,7 +611,7 @@ function generateLegalAidDocument(
     city,
     dateFormatted,
     letterNumber:
-      fields.letterNumber || `001/PBH-LBH/X/${new Date().getFullYear()}`,
+      fields.letterNumber || `001/PBH-LBH/${getRomanMonth(new Date())}/${new Date().getFullYear()}`,
     attachment: fields.attachmentText || "1 (satu) berkas salinan bukti",
     subject: `Permohonan Konsultasi & Pendampingan Hukum (${factSummary.categoryLabel})`,
     recipientTitle: `Tim Advokat / Paralegal ${recipientName}`,

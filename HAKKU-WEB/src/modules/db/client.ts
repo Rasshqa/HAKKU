@@ -5,12 +5,7 @@ let pool: Pool | null = null;
 export function getDatabasePool(): Pool | null {
   const databaseUrl = process.env.DATABASE_URL?.trim();
 
-  if (
-    !databaseUrl ||
-    databaseUrl === "your_database_url_here" ||
-    (databaseUrl.includes("localhost:5432/hakku_db") &&
-      process.env.NODE_ENV !== "production")
-  ) {
+  if (!databaseUrl || databaseUrl === "your_database_url_here") {
     return null;
   }
 
@@ -27,7 +22,7 @@ export function getDatabasePool(): Pool | null {
         max: 10,
         idleTimeoutMillis: 30000,
         connectionTimeoutMillis: 3000,
-        ssl: isRemote ? { rejectUnauthorized: false } : undefined,
+        ssl: isRemote ? { rejectUnauthorized: true } : undefined,
       });
 
       pool.on("error", (err) => {

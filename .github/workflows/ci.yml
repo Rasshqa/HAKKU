@@ -1,0 +1,84 @@
+name: CI Quality Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web-ci:
+    name: Web Quality & Build Gate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: HAKKU-WEB
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Static Lint Analysis
+        run: npm run lint
+
+      - name: TypeScript Type Checking
+        run: npm run typecheck
+
+      - name: Run Test Suite
+        run: npm test
+
+      - name: Production Build Verification
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+          NODE_ENV: 'production'
+          AUTH_SECRET: 'ci_mock_auth_secret_minimum_32_characters_key!'
+
+  mobile-ci:
+    name: Mobile Quality & Test Gate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: HAKKU-MOBILE
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Static Dart Code Analysis
+        run: flutter analyze
+
+      - name: Run Unit & Widget Tests
+        run: flutter test

@@ -167,37 +167,48 @@ class _DuoButtonState extends State<DuoButton> {
       ],
     );
 
-    return GestureDetector(
-      onTapDown: _onTapDown,
-      onTapUp: _onTapUp,
-      onTapCancel: _onTapCancel,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 60),
-        curve: Curves.easeOutQuad,
-        margin: EdgeInsets.only(
-          top: topPadding,
-          bottom: widget.bevelHeight - currentOffset,
-        ),
-        width: widget.isFullWidth ? double.infinity : null,
-        padding: widget.padding,
-        decoration: BoxDecoration(
-          color: widget.backgroundColor,
-          borderRadius: BorderRadius.circular(widget.borderRadius),
-          border: Border.all(
-            color: widget.borderColor,
-            width: 2.0,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: effectiveShadowColor,
-              offset: Offset(0, currentOffset),
-              blurRadius: 0,
-              spreadRadius: 0,
+    final isEnabled = widget.onPressed != null && !widget.isLoading;
+
+    return Semantics(
+      button: true,
+      enabled: isEnabled,
+      label: widget.text,
+      child: Opacity(
+        opacity: isEnabled ? 1.0 : 0.55,
+        child: GestureDetector(
+          onTapDown: _onTapDown,
+          onTapUp: _onTapUp,
+          onTapCancel: _onTapCancel,
+          behavior: HitTestBehavior.opaque,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 60),
+            curve: Curves.easeOutQuad,
+            constraints: const BoxConstraints(minHeight: 48),
+            margin: EdgeInsets.only(
+              top: topPadding,
+              bottom: widget.bevelHeight - currentOffset,
             ),
-          ],
+            width: widget.isFullWidth ? double.infinity : null,
+            padding: widget.padding,
+            decoration: BoxDecoration(
+              color: widget.backgroundColor,
+              borderRadius: BorderRadius.circular(widget.borderRadius),
+              border: Border.all(
+                color: widget.borderColor,
+                width: 1.0,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: effectiveShadowColor.withValues(alpha: 0.14),
+                  offset: Offset(0, currentOffset),
+                  blurRadius: 6,
+                  spreadRadius: 0,
+                ),
+              ],
+            ),
+            child: buttonContent,
+          ),
         ),
-        child: buttonContent,
       ),
     );
   }

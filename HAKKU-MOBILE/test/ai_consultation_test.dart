@@ -96,7 +96,7 @@ void main() {
       expect(
         find.byWidgetPredicate((w) =>
             w is RichText &&
-            w.text.toPlainText().contains('asisten paralegal digital')),
+            w.text.toPlainText().contains('Halo, saya Hakki.')),
         findsOneWidget,
       );
       expect(find.byType(TextField), findsOneWidget);

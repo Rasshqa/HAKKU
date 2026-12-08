@@ -1,5 +1,7 @@
 "use client";
 
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+
 import React, { useState, useMemo, useId, useEffect, useCallback } from "react";
 import {
   ShieldCheck,
@@ -19,7 +21,7 @@ import {
   Link2,
   Lock,
   Globe,
-  Sparkles,
+  BookOpen,
   X,
   ExternalLink,
   Search,
@@ -671,7 +673,7 @@ export function EvidenceAuditWorkspace({
           doc.setFontSize(8);
           doc.setTextColor(100, 116, 139);
           doc.text(
-            `HAKKU • BERITA ACARA & MATRIKS BUKTI (${caseCode || "BAP-HK/2026/0921"}) — ${verificationHash}`,
+            `HAKKU • BERITA ACARA & MATRIKS BUKTI (${caseCode || "BAP-HK/2026/0921"}) | ${verificationHash}`,
             margin,
             cursorY
           );
@@ -753,7 +755,7 @@ export function EvidenceAuditWorkspace({
       doc.setFontSize(8.5);
       doc.setTextColor(27, 54, 93);
       doc.text(
-        `SKOR KESIAPAN PEMBUKTIAN: ${auditEvaluation.readinessScore}% — ${auditEvaluation.readinessLabel.toUpperCase()}`,
+        `SKOR KESIAPAN PEMBUKTIAN: ${auditEvaluation.readinessScore}% (${auditEvaluation.readinessLabel.toUpperCase()})`,
         margin + 3.5,
         cursorY + 5
       );
@@ -794,7 +796,7 @@ export function EvidenceAuditWorkspace({
 
         evidences.forEach((ev, idx) => {
           const titleLines = doc.splitTextToSize(
-            `${ev.title} — ${ev.description}`,
+            `${ev.title}: ${ev.description}`,
             84
           );
           const typeLines = doc.splitTextToSize(
@@ -2318,7 +2320,7 @@ export function EvidenceAuditWorkspace({
                                                 key={ev.id}
                                                 className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white text-slate-700 border border-slate-200"
                                               >
-                                                {ev.date} — {ev.eventTitle}
+                                                {ev.date}: {ev.eventTitle}
                                               </span>
                                             ))
                                           ) : (
@@ -2507,7 +2509,7 @@ export function EvidenceAuditWorkspace({
                       disabled={isGroundingLoading}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-[#1B365D] text-white hover:bg-[#13294B] disabled:opacity-60 transition-colors cursor-pointer"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                      <BookOpen className="w-3.5 h-3.5 text-amber-300" />
                       <span>
                         {isGroundingLoading
                           ? "Memverifikasi Regulasi..."
@@ -2625,41 +2627,20 @@ export function EvidenceAuditWorkspace({
         </div>
       </div>
 
-      {/* Modal Konfirmasi Kosongkan Form (Error Prevention & Safety - Prinsip 6) */}
-      {showResetConfirmModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl border border-brand-border max-w-md w-full p-6 space-y-4 shadow-lg animate-in fade-in">
-            <div className="flex items-center gap-3 text-brand-danger">
-              <Trash2 className="w-5 h-5 shrink-0" />
-              <h3 className="text-base font-bold text-brand-text">
-                Kosongkan Matriks Bukti & Laporan?
-              </h3>
-            </div>
-            <p className="text-xs text-brand-muted leading-relaxed">
-              Tindakan ini akan mengosongkan identitas pihak, daftar alat bukti yang telah ditambahkan, serta rangkaian kronologi kejadian. Tindakan ini tidak dapat dibatalkan.
-            </p>
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowResetConfirmModal(false)}
-                className="px-4 py-2 text-xs font-semibold text-brand-muted hover:text-brand-text rounded-lg min-touch-target"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  handleResetForm();
-                  setShowResetConfirmModal(false);
-                }}
-                className="px-4 py-2 text-xs font-semibold text-white bg-brand-danger hover:bg-red-700 rounded-lg transition-colors min-touch-target"
-              >
-                Ya, Kosongkan Form
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Modal Konfirmasi Kosongkan Form */}
+      <ConfirmDialog
+        open={showResetConfirmModal}
+        title="Kosongkan Matriks Bukti & Laporan?"
+        description="Tindakan ini akan mengosongkan identitas pihak, daftar alat bukti yang telah ditambahkan, serta rangkaian kronologi kejadian. Tindakan ini tidak dapat dibatalkan."
+        confirmLabel="Ya, Kosongkan Form"
+        cancelLabel="Batal"
+        variant="danger"
+        onConfirm={() => {
+          handleResetForm();
+          setShowResetConfirmModal(false);
+        }}
+        onCancel={() => setShowResetConfirmModal(false)}
+      />
     </div>
   );
 }

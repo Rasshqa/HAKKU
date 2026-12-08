@@ -1,5 +1,7 @@
 "use client";
 
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+
 import React, { useEffect, useState, Suspense } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -570,43 +572,17 @@ function CaseWorkspaceContent() {
       </div>
 
       {/* Modal Konfirmasi Hapus Kasus (UU PDP) */}
-      {showDeleteModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl border border-brand-border max-w-md w-full p-6 space-y-4 shadow-lg animate-in fade-in">
-            <div className="flex items-center gap-3 text-brand-danger">
-              <Trash2 className="w-6 h-6 shrink-0" />
-              <h3 className="text-lg font-bold text-brand-text">
-                Hapus Data Perkara Permanen?
-              </h3>
-            </div>
-            <p className="text-xs text-brand-muted leading-relaxed">
-              Sesuai dengan <strong>Undang-Undang Pelindungan Data Pribadi (UU PDP No. 27/2022)</strong>, tindakan ini akan menghapus seluruh rekaman kronologi, fakta, evaluasi, dan checklist perkara <strong>{code}</strong> secara permanen dari server penyimpanan kami. Data tidak dapat dipulihkan.
-            </p>
-            {deleteError && (
-              <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-brand-danger font-medium">
-                {deleteError}
-              </div>
-            )}
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowDeleteModal(false)}
-                className="px-4 py-2 text-xs font-semibold text-brand-muted hover:text-brand-text rounded-lg"
-              >
-                Batalkan
-              </button>
-              <button
-                type="button"
-                disabled={isDeleting}
-                onClick={handleDeleteCase}
-                className="px-4 py-2 text-xs font-semibold text-white bg-brand-danger hover:bg-red-700 disabled:bg-gray-400 rounded-lg transition-colors"
-              >
-                {isDeleting ? "Menghapus..." : "Ya, Hapus Permanen"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        open={showDeleteModal}
+        title="Hapus Data Perkara Permanen?"
+        description={`Sesuai dengan UU Pelindungan Data Pribadi (UU PDP No. 27/2022), tindakan ini akan menghapus seluruh rekaman kronologi, fakta, evaluasi, dan checklist perkara ${code} secara permanen dari server kami.${deleteError ? ` Kesalahan: ${deleteError}` : ""}`}
+        confirmLabel={isDeleting ? "Menghapus..." : "Ya, Hapus Permanen"}
+        cancelLabel="Batalkan"
+        variant="danger"
+        isBusy={isDeleting}
+        onConfirm={handleDeleteCase}
+        onCancel={() => setShowDeleteModal(false)}
+      />
     </div>
   );
 }

@@ -3,6 +3,11 @@ import { IntakeRequestSchema } from "@/modules/ai/types";
 import { getAIProvider } from "@/modules/ai/factory";
 import { enforceRateLimit } from "@/lib/rate-limiter";
 import { getServerSessionUser } from "@/lib/auth/server";
+import {
+  assertJsonBodySize,
+  detectPromptInjection,
+  sanitizeTextInput,
+} from "@/lib/security";
 
 export async function POST(request: NextRequest) {
   // 1. Cek autentikasi pengguna: Analisis kasus berbasis AI wajib login
@@ -28,6 +33,9 @@ export async function POST(request: NextRequest) {
   if (rateLimitResponse) {
     return rateLimitResponse;
   }
+
+  const sizeError = assertJsonBodySize(request, 32 * 1024);
+  if (sizeError) return sizeError;
 
   try {
     const rawBody = await request.json().catch(() => null);
@@ -59,7 +67,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const cleanedStory = parseResult.data.story.trim();
+    const cleanedStory = sanitizeTextInput(parseResult.data.story);
+    if (detectPromptInjection(cleanedStory)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Input terdeteksi mengandung instruksi sistem tidak wajar. Harap tuliskan kronologi masalah hukum Anda secara normal.",
+        },
+        { status: 400 }
+      );
+    }
 
     const provider = getAIProvider();
     const analysis = await provider.analyzeIntake(cleanedStory);

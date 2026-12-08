@@ -158,23 +158,86 @@ final appRouter = GoRouter(
   ],
 );
 
-/// Shell dengan bottom navigation bar
+/// Shell adaptif: BottomNavigationBar di ponsel (<720dp) & NavigationRail di tablet (>=720dp)
 class _ScaffoldWithBottomNav extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
   const _ScaffoldWithBottomNav({required this.navigationShell});
 
+  void _onSelectBranch(int index) {
+    navigationShell.goBranch(
+      index,
+      initialLocation: index == navigationShell.currentIndex,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: navigationShell,
-      bottomNavigationBar: _HakkuBottomNav(
-        currentIndex: navigationShell.currentIndex,
-        onTap: (index) => navigationShell.goBranch(
-          index,
-          initialLocation: index == navigationShell.currentIndex,
-        ),
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isTablet = constraints.maxWidth >= 720;
+        final isWideTablet = constraints.maxWidth >= 960;
+
+        if (isTablet) {
+          return Scaffold(
+            body: Row(
+              children: [
+                NavigationRail(
+                  selectedIndex: navigationShell.currentIndex,
+                  onDestinationSelected: _onSelectBranch,
+                  extended: isWideTablet,
+                  backgroundColor: Colors.white,
+                  indicatorColor: HakkuColors.primaryLight,
+                  selectedIconTheme: const IconThemeData(color: HakkuColors.primary),
+                  unselectedIconTheme: const IconThemeData(color: HakkuColors.textMuted),
+                  selectedLabelTextStyle: const TextStyle(
+                    color: HakkuColors.primary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                  ),
+                  unselectedLabelTextStyle: const TextStyle(
+                    color: HakkuColors.textMuted,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 12,
+                  ),
+                  destinations: const [
+                    NavigationRailDestination(
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home),
+                      label: Text('Beranda'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.chat_bubble_outline),
+                      selectedIcon: Icon(Icons.chat_bubble),
+                      label: Text('Tanya Hakki'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.build_outlined),
+                      selectedIcon: Icon(Icons.build),
+                      label: Text('Perangkat'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.folder_outlined),
+                      selectedIcon: Icon(Icons.folder),
+                      label: Text('Kasus Saya'),
+                    ),
+                  ],
+                ),
+                const VerticalDivider(width: 1, thickness: 1, color: HakkuColors.border),
+                Expanded(child: navigationShell),
+              ],
+            ),
+          );
+        }
+
+        return Scaffold(
+          body: navigationShell,
+          bottomNavigationBar: _HakkuBottomNav(
+            currentIndex: navigationShell.currentIndex,
+            onTap: _onSelectBranch,
+          ),
+        );
+      },
     );
   }
 }

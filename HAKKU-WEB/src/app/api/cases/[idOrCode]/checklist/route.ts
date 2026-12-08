@@ -2,12 +2,28 @@ import { NextRequest, NextResponse } from "next/server";
 import { ToggleChecklistInputSchema } from "@/modules/db/types";
 import { getCaseRepository } from "@/modules/db/repository";
 import { getServerSessionUser } from "@/lib/auth/server";
+import { enforceRateLimit } from "@/lib/rate-limiter";
 
 export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ idOrCode: string }> }
 ) {
+  const rateLimitResponse = enforceRateLimit(
+    request,
+    { burstLimit: 30, hourlyLimit: 180 },
+    "cases-checklist"
+  );
+  if (rateLimitResponse) return rateLimitResponse;
+
   try {
+    const sessionUser = await getServerSessionUser(request);
+    if (!sessionUser) {
+      return NextResponse.json(
+        { success: false, error: "Autentikasi diperlukan untuk memperbarui checklist perkara.", requiresAuth: true },
+        { status: 401 }
+      );
+    }
+
     const { idOrCode } = await context.params;
 
     if (!idOrCode || idOrCode.length > 80 || !/^[a-zA-Z0-9_-]+$/.test(idOrCode)) {
@@ -43,8 +59,7 @@ export async function PATCH(
     }
 
     // BOLA/IDOR Check
-    const sessionUser = await getServerSessionUser(request);
-    if (existingCase.caseRecord.userId && existingCase.caseRecord.userId !== sessionUser?.id) {
+    if (!existingCase.caseRecord.userId || existingCase.caseRecord.userId !== sessionUser.id) {
       return NextResponse.json(
         {
           success: false,

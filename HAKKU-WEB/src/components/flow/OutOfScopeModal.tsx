@@ -12,7 +12,6 @@ import {
   Scale,
   FileQuestion,
   MessageSquare,
-  Sparkles,
 } from "lucide-react";
 import { ScopeAssessment } from "@/modules/intake/types";
 import { HakkiKancil } from "@/components/mascot/HakkiKancil";
@@ -116,7 +115,7 @@ export function OutOfScopeModal({
                 Rekomendasi Utama
               </span>
               <h3 className="text-xs sm:text-sm font-bold text-brand-text flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-brand-primary" />
+                <Scale className="w-3.5 h-3.5 text-brand-primary" />
                 <span>Bahas di Ruang Wawancara AI Hakki</span>
               </h3>
             </div>

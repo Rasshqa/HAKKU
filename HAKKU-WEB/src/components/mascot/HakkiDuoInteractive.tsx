@@ -329,7 +329,7 @@ export function HakkiDuoInteractive({
               handleMascotClick();
             }
           }}
-          aria-label="Hakki si Kancil — sentuh untuk tip hukum interaktif"
+          aria-label="Hakki si Kancil: sentuh untuk tip hukum interaktif"
           style={{
             transform: !isBouncing
               ? `translate3d(${headOffset.x * 0.4}px, ${-activeEngage * 3}px, 0)`

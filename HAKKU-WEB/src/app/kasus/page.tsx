@@ -40,6 +40,8 @@ export default function KasusIndexPage() {
   const router = useRouter();
   const [cases, setCases] = useState<CaseRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [requiresAuth, setRequiresAuth] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<CaseStatus | "all">("all");
   const [directCodeInput, setDirectCodeInput] = useState("");
@@ -47,6 +49,8 @@ export default function KasusIndexPage() {
 
   const fetchCases = useCallback(async () => {
     setIsLoading(true);
+    setErrorMsg("");
+    setRequiresAuth(false);
     try {
       const params = new URLSearchParams();
       if (statusFilter !== "all") params.set("status", statusFilter);
@@ -54,14 +58,24 @@ export default function KasusIndexPage() {
       params.set("limit", "30");
 
       const res = await fetch(`/api/cases?${params.toString()}`);
-      if (res.ok) {
-        const json = await res.json();
-        if (json.success && Array.isArray(json.data)) {
-          setCases(json.data);
-        }
+      if (res.status === 401) {
+        setRequiresAuth(true);
+        setCases([]);
+        return;
+      }
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const json = await res.json();
+      if (json.success && Array.isArray(json.data)) {
+        setCases(json.data);
+      } else {
+        throw new Error(json.error || "Format respons tidak valid.");
       }
     } catch (err) {
       console.error("Gagal memuat daftar perkara:", err);
+      setErrorMsg("Gagal memuat daftar perkara dari server. Silakan coba lagi.");
+      setCases([]);
     } finally {
       setIsLoading(false);
     }
@@ -150,11 +164,11 @@ export default function KasusIndexPage() {
                   if (codeError) setCodeError("");
                 }}
                 placeholder="HK-2026-8841"
-                className="flex-1 px-3 py-2 text-xs font-mono font-bold uppercase bg-gray-50 border border-brand-border rounded-lg text-brand-text focus:bg-white focus:outline-hidden focus:border-[#1B365D]"
+                className="flex-1 min-h-[44px] px-3 py-2 text-xs font-mono font-bold uppercase bg-gray-50 border border-brand-border rounded-lg text-brand-text focus:bg-white focus:border-[#1B365D] focus:ring-2 focus:ring-[#1B365D]/25"
               />
               <button
                 type="submit"
-                className="px-4 py-2 text-xs font-bold text-white bg-[#1B365D] hover:bg-[#13294B] rounded-lg transition-colors shrink-0 cursor-pointer flex items-center gap-1.5"
+                className="min-touch-target px-4 py-2 text-xs font-bold text-white bg-[#1B365D] hover:bg-[#13294B] rounded-lg transition-colors shrink-0 cursor-pointer flex items-center gap-1.5"
               >
                 <span>Buka</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -176,7 +190,7 @@ export default function KasusIndexPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari berdasarkan kode perkara, judul kasus, atau kategori hukum..."
-                className="w-full pl-9 pr-4 py-2 text-xs bg-gray-50 border border-brand-border rounded-lg text-brand-text focus:bg-white focus:outline-hidden focus:border-[#1B365D]"
+                className="w-full min-h-[44px] pl-9 pr-4 py-2 text-xs bg-gray-50 border border-brand-border rounded-lg text-brand-text focus:bg-white focus:border-[#1B365D] focus:ring-2 focus:ring-[#1B365D]/25"
               />
             </div>
 
@@ -186,7 +200,7 @@ export default function KasusIndexPage() {
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as CaseStatus | "all")}
                 aria-label="Filter status perkara"
-                className="px-3 py-2 text-xs font-semibold bg-gray-50 border border-brand-border rounded-lg text-brand-text focus:bg-white focus:outline-hidden focus:border-[#1B365D] cursor-pointer"
+                className="min-h-[44px] px-3 py-2 text-xs font-semibold bg-gray-50 border border-brand-border rounded-lg text-brand-text focus:bg-white focus:border-[#1B365D] focus:ring-2 focus:ring-[#1B365D]/25 cursor-pointer"
               >
                 <option value="all">Semua Status</option>
                 <option value="active">Dalam Proses</option>
@@ -202,6 +216,35 @@ export default function KasusIndexPage() {
             <div className="py-12 text-center space-y-2">
               <div className="w-7 h-7 border-3 border-[#1B365D] border-t-transparent rounded-full animate-spin mx-auto" />
               <p className="text-xs text-brand-muted">Memuat daftar berkas perkara...</p>
+            </div>
+          ) : requiresAuth ? (
+            <div className="py-10 text-center space-y-3 border border-slate-200 rounded-xl bg-slate-50 px-4">
+              <FolderLock className="w-8 h-8 text-[#1B365D] mx-auto" />
+              <div className="space-y-1">
+                <p className="text-sm font-bold text-slate-900">
+                  Masuk untuk Melihat Arsip Perkara Cloud Anda
+                </p>
+                <p className="text-xs text-slate-600 max-w-md mx-auto">
+                  Demi isolasi data pribadi UU PDP No. 27/2022, daftar perkara hanya ditampilkan untuk pengguna yang telah masuk.
+                </p>
+              </div>
+              <Link
+                href="/auth/masuk?callbackUrl=/kasus"
+                className="min-touch-target inline-flex items-center px-5 py-2.5 text-xs font-bold text-white bg-[#1B365D] hover:bg-[#13294B] rounded-lg"
+              >
+                Masuk ke Akun
+              </Link>
+            </div>
+          ) : errorMsg ? (
+            <div role="alert" className="py-10 text-center space-y-3 border border-red-200 rounded-xl bg-red-50 px-4">
+              <p className="text-sm font-bold text-red-900">{errorMsg}</p>
+              <button
+                type="button"
+                onClick={fetchCases}
+                className="min-touch-target px-5 py-2 text-xs font-bold text-white bg-[#1B365D] hover:bg-[#13294B] rounded-lg"
+              >
+                Coba Lagi
+              </button>
             </div>
           ) : cases.length === 0 ? (
             <div className="py-12 text-center space-y-3 border border-dashed border-brand-border rounded-xl bg-gray-50/50">

@@ -4,7 +4,7 @@
   --font-sans: var(--font-sora), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Authoritative Deep Navy & Architectural Slate Palette (Non-Slop High-Craft Legal UI) */
+  /* Institutional Deep Navy Modern Palette (WCAG AA Compliant) */
   --color-brand-cyan: #1b365d;
   --color-brand-cyan-dark: #13294b;
   --color-brand-primary: #1b365d;
@@ -12,16 +12,16 @@
   --color-brand-primary-light: #e8eef5;
   --color-brand-accent: #1b365d;
   --color-brand-accent-hover: #13294b;
-  --color-brand-bg: #f8f9fa;
+  --color-brand-bg: #f8fafc;
   --color-brand-surface: #ffffff;
   --color-brand-text: #0f172a;
   --color-brand-muted: #475569;
-  --color-brand-border: #e2e8f0;
-  --color-brand-success: #0d9488;
-  --color-brand-success-light: #ccfbf1;
+  --color-brand-border: #cbd5e1;
+  --color-brand-success: #1b365d;
+  --color-brand-success-light: #e8eef5;
   --color-brand-warning: #b45309;
   --color-brand-warning-light: #fef3c7;
-  --color-brand-danger: #dc2626;
+  --color-brand-danger: #b3261e;
   --color-brand-danger-light: #fee2e2;
   --radius-card: 14px;
   --radius-control: 10px;
@@ -31,14 +31,14 @@
   --color-primary: #1b365d;
   --color-primary-hover: #13294b;
   --color-accent: #1b365d;
-  --color-bg: #f8f9fa;
+  --color-bg: #f8fafc;
   --color-surface: #ffffff;
   --color-text: #0f172a;
   --color-muted: #475569;
-  --color-border: #e2e8f0;
-  --color-success: #0d9488;
+  --color-border: #cbd5e1;
+  --color-success: #1b365d;
   --color-warning: #b45309;
-  --color-danger: #dc2626;
+  --color-danger: #b3261e;
   --radius-card: 14px;
   --radius-control: 10px;
   --space-unit: 4px;
@@ -55,39 +55,12 @@ body {
 
 h1, h2, h3, h4, .font-display {
   font-family: var(--font-sora), system-ui, sans-serif;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
 }
 
 code, pre, .font-mono, .tabular-nums {
   font-family: var(--font-jetbrains-mono), monospace;
   font-variant-numeric: tabular-nums;
-}
-
-/* Harmonize legacy blue tints across subpages to Refined Deep Navy (#1B365D) */
-.bg-blue-50,
-.bg-blue-50\/80,
-.bg-blue-50\/70,
-.bg-blue-50\/50,
-.bg-blue-50\/40,
-.bg-indigo-50 {
-  background-color: #edf2f7 !important;
-}
-
-.bg-blue-100 {
-  background-color: #dbe4f0 !important;
-}
-
-.border-blue-100,
-.border-blue-200,
-.border-indigo-200 {
-  border-color: #cbd5e1 !important;
-}
-
-.text-blue-700,
-.text-blue-600,
-.text-indigo-700,
-.text-indigo-600 {
-  color: #1b365d !important;
 }
 
 /* Ensure accessible focus outline with Deep Navy */
@@ -96,55 +69,58 @@ code, pre, .font-mono, .tabular-nums {
   outline-offset: 2px;
 }
 
-/* Minimum accessible touch target helper */
+/* Minimum accessible touch target helper (WCAG / R-03) */
 .min-touch-target {
   min-height: 44px;
   min-width: 44px;
 }
 
-/* Signature Architectural Card & Button Utilities (Dark Navy & Obsidian) */
+/* Institutional Deep Navy Modern Card & Button Utilities */
 .aether-card {
   background: #ffffff;
-  border: 1.5px solid #0f172a;
-  box-shadow: 4px 4px 0px #1b365d;
-  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.aether-card:hover {
+  border-color: #94a3b8;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 
 .aether-card-cyan {
   background: #1b365d;
   color: #ffffff;
-  border: 1.5px solid #0f172a;
-  box-shadow: 4px 4px 0px #0f172a;
+  border: 1px solid #13294b;
+  box-shadow: 0 4px 14px rgba(27, 54, 93, 0.18);
 }
 
 .aether-btn-primary {
   background: #1b365d;
   color: #ffffff;
-  border: 1.5px solid #0f172a;
-  box-shadow: 3px 3px 0px #0f172a;
-  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid #13294b;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+  transition: background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .aether-btn-primary:hover {
   background: #13294b;
   color: #ffffff;
-  box-shadow: 4px 4px 0px #0f172a;
-  transform: translate(-1px, -1px);
+  box-shadow: 0 4px 10px rgba(27, 54, 93, 0.22);
 }
 
 .aether-btn-cyan {
-  background: #234575;
+  background: #1b365d;
   color: #ffffff;
-  border: 1.5px solid #0f172a;
-  box-shadow: 3px 3px 0px #0f172a;
-  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid #13294b;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+  transition: background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .aether-btn-cyan:hover {
   background: #13294b;
   color: #ffffff;
-  box-shadow: 4px 4px 0px #0f172a;
-  transform: translate(-1px, -1px);
+  box-shadow: 0 4px 10px rgba(27, 54, 93, 0.22);
 }
 
 @media print {
@@ -152,7 +128,7 @@ code, pre, .font-mono, .tabular-nums {
     size: A4 portrait;
     margin: 12mm 15mm 15mm 15mm;
   }
-  
+
   html, body {
     background-color: #ffffff !important;
     color: #000000 !important;
@@ -203,23 +179,11 @@ code, pre, .font-mono, .tabular-nums {
   }
 }
 
-/* ==========================================================================
-   HAKKU Dynamic & Playful Animation Suite (Hakki & Micro-Interactions)
-   ========================================================================== */
-
-@keyframes hakki-float {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
+/* Functional Motion Only (MOTION: 1, zero infinite decorative loops) */
 @keyframes speech-pop {
   0% {
     opacity: 0;
-    transform: scale(0.95) translateY(4px);
+    transform: scale(0.96) translateY(4px);
   }
   100% {
     opacity: 1;
@@ -230,7 +194,7 @@ code, pre, .font-mono, .tabular-nums {
 @keyframes slide-up-fade {
   0% {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   100% {
     opacity: 1;
@@ -238,28 +202,10 @@ code, pre, .font-mono, .tabular-nums {
   }
 }
 
-@keyframes hakki-jump {
-  0% {
-    transform: translateY(0) scale(1, 1);
-  }
-  20% {
-    transform: translateY(2px) scale(1.06, 0.94);
-  }
-  50% {
-    transform: translateY(-9px) scale(0.96, 1.05);
-  }
-  75% {
-    transform: translateY(1px) scale(1.01, 0.99);
-  }
-  100% {
-    transform: translateY(0) scale(1, 1);
-  }
-}
-
 @keyframes evidence-row-slide-in {
   0% {
     opacity: 0;
-    transform: translate3d(-12px, 6px, 0);
+    transform: translate3d(-10px, 4px, 0);
   }
   100% {
     opacity: 1;
@@ -268,7 +214,7 @@ code, pre, .font-mono, .tabular-nums {
 }
 
 .animate-hakki-float {
-  animation: hakki-float 3.5s ease-in-out infinite;
+  animation: none;
 }
 
 .animate-speech-pop {
@@ -280,15 +226,20 @@ code, pre, .font-mono, .tabular-nums {
 }
 
 .animate-hakki-jump {
-  animation: hakki-jump 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.2s ease;
 }
 
 .animate-evidence-row-slide-in {
-  animation: evidence-row-slide-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: evidence-row-slide-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-evidence-row-slide-in {
-    animation: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

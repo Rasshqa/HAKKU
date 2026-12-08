@@ -87,3 +87,10 @@ copilot/
 *.ai.md
 **/prompt*.md
 prompt*.md
+
+# Mobile release binaries (distribute via GitHub Releases, not Git)
+*.apk
+*.aab
+android/key.properties
+*.jks
+*.keystore

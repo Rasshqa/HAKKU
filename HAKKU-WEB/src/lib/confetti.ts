@@ -17,10 +17,10 @@ interface ConfettiParticle {
 }
 
 const CELEBRATION_COLORS = [
-  "#005bbb", // HAKKU Primary Blue
+  "#1b365d", // HAKKU Primary Deep Navy
   "#ff8c00", // HAKKU Gold Accent
   "#137333", // Legal Success Green
-  "#3b82f6", // Sky Blue
+  "#2b4c7e", // Slate Navy Accent
   "#8b5cf6", // Royal Violet
   "#f59e0b", // Warm Amber
   "#ec4899", // Rose

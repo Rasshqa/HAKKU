@@ -2,12 +2,28 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCaseRepository } from "@/modules/db/repository";
 import { UpdateCaseStatusSchema } from "@/modules/db/types";
 import { getServerSessionUser } from "@/lib/auth/server";
+import { enforceRateLimit } from "@/lib/rate-limiter";
 
 export async function GET(
   request: NextRequest,
   context: { params: Promise<{ idOrCode: string }> }
 ) {
+  const rateLimitResponse = enforceRateLimit(
+    request,
+    { burstLimit: 30, hourlyLimit: 200 },
+    "cases-get"
+  );
+  if (rateLimitResponse) return rateLimitResponse;
+
   try {
+    const sessionUser = await getServerSessionUser(request);
+    if (!sessionUser) {
+      return NextResponse.json(
+        { success: false, error: "Autentikasi diperlukan untuk melihat berkas perkara.", requiresAuth: true },
+        { status: 401 }
+      );
+    }
+
     const { idOrCode } = await context.params;
 
     if (!idOrCode || idOrCode.length > 80 || !/^[a-zA-Z0-9_-]+$/.test(idOrCode)) {
@@ -33,9 +49,8 @@ export async function GET(
       );
     }
 
-    // BOLA/IDOR Check: Periksa apakah user memiliki akses ke perkara ini
-    const sessionUser = await getServerSessionUser(request);
-    if (caseData.caseRecord.userId && caseData.caseRecord.userId !== sessionUser?.id) {
+    // BOLA/IDOR Check: Isolasi multi-tenant ketat berdasarkan identitas pemilik perkara
+    if (!caseData.caseRecord.userId || caseData.caseRecord.userId !== sessionUser.id) {
       return NextResponse.json(
         {
           success: false,
@@ -70,7 +85,22 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ idOrCode: string }> }
 ) {
+  const rateLimitResponse = enforceRateLimit(
+    request,
+    { burstLimit: 20, hourlyLimit: 120 },
+    "cases-update"
+  );
+  if (rateLimitResponse) return rateLimitResponse;
+
   try {
+    const sessionUser = await getServerSessionUser(request);
+    if (!sessionUser) {
+      return NextResponse.json(
+        { success: false, error: "Autentikasi diperlukan untuk mengubah status perkara.", requiresAuth: true },
+        { status: 401 }
+      );
+    }
+
     const { idOrCode } = await context.params;
     if (!idOrCode || idOrCode.length > 80 || !/^[a-zA-Z0-9_-]+$/.test(idOrCode)) {
       return NextResponse.json(
@@ -101,8 +131,7 @@ export async function PATCH(
     }
 
     // BOLA/IDOR Check: Pastikan yang mengubah status adalah pemilik perkara
-    const sessionUser = await getServerSessionUser(request);
-    if (existingCase.caseRecord.userId && existingCase.caseRecord.userId !== sessionUser?.id) {
+    if (!existingCase.caseRecord.userId || existingCase.caseRecord.userId !== sessionUser.id) {
       return NextResponse.json(
         {
           success: false,
@@ -131,7 +160,22 @@ export async function DELETE(
   request: NextRequest,
   context: { params: Promise<{ idOrCode: string }> }
 ) {
+  const rateLimitResponse = enforceRateLimit(
+    request,
+    { burstLimit: 15, hourlyLimit: 60 },
+    "cases-delete"
+  );
+  if (rateLimitResponse) return rateLimitResponse;
+
   try {
+    const sessionUser = await getServerSessionUser(request);
+    if (!sessionUser) {
+      return NextResponse.json(
+        { success: false, error: "Autentikasi diperlukan untuk menghapus perkara.", requiresAuth: true },
+        { status: 401 }
+      );
+    }
+
     const { idOrCode } = await context.params;
 
     if (!idOrCode || idOrCode.length > 80 || !/^[a-zA-Z0-9_-]+$/.test(idOrCode)) {
@@ -157,8 +201,7 @@ export async function DELETE(
     }
 
     // BOLA/IDOR Check: Hanya pemilik perkara yang berhak menghapus data (Hak Atas Penghapusan UU PDP)
-    const sessionUser = await getServerSessionUser(request);
-    if (existingCase.caseRecord.userId && existingCase.caseRecord.userId !== sessionUser?.id) {
+    if (!existingCase.caseRecord.userId || existingCase.caseRecord.userId !== sessionUser.id) {
       return NextResponse.json(
         {
           success: false,

@@ -1,10 +1,11 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { AlertCircle } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="bg-black text-white border-t-2 border-black mt-auto print:hidden">
+    <footer className="bg-[#0F172A] text-white border-t border-slate-800 mt-auto print:hidden">
       {/* Legal Disclaimer Strip */}
       <div className="bg-[#0F172A] border-b border-white/10 py-6 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-start gap-4">
@@ -27,9 +28,11 @@ export function Footer() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-8">
           <div className="sm:col-span-2 md:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
-              <img
+              <Image
                 src="/HakkuIcon.png"
                 alt="Ikon HAKKU"
+                width={32}
+                height={32}
                 className="w-8 h-8 rounded-lg border border-white/20 shrink-0 object-cover"
               />
               <span className="font-extrabold text-lg tracking-tight text-white">HAKKU</span>
@@ -38,7 +41,7 @@ export function Footer() {
               Platform pendampingan hukum warga berbasis regulasi positif Republik Indonesia. Membantu memetakan hak normatif, mengaudit kelengkapan bukti, dan menyiapkan dokumen hukum secara terstruktur.
             </p>
             <div className="pt-1">
-              <div className="w-6 h-0.5 bg-[#3B82F6] mb-2" />
+              <div className="w-6 h-0.5 bg-[#1B365D] mb-2" />
               <p className="font-mono text-[11px] tracking-widest text-zinc-300 uppercase">
                 PENDAMPING HUKUM WARGA
               </p>

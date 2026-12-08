@@ -1,11 +1,13 @@
 "use client";
 
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
   Send,
   Scale,
-  Sparkles,
+  MessageSquare,
   FileText,
   Calculator,
   CheckCircle2,
@@ -13,7 +15,6 @@ import {
   RotateCcw,
   FolderPlus,
   Clock,
-  MessageSquare,
   ChevronRight,
 } from "lucide-react";
 import { HakkiDuoInteractive } from "@/components/mascot/HakkiDuoInteractive";
@@ -624,7 +625,7 @@ export default function KonsultasiPage() {
               {!isLoading && rateLimitCooldown === 0 && (
                 <div className="px-4 py-2 border-t border-brand-border bg-gray-50/80 overflow-x-auto flex items-center gap-2 scrollbar-none">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-brand-muted shrink-0 flex items-center gap-1">
-                    <Sparkles className="w-3 h-3 text-amber-500" />
+                    <MessageSquare className="w-3 h-3 text-[#1B365D]" />
                     Tanya Taktis:
                   </span>
                   {(assessment?.quickPrompts && assessment.quickPrompts.length > 0
@@ -939,41 +940,20 @@ export default function KonsultasiPage() {
           </div>
         </div>
       </div>
-      {/* Modal Konfirmasi Reset Wawancara (Error Prevention & Safety - Prinsip 6) */}
-      {showResetConfirmModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl border border-brand-border max-w-md w-full p-6 space-y-4 shadow-lg animate-in fade-in">
-            <div className="flex items-center gap-3 text-brand-warning">
-              <RotateCcw className="w-5 h-5 shrink-0" />
-              <h3 className="text-base font-bold text-brand-text">
-                Mulai Sesi Wawancara Baru?
-              </h3>
-            </div>
-            <p className="text-xs text-brand-muted leading-relaxed">
-              Seluruh riwayat dialog percakapan dan telaah berkas sementara saat ini akan direset. Tindakan ini tidak dapat dibatalkan jika berkas belum disimpan ke Ruang Kerja.
-            </p>
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowResetConfirmModal(false)}
-                className="px-4 py-2 text-xs font-semibold text-brand-muted hover:text-brand-text rounded-lg min-touch-target"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  handleResetChat();
-                  setShowResetConfirmModal(false);
-                }}
-                className="px-4 py-2 text-xs font-semibold text-white bg-brand-primary hover:bg-brand-primary-hover rounded-lg transition-colors min-touch-target"
-              >
-                Ya, Reset Sesi
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Modal Konfirmasi Reset Wawancara */}
+      <ConfirmDialog
+        open={showResetConfirmModal}
+        title="Mulai Sesi Wawancara Baru?"
+        description="Seluruh riwayat dialog percakapan dan telaah berkas sementara saat ini akan direset. Tindakan ini tidak dapat dibatalkan jika berkas belum disimpan ke Ruang Kerja."
+        confirmLabel="Ya, Reset Sesi"
+        cancelLabel="Batal"
+        variant="primary"
+        onConfirm={() => {
+          handleResetChat();
+          setShowResetConfirmModal(false);
+        }}
+        onCancel={() => setShowResetConfirmModal(false)}
+      />
     </div>
   );
 }

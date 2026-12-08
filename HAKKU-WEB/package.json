@@ -6,14 +6,14 @@
     "dev": "next dev -p 3000 -H 0.0.0.0",
     "build": "next build",
     "start": "next start -p 3000 -H 0.0.0.0",
-    "lint": "next lint",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/**/*.test.ts",
+    "db:migrate": "tsx src/modules/db/migrate.ts",
     "test:e2e": "tsx src/modules/db/test-neon-e2e.ts"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
-    "@neondatabase/auth": "^0.6.0-beta",
     "clsx": "^2.1.1",
     "html2canvas": "^1.4.1",
     "jspdf": "^3.0.1",

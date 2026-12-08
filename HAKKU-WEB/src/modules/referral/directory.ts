@@ -50,7 +50,7 @@ export const VERIFIED_REFERRAL_SERVICES: ReferralOrganization[] = [
     serviceType: "Layanan Pemerintah",
     jurisdiction: "Kantor Disnaker Kabupaten / Kota setempat & Portal SIAPkerja",
     website: "https://kemnaker.go.id",
-    phone: "Call Center 1500715",
+    phone: "Call Center 1500-630",
     feePolicy: "Layanan Publik Resmi",
     description:
       "Fasilitasi mediasi perselisihan hak, perselisihan kepentingan, perselisihan PHK, dan perselisihan antar serikat pekerja.",
@@ -118,7 +118,7 @@ export const VERIFIED_REFERRAL_SERVICES: ReferralOrganization[] = [
     serviceType: "Layanan Pemerintah",
     jurisdiction: "Kantor Pertanahan Kabupaten/Kota Seluruh Indonesia",
     website: "https://www.atrbpn.go.id",
-    phone: "Call Center 137",
+    phone: "WhatsApp Pengaduan 0811-1068-0000 / Portal Lapor ATR/BPN",
     feePolicy: "Layanan Publik Resmi",
     description:
       "Pelayanan mediasi sengketa batas tanah, pengembalian batas sertifikat, pengecekan keabsahan warkah, dan sertifikasi tanah.",

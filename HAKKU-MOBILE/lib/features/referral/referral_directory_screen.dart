@@ -351,7 +351,7 @@ class _ReferralDirectoryScreenState extends State<ReferralDirectoryScreen> {
                 child: Text(
                   org.jurisdiction +
                       (org.addressSummary != null
-                          ? ' — ${org.addressSummary}'
+                          ? ' (${org.addressSummary})'
                           : ''),
                   style: const TextStyle(
                     fontSize: 11,

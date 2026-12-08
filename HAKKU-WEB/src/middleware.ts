@@ -1,9 +1,8 @@
-import { auth } from "@/lib/auth/server";
 import { NextRequest, NextResponse } from "next/server";
-
-const authMiddleware = auth.middleware({
-  loginUrl: "/auth/masuk",
-});
+import {
+  SESSION_COOKIE_NAME,
+  verifySessionToken,
+} from "@/lib/auth/session";
 
 // Halaman yang membutuhkan sesi autentikasi pengguna:
 // 1. /akun (Ruang data pribadi dan dokumen tersimpan)
@@ -11,42 +10,41 @@ const authMiddleware = auth.middleware({
 // 3. /pendampingan (Alur pendampingan terpandu berbasis AI)
 const PROTECTED_ROUTES = ["/akun", "/konsultasi", "/pendampingan"];
 
-export async function middleware(request: NextRequest) {
-  const { pathname, searchParams } = request.nextUrl;
+// Blokir jalur probing umum (OWASP Vector #3 & #13)
+const BLOCKED_PROBE_PREFIXES = [
+  "/admin",
+  "/wp-admin",
+  "/wp-login",
+  "/phpmyadmin",
+  "/.env",
+  "/.git",
+];
 
-  // 1. Wajib tangkap verifier OAuth dari Neon Auth (neon_auth_session_verifier).
-  // Neon Auth middleware menukar token ini menjadi session cookie resmi pada response.
-  const isOAuthCallback = searchParams.has("neon_auth_session_verifier");
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const lowerPath = pathname.toLowerCase();
+
+  if (
+    BLOCKED_PROBE_PREFIXES.some(
+      (prefix) => lowerPath === prefix || lowerPath.startsWith(`${prefix}/`)
+    )
+  ) {
+    return new NextResponse("Not Found", { status: 404 });
+  }
+
   const isProtectedRoute = PROTECTED_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`)
   );
 
-  if (isOAuthCallback) {
-    return authMiddleware(request);
-  }
-
   if (isProtectedRoute) {
-    const response = await authMiddleware(request);
+    const rawCookie = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+    const sessionUser = await verifySessionToken(rawCookie);
 
-    // Jika pengguna belum login dan diarahkan ke loginUrl (/auth/masuk),
-    // pastikan membawa callbackUrl ke fitur AI yang dituju agar kembali otomatis setelah login
-    if (
-      response.status === 307 ||
-      response.status === 302 ||
-      response.status === 303
-    ) {
-      const location = response.headers.get("location");
-      if (location && location.includes("/auth/masuk")) {
-        const redirectUrl = new URL(location, request.url);
-        if (!redirectUrl.searchParams.has("callbackUrl")) {
-          redirectUrl.searchParams.set("callbackUrl", pathname);
-          return NextResponse.redirect(redirectUrl, {
-            headers: response.headers,
-          });
-        }
-      }
+    if (!sessionUser) {
+      const loginUrl = new URL("/auth/masuk", request.url);
+      loginUrl.searchParams.set("callbackUrl", pathname);
+      return NextResponse.redirect(loginUrl);
     }
-    return response;
   }
 
   return NextResponse.next();

@@ -6,26 +6,48 @@ import { CaseCategorySchema, UrgencyLevelSchema } from "@/modules/ai/types";
 import { enforceRateLimit } from "@/lib/rate-limiter";
 
 const GenerateDocumentRequestSchema = z.object({
-  type: z.enum(["bipartite_request", "somasi_warning", "legal_aid_chronology"]),
+  type: z.enum([
+    "bipartite_request",
+    "disnaker_tripartite",
+    "somasi_warning",
+    "bpsk_complaint",
+    "legal_aid_chronology",
+  ]),
   factSummary: z.object({
-    originalStory: z.string().min(1),
+    originalStory: z.string().min(1).max(5000),
     category: CaseCategorySchema,
-    categoryLabel: z.string().min(1),
+    categoryLabel: z.string().min(1).max(120),
     urgencyLevel: UrgencyLevelSchema,
-    knownFacts: z.array(z.string()),
-    unknownFacts: z.array(z.string()),
-    clarifications: z.array(z.any()).default([]),
+    knownFacts: z.array(z.string().max(500)).max(30),
+    unknownFacts: z.array(z.string().max(500)).max(30),
+    clarifications: z
+      .array(
+        z.object({
+          questionId: z.string().max(100),
+          questionText: z.string().max(500),
+          answer: z.string().max(1000),
+          isSkipped: z.boolean(),
+        })
+      )
+      .max(20)
+      .default([]),
   }),
   customFields: z.object({
-    senderName: z.string().default(""),
-    senderPhone: z.string().default(""),
-    senderAddress: z.string().default(""),
-    recipientName: z.string().default(""),
-    recipientRoleOrTitle: z.string().default(""),
-    recipientAddress: z.string().default(""),
-    letterCity: z.string().default("Jakarta"),
-    proposedMeetingDate: z.string().optional(),
-    responseDeadlineDays: z.number().default(7),
+    senderName: z.string().max(160).default(""),
+    senderPhone: z.string().max(60).default(""),
+    senderAddress: z.string().max(400).default(""),
+    recipientName: z.string().max(160).default(""),
+    recipientRoleOrTitle: z.string().max(160).default(""),
+    recipientAddress: z.string().max(400).default(""),
+    letterCity: z.string().max(120).default("Jakarta"),
+    proposedMeetingDate: z.string().max(120).optional(),
+    responseDeadlineDays: z.number().min(1).max(90).default(7),
+    headerMode: z.enum(["institutional", "personal"]).optional(),
+    institutionLine1: z.string().max(200).optional(),
+    institutionLine2: z.string().max(200).optional(),
+    institutionAddress: z.string().max(400).optional(),
+    letterNumber: z.string().max(120).optional(),
+    attachmentText: z.string().max(200).optional(),
   }),
 });
 
@@ -68,7 +90,8 @@ export async function POST(request: NextRequest) {
     const document = generateLegalDocument(
       type as LegalDocumentType,
       factSummary,
-      customFields
+      customFields,
+      new Date()
     );
 
     return NextResponse.json({

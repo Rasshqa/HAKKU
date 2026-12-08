@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   AlertCircle,
   ArrowRight,
-  Sparkles,
   LogIn,
   UserPlus,
 } from "lucide-react";
@@ -54,6 +53,8 @@ function SignInContent() {
         );
       } else if (urlError === "access_denied") {
         setErrorMessage("Akses otorisasi akun Google dibatalkan atau tidak disetujui.");
+      } else if (urlError === "oauth_not_configured") {
+        setErrorMessage("Konfigurasi Google OAuth server belum lengkap.");
       } else {
         setErrorMessage(`Gagal autentikasi: ${decodeURIComponent(urlError)}`);
       }
@@ -135,7 +136,7 @@ function SignInContent() {
           {/* AI Feature Access Notice */}
           {(callbackUrl.includes("konsultasi") || callbackUrl.includes("pendampingan")) && (
             <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-[#1B365D] flex items-start gap-2.5 animate-slide-up-fade">
-              <Sparkles className="w-4 h-4 shrink-0 mt-0.5 text-[#1B365D]" />
+              <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#1B365D]" />
               <div className="space-y-0.5">
                 <span className="font-bold block">Autentikasi Diperlukan untuk Fitur Berbasis AI</span>
                 <p className="text-[11px] text-slate-600 leading-relaxed">
@@ -148,7 +149,7 @@ function SignInContent() {
           {/* Value Highlights */}
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 text-xs text-slate-700">
             <div className="flex items-center gap-2 font-semibold text-brand-text">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#0F766E]" />
               <span>Akses Penuh Akun Warga:</span>
             </div>
             <ul className="space-y-1.5 text-[11px] text-slate-600 pl-5 list-disc">
@@ -207,7 +208,7 @@ function SignInContent() {
             <span>Kepatuhan UU PDP No. 27/2022</span>
           </span>
           <span>•</span>
-          <span>Enkripsi Data Berstandar Industri</span>
+          <span>Koneksi Terenkripsi HTTPS/TLS & Isolasi Akun</span>
         </div>
       </div>
     </div>

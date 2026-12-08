@@ -1,5 +1,3 @@
-import jsPDF from "jspdf";
-import html2canvas from "html2canvas";
 import { triggerConfetti } from "./confetti";
 
 export interface GeneratePdfOptions {
@@ -9,7 +7,7 @@ export interface GeneratePdfOptions {
 
 /**
  * Downloads a DOM element as a high-resolution A4 PDF document.
- * Handles single or multi-page slicing automatically.
+ * Lazy-loads jsPDF and html2canvas on demand to keep initial route bundles fast.
  */
 export async function downloadElementAsPdf(
   elementId: string,
@@ -25,6 +23,11 @@ export async function downloadElementAsPdf(
 
   const filename =
     options.filename || `HAKKU_Dokumen_${new Date().toISOString().slice(0, 10)}.pdf`;
+
+  const [{ default: jsPDF }, { default: html2canvas }] = await Promise.all([
+    import("jspdf"),
+    import("html2canvas"),
+  ]);
 
   try {
     // Render the element with html2canvas at 2x scale, stripping elements marked data-html2canvas-ignore

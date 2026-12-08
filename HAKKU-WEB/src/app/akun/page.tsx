@@ -37,22 +37,28 @@ export default function AccountPage() {
   const [cases, setCases] = useState<SavedCase[]>([]);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
+  const [casesError, setCasesError] = useState("");
+
   useEffect(() => {
     async function loadSession() {
       try {
         const { data } = await authClient.getSession();
         setSession(data);
 
-        // Muat perkara tersimpan jika ada di server penyimpanan
-        const res = await fetch("/api/cases").catch(() => null);
-        if (res && res.ok) {
-          const json = await res.json();
-          if (json.success && Array.isArray(json.data)) {
-            setCases(json.data.slice(0, 10));
+        if (data?.user) {
+          const res = await fetch("/api/cases");
+          if (res.ok) {
+            const json = await res.json();
+            if (json.success && Array.isArray(json.data)) {
+              setCases(json.data.slice(0, 10));
+            }
+          } else if (res.status !== 401) {
+            setCasesError("Gagal memuat daftar perkara dari server. Silakan muat ulang halaman.");
           }
         }
       } catch (err) {
         console.error("Gagal memuat sesi:", err);
+        setCasesError("Terjadi gangguan koneksi saat memuat data perkara Anda.");
       } finally {
         setIsLoading(false);
       }
@@ -98,10 +104,6 @@ export default function AccountPage() {
           </div>
 
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-[10px] font-bold text-brand-primary border border-blue-200">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Autentikasi Aman • Akun Resmi</span>
-            </div>
             <h2 className="text-xl font-bold text-brand-text">
               Belum Masuk ke Akun
             </h2>
@@ -238,18 +240,22 @@ export default function AccountPage() {
                 <span>Berkas Perkara Anda yang Tersimpan Aman</span>
               </h2>
               <p className="text-xs text-brand-muted mt-0.5">
-                Daftar perkara yang tersimpan dengan enkripsi data pribadi.
+                Daftar perkara privat yang terisolasi khusus untuk akun Anda sesuai prinsip UU PDP No. 27/2022.
               </p>
             </div>
             <Link
               href="/pendampingan"
-              className="text-xs font-bold text-brand-primary hover:underline flex items-center gap-1"
+              className="min-touch-target inline-flex items-center text-xs font-bold text-brand-primary hover:underline gap-1"
             >
               <span>+ Buat Perkara Baru</span>
             </Link>
           </div>
 
-          {cases.length === 0 ? (
+          {casesError ? (
+            <div role="alert" className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 font-medium">
+              {casesError}
+            </div>
+          ) : cases.length === 0 ? (
             <div className="py-10 text-center space-y-3">
               <div className="w-12 h-12 rounded-full bg-gray-50 border border-brand-border mx-auto flex items-center justify-center text-brand-muted">
                 <FileText className="w-6 h-6" />
@@ -277,9 +283,14 @@ export default function AccountPage() {
                       <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-brand-primary border border-blue-200">
                         {c.categoryLabel}
                       </span>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1">
-                        <Clock className="w-2.5 h-2.5" />
-                        <span>Masa Tunggu 14 Hari</span>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                        {c.status === "resolved"
+                          ? "Selesai"
+                          : c.status === "awaiting_help"
+                          ? "Menunggu Mediasi"
+                          : c.status === "closed"
+                          ? "Ditutup"
+                          : "Aktif"}
                       </span>
                     </div>
                     <h4 className="text-xs sm:text-sm font-bold text-brand-text">

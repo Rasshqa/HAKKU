@@ -33,6 +33,7 @@ class MemoryRateLimiter {
   private clients = new Map<string, ClientRecord>();
   private lastCleanup = Date.now();
   private readonly cleanupInterval = 5 * 60 * 1000; // 5 minutes
+  private readonly maxEntries = 5000;
 
   constructor() {}
 
@@ -64,6 +65,12 @@ class MemoryRateLimiter {
 
     let record = this.clients.get(key);
     if (!record) {
+      if (this.clients.size >= this.maxEntries) {
+        const oldestKey = this.clients.keys().next().value;
+        if (oldestKey) {
+          this.clients.delete(oldestKey);
+        }
+      }
       record = { timestamps: [], hourlyTimestamps: [] };
       this.clients.set(key, record);
     }
@@ -145,18 +152,23 @@ export const rateLimiter = new MemoryRateLimiter();
  * Extracts client IP safely from common HTTP headers.
  */
 export function getClientIp(request: NextRequest): string {
+  const vercelIp = request.headers.get("x-vercel-forwarded-for");
+  if (vercelIp) {
+    const ip = vercelIp.split(",")[0].trim();
+    if (ip) return ip;
+  }
+
+  const cfIp = request.headers.get("cf-connecting-ip");
+  if (cfIp) return cfIp.trim();
+
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
-    // Return first non-empty IP in chain
     const firstIp = forwarded.split(",")[0].trim();
     if (firstIp) return firstIp;
   }
 
   const realIp = request.headers.get("x-real-ip");
   if (realIp) return realIp.trim();
-
-  const cfIp = request.headers.get("cf-connecting-ip");
-  if (cfIp) return cfIp.trim();
 
   return "127.0.0.1";
 }

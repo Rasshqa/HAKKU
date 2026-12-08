@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/storage/local_storage.dart';
 import 'widgets/hakki_mascot_widget.dart';
@@ -145,7 +146,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const Icon(Icons.verified_user_outlined, size: 14, color: HakkuColors.success),
                   const SizedBox(width: 6),
                   Text(
-                    'Akun Google Terverifikasi',
+                    'Ruang Kerja Lokal Terenkripsi',
                     style: GoogleFonts.sora(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -169,6 +170,9 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             onPressed: () async {
               Navigator.of(ctx).pop();
+              try {
+                await GoogleSignIn().signOut();
+              } catch (_) {}
               await LocalStorage.logout();
               if (context.mounted) {
                 context.go('/login');
@@ -183,63 +187,64 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final isCompact = screenWidth < 380;
+    final isTablet = screenWidth >= 600;
+    final horizontalPad = isTablet ? 28.0 : 16.0;
+
     return Scaffold(
       backgroundColor: HakkuColors.background,
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
-          // App Bar Presisi Arsitektural Neo-Brutalis
           SliverAppBar(
             floating: true,
             pinned: false,
             backgroundColor: Colors.white,
             surfaceTintColor: Colors.transparent,
             elevation: 0,
+            titleSpacing: 16,
             bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(1.5),
-              child: Container(color: HakkuColors.border, height: 1.5),
+              preferredSize: const Size.fromHeight(1),
+              child: Container(color: HakkuColors.border, height: 1),
             ),
             title: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: HakkuColors.primary,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: HakkuColors.border, width: 1.5),
-                    boxShadow: HakkuColors.neoShadow(
-                      color: HakkuColors.border,
-                      offset: 2,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.asset(
+                    'assets/images/app_icon.png',
+                    width: 34,
+                    height: 34,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      width: 34,
+                      height: 34,
+                      color: HakkuColors.primary,
+                      alignment: Alignment.center,
+                      child: const Text(
+                        'H',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                        ),
+                      ),
                     ),
                   ),
-                  child: const Icon(Icons.balance, color: Colors.white, size: 17),
                 ),
                 const SizedBox(width: 10),
-                Text(
-                  'HAKKU',
-                  style: GoogleFonts.sora(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.6,
-                    color: HakkuColors.textMain,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: HakkuColors.primaryLight,
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: HakkuColors.primary, width: 1),
-                  ),
+                Flexible(
                   child: Text(
-                    'AI LEGAL',
-                    style: GoogleFonts.jetBrainsMono(
-                      fontSize: 9,
-                      fontWeight: FontWeight.w700,
-                      color: HakkuColors.primary,
-                      letterSpacing: 0.5,
+                    'HAKKU',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.sora(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.5,
+                      color: HakkuColors.textMain,
                     ),
                   ),
                 ),
@@ -247,81 +252,95 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             actions: [
               Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: GestureDetector(
-                  onTap: () {
-                    HapticFeedback.lightImpact();
-                    _showAccountDialog(context);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: HakkuColors.primaryHover, width: 1.5),
-                      boxShadow: HakkuColors.neoShadow(
-                        color: HakkuColors.primaryHover,
-                        offset: 2,
+                padding: const EdgeInsets.only(right: 6),
+                child: Semantics(
+                  button: true,
+                  label: 'Akun Pengguna',
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      _showAccountDialog(context);
+                    },
+                    child: Container(
+                      constraints: const BoxConstraints(minWidth: 44, minHeight: 40),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isCompact ? 10 : 12,
+                        vertical: 8,
                       ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.account_circle_outlined,
-                          size: 15,
-                          color: HakkuColors.primary,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Akun',
-                          style: GoogleFonts.sora(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: HakkuColors.border, width: 1),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.account_circle_outlined,
+                            size: 18,
                             color: HakkuColors.primary,
                           ),
-                        ),
-                      ],
+                          if (!isCompact) ...[
+                            const SizedBox(width: 6),
+                            Text(
+                              'Akun',
+                              style: GoogleFonts.sora(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: HakkuColors.primary,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.only(right: 14),
-                child: GestureDetector(
-                  onTap: () {
-                    HapticFeedback.heavyImpact();
-                    context.push('/darurat');
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: HakkuColors.dangerLight,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: HakkuColors.danger, width: 1.5),
-                      boxShadow: HakkuColors.neoShadow(
-                        color: HakkuColors.danger,
-                        offset: 2,
+                padding: const EdgeInsets.only(right: 12),
+                child: Semantics(
+                  button: true,
+                  label: 'Bantuan Darurat',
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: () {
+                      HapticFeedback.heavyImpact();
+                      context.push('/darurat');
+                    },
+                    child: Container(
+                      constraints: const BoxConstraints(minWidth: 44, minHeight: 40),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isCompact ? 10 : 12,
+                        vertical: 8,
                       ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.warning_amber_rounded,
-                          size: 15,
-                          color: HakkuColors.danger,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Darurat',
-                          style: GoogleFonts.sora(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
+                      decoration: BoxDecoration(
+                        color: HakkuColors.dangerLight,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: HakkuColors.danger, width: 1),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.warning_amber_rounded,
+                            size: 18,
                             color: HakkuColors.danger,
                           ),
-                        ),
-                      ],
+                          if (!isCompact) ...[
+                            const SizedBox(width: 6),
+                            Text(
+                              'Darurat',
+                              style: GoogleFonts.sora(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: HakkuColors.danger,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -330,9 +349,14 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
 
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate([
+            padding: EdgeInsets.fromLTRB(horizontalPad, 16, horizontalPad, 90),
+            sliver: SliverToBoxAdapter(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 840),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
                 // 1. Hero Title Banner — Identik dengan Heading Website
                 _buildHeroTitleBanner(),
 
@@ -366,7 +390,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 // 6. Kartu Pernyataan Integritas & Disclaimer Statuter
                 _buildDisclaimerCard(),
-              ]),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         ],
@@ -386,7 +413,7 @@ class _HomeScreenState extends State<HomeScreen> {
               width: 8,
               height: 8,
               decoration: const BoxDecoration(
-                color: Color(0xFF00F0FF),
+                color: HakkuColors.primary,
                 shape: BoxShape.rectangle,
               ),
             ),
@@ -417,17 +444,11 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: 6),
 
-        // Headline Tingkat 2 — Solid Navy Block Badge dengan Hard Offset Shadow
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             color: HakkuColors.primary,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: HakkuColors.border, width: 2),
-            boxShadow: HakkuColors.neoShadow(
-              color: HakkuColors.border,
-              offset: 3.5,
-            ),
           ),
           child: Text(
             'Pahami Hakmu.',
@@ -440,29 +461,26 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
 
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
 
-        // Paragraf Deskripsi Resmi Sesuai Website
         Text(
-          'Ceritakan persoalan Anda dengan bahasa sehari-hari. HAKKU memadukan kecerdasan buatan dengan korpus perundang-undangan resmi Republik Indonesia untuk memetakan pasal sah, mengaudit bukti, dan menyusun dokumen hukum siap pakai.',
+          'Ceritakan masalah hukum Anda. Dapatkan dasar pasal JDIH, hitungan hak, dan draf surat resmi gratis.',
           style: GoogleFonts.inter(
             fontSize: 13,
             fontWeight: FontWeight.w400,
             color: HakkuColors.textMuted,
-            height: 1.55,
+            height: 1.5,
           ),
         ),
 
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
 
-        // Bar Lencana Kepatuhan Resmi
         Wrap(
           spacing: 6,
           runSpacing: 6,
           children: [
-            _buildTrustBadge(Icons.verified_outlined, 'JDIH Terverifikasi'),
-            _buildTrustBadge(Icons.shield_outlined, 'UU PDP No. 27/2022'),
-            _buildTrustBadge(Icons.auto_stories_outlined, '6 Tahap Pendampingan'),
+            _buildTrustBadge(Icons.verified_outlined, 'JDIH Resmi'),
+            _buildTrustBadge(Icons.shield_outlined, 'UU PDP 27/2022'),
           ],
         ),
       ],

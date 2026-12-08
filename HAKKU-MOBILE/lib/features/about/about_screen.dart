@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/storage/local_storage.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -208,10 +209,10 @@ class AboutScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: HakkuColors.border),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          const Row(
             children: [
               Icon(Icons.lock_outline, color: HakkuColors.primary, size: 20),
               SizedBox(width: 8),
@@ -225,26 +226,84 @@ class AboutScreen extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 10),
-          Text(
+          const SizedBox(height: 10),
+          const Text(
             'HAKKU mematuhi prinsip Pelindungan Data Pribadi (UU PDP):',
             style: TextStyle(fontSize: 12, color: HakkuColors.textMain),
           ),
-          SizedBox(height: 8),
-          _PrivacyItem(
+          const SizedBox(height: 8),
+          const _PrivacyItem(
             title: 'Minimisasi Data Identitas',
             desc:
                 'Pengguna dapat mengkaji perkara dan menghitung pesangon tanpa wajib memasukkan NIK atau nomor rekening.',
           ),
-          _PrivacyItem(
-            title: 'Penyimpanan Offline-First & Aman',
+          const _PrivacyItem(
+            title: 'Penyimpanan Offline-First & Terenkripsi AES-256',
             desc:
-                'Seluruh catatan kronologi, dokumen bukti, dan simulasi tersimpan aman di penyimpanan lokal ponsel Anda.',
+                'Seluruh catatan kronologi, dokumen bukti, dan simulasi tersimpan terenkripsi di penyimpanan lokal perangkat Anda.',
           ),
-          _PrivacyItem(
+          const _PrivacyItem(
             title: 'Hak Atas Penghapusan (Right to Erasure)',
             desc:
                 'Anda berhak menghapus seluruh rekaman kronologi, checklist, dan riwayat perkara kapan pun secara permanen.',
+          ),
+          const SizedBox(height: 12),
+          Builder(
+            builder: (ctx) => SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: HakkuColors.danger,
+                  side: const BorderSide(color: HakkuColors.danger),
+                  minimumSize: const Size.fromHeight(48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                icon: const Icon(Icons.delete_forever_outlined, size: 18),
+                label: const Text(
+                  'Hapus Seluruh Data Lokal (UU PDP)',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                ),
+                onPressed: () async {
+                  final confirmed = await showDialog<bool>(
+                    context: ctx,
+                    builder: (dialogCtx) => AlertDialog(
+                      title: const Text('Hapus Seluruh Data Permanen?'),
+                      content: const Text(
+                        'Sesuai Hak Atas Penghapusan UU PDP No. 27/2022, seluruh berkas perkara, pengaturan, dan API key lokal pada perangkat ini akan dihapus permanen.',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogCtx, false),
+                          child: const Text('Batal'),
+                        ),
+                        FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: HakkuColors.danger,
+                          ),
+                          onPressed: () => Navigator.pop(dialogCtx, true),
+                          child: const Text('Ya, Hapus Permanen'),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (confirmed == true && ctx.mounted) {
+                    await LocalStorage.eraseAllData();
+                    if (ctx.mounted) {
+                      ScaffoldMessenger.of(ctx).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Seluruh data perkara dan kunci lokal telah dihapus permanen.',
+                          ),
+                        ),
+                      );
+                      ctx.go('/login');
+                    }
+                  }
+                },
+              ),
+            ),
           ),
         ],
       ),

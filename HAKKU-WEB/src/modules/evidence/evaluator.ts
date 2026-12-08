@@ -145,19 +145,19 @@ export function evaluateEvidenceReadiness(
   // Tambahan dasar hukum spesifik kategori
   if (input.category === "consumer_digital" || input.category === "finance_loans") {
     statutoryLegalBasis.push(
-      "Pasal 28 ayat (1) jo. Pasal 45A ayat (1) UU ITE (Penipuan Transaksi Elektronik)",
-      "Pasal 378 Kitab Undang-Undang Hukum Pidana (Penipuan)",
+      "Pasal 28 ayat (1) jo. Pasal 45A ayat (1) UU ITE No. 1 Tahun 2024 (Penipuan Transaksi Elektronik)",
+      "Pasal 492 UU No. 1 Tahun 2023 tentang KUHP Baru (Penipuan, ex Pasal 378 KUHP)",
       "Undang-Undang No. 8 Tahun 1999 tentang Perlindungan Konsumen"
     );
   } else if (input.category === "labor") {
     statutoryLegalBasis.push(
       "UU No. 2 Tahun 2004 tentang Penyelesaian Perselisihan Hubungan Industrial",
-      "Peraturan Pemerintah No. 35 & 36 Tahun 2021 (Upah & Kompensasi)"
+      "PP No. 35 Tahun 2021 & PP No. 36 Tahun 2021 jo. PP No. 51 Tahun 2023 (Upah & Kompensasi)"
     );
   } else {
     statutoryLegalBasis.push(
       "Pasal 1238 & 1243 KUHPerdata (Wanprestasi dan Ganti Kerugian)",
-      "Pasal 372 Kitab Undang-Undang Hukum Pidana (Penggelapan)"
+      "Pasal 486 UU No. 1 Tahun 2023 tentang KUHP Baru (Penggelapan, ex Pasal 372 KUHP)"
     );
   }
 
@@ -204,6 +204,12 @@ function generateFormalReportText(
     })
     .join("\n\n");
 
+const todayFormatted = new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date());
+
   return `LAPORAN KRONOLOGI KEJADIAN & MATRIKS ALAT BUKTI
 (Standar Pembuktian Pasal 184 KUHAP jo. Pasal 5 UU ITE No. 1/2024)
 
@@ -235,7 +241,7 @@ VI. PERNYATAAN KEBENARAN INFORMASI:
 Demikian kronologi kejadian dan daftar alat bukti ini saya susun dengan sebenar-benarnya dan beriktikad baik tanpa ada unsur rekayasa atau fitnah, untuk dijadikan bahan laporan resmi pada pihak yang berwenang (Kepolisian / Instansi Terkait / Lembaga Bantuan Hukum).
 
 
-Kota: ${input.incidentLocationCity || "Jakarta"}, Tanggal: 28 Oktober 2026
+Kota: ${input.incidentLocationCity || "Jakarta"}, Tanggal: ${todayFormatted}
 
 Pelapor / Pemohon,
 
