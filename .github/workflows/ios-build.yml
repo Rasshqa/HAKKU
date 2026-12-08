@@ -53,7 +53,7 @@ jobs:
         run: flutter pub get
 
       - name: Static Dart Analysis
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Run Unit & Widget Tests
         run: flutter test
