@@ -4,7 +4,7 @@ import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X, User, AlertTriangle, ChevronDown } from "lucide-react";
+import { Menu, X, User, AlertTriangle, ChevronDown, Download } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
 
 interface NavLink {
@@ -191,6 +191,14 @@ function HeaderInner() {
         {/* Zone 3: Compact Primary Actions */}
         <div className="hidden lg:flex items-center gap-2 shrink-0">
           <Link
+            href="/unduh"
+            className="min-touch-target inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#1B365D] bg-[#E8EEF5] hover:bg-[#dce6f2] border border-[#1B365D]/30 rounded-lg transition-colors whitespace-nowrap shrink-0"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Unduh App</span>
+          </Link>
+
+          <Link
             href="/darurat"
             className="min-touch-target inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#B3261E] bg-[#FEE2E2] hover:bg-red-100 border border-[#B3261E]/30 rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
@@ -201,32 +209,31 @@ function HeaderInner() {
           {user ? (
             <Link
               href="/akun"
-              className="aether-btn-cyan min-touch-target inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap shrink-0"
+              className="aether-btn-cyan min-touch-target inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-lg whitespace-nowrap shrink-0"
             >
               <User className="w-4 h-4" />
               <span>{user.name ? user.name.split(" ")[0] : "Akun"}</span>
             </Link>
           ) : (
-            <>
-              <Link
-                href="/auth/masuk"
-                className="min-touch-target inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#1B365D] bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition-colors whitespace-nowrap shrink-0"
-              >
-                <User className="w-3.5 h-3.5 text-[#1B365D]" />
-                <span>Masuk</span>
-              </Link>
-              <Link
-                href="/pendampingan"
-                className="aether-btn-primary min-touch-target inline-flex items-center px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap shrink-0"
-              >
-                <span>Mulai Pendampingan</span>
-              </Link>
-            </>
+            <Link
+              href="/auth/masuk"
+              className="aether-btn-primary min-touch-target inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap shrink-0"
+            >
+              <User className="w-3.5 h-3.5" />
+              <span>Masuk</span>
+            </Link>
           )}
         </div>
 
         {/* Mobile / Tablet Menu Trigger */}
         <div className="flex lg:hidden items-center gap-2">
+          <Link
+            href="/unduh"
+            className="min-touch-target inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#1B365D] bg-[#E8EEF5] hover:bg-[#dce6f2] border border-[#1B365D]/30 rounded-lg transition-colors whitespace-nowrap shrink-0"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Unduh App</span>
+          </Link>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
