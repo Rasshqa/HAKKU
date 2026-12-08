@@ -139,7 +139,7 @@ export function ChecklistAndReferralsStep({
 
       {/* Case Saved Notification Banner */}
       {savedCaseCode && (
-        <div className="bg-emerald-50 border border-emerald-300 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs animate-in fade-in">
+        <div className="bg-[#E8EEF5] border border-[#1B365D]/25 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs animate-in fade-in">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-200 text-emerald-900">
@@ -150,27 +150,27 @@ export function ChecklistAndReferralsStep({
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <code className="text-base font-extrabold text-brand-text bg-white px-3 py-1 rounded border border-emerald-200 font-mono tracking-wider">
+              <code className="text-base font-extrabold text-brand-text bg-white px-3 py-1 rounded border border-[#1B365D]/25 font-mono tracking-wider">
                 {savedCaseCode}
               </code>
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="inline-flex items-center gap-1 text-xs text-emerald-700 hover:text-emerald-900 font-medium p-1 rounded"
+                className="inline-flex items-center gap-1 text-xs text-[#1B365D] hover:text-emerald-900 font-medium p-1 rounded"
                 title="Salin Kode Kasus"
               >
-                {copiedCode ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                {copiedCode ? <Check className="w-4 h-4 text-[#1B365D]" /> : <Copy className="w-4 h-4" />}
                 <span className="hidden sm:inline">{copiedCode ? "Disalin!" : "Salin"}</span>
               </button>
             </div>
-            <p className="text-xs text-emerald-800">
+            <p className="text-xs text-[#1B365D]">
               Data perkara Anda tersimpan aman dengan ID privat. Anda dapat membuka atau menghapus data ini kapan saja.
             </p>
           </div>
 
           <Link
             href={`/kasus/${savedCaseCode}`}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg transition-colors shrink-0 shadow-sm"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-[#1B365D] hover:bg-[#13294B] rounded-lg transition-colors shrink-0 shadow-sm"
           >
             <span>Buka Ruang Kasus</span>
             <ArrowRight className="w-4 h-4" />
@@ -219,19 +219,19 @@ export function ChecklistAndReferralsStep({
 
       {/* Shortcut Khusus Kasus Ketenagakerjaan: Kalkulator Pesangon PP 35/2021 */}
       {factSummary.category === "labor" && (
-        <div className="bg-indigo-50/80 border border-indigo-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs print:hidden">
+        <div className="bg-[#E8EEF5]/80 border border-[#1B365D]/25 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs print:hidden">
           <div className="space-y-0.5">
             <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-950">
-              <Calculator className="w-4 h-4 text-indigo-600" />
+              <Calculator className="w-4 h-4 text-[#1B365D]" />
               <span>Simulasi Hitung Pesangon & Kompensasi Kontrak</span>
             </div>
-            <p className="text-xs text-indigo-800/80 leading-relaxed">
+            <p className="text-xs text-[#1B365D]/80 leading-relaxed">
               Ketahui estimasi hak uang pesangon, UPMK, atau uang kompensasi PKWT secara akurat berdasarkan PP No. 35/2021.
             </p>
           </div>
           <Link
             href="/kalkulator"
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors shrink-0 shadow-2xs"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-[#1B365D] hover:bg-[#1B365D] rounded-lg transition-colors shrink-0 shadow-2xs"
           >
             <span>Buka Kalkulator Hak</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -258,7 +258,7 @@ export function ChecklistAndReferralsStep({
               onClick={() => toggleCheck(item.id)}
               className={`p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer flex items-start gap-3 select-none ${
                 item.isCompleted
-                  ? "bg-emerald-50/50 border-emerald-300"
+                  ? "bg-[#E8EEF5]/50 border-[#1B365D]/25"
                   : "bg-white border-brand-border hover:border-brand-primary"
               }`}
             >
@@ -337,7 +337,7 @@ export function ChecklistAndReferralsStep({
             >
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-brand-primary">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#E8EEF5] text-brand-primary">
                     {ref.serviceType}
                   </span>
                   <span className="text-[11px] text-brand-success font-semibold">

@@ -22,7 +22,7 @@ export default function BuktiPage() {
               { label: "Audit Matriks Alat Bukti (Pasal 184 KUHAP)" },
             ]}
           />
-          <span className="self-start sm:self-auto text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full">
+          <span className="self-start sm:self-auto text-xs font-semibold text-[#1B365D] bg-[#E8EEF5] border border-[#1B365D]/25 px-2.5 py-1 rounded-full">
             Hukum Pembuktian • Pasal 184 KUHAP
           </span>
         </div>
@@ -76,7 +76,7 @@ export default function BuktiPage() {
 
             <div className="space-y-2 bg-gray-50 p-4 rounded-lg border border-brand-border/60">
               <div className="flex items-center gap-2 text-brand-text font-bold">
-                <FileSearch className="w-4 h-4 text-blue-600" />
+                <FileSearch className="w-4 h-4 text-[#1B365D]" />
                 <span>Mempercepat Penanganan Perkara</span>
               </div>
               <p>

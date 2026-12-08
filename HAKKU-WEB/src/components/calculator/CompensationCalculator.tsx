@@ -216,8 +216,8 @@ export function CompensationCalculator({
       <div className="bg-white border border-brand-border rounded-xl p-6 sm:p-7 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-xs font-semibold text-indigo-800 border border-indigo-200">
-              <Calculator className="w-3.5 h-3.5 text-indigo-700" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8EEF5] text-xs font-semibold text-[#1B365D] border border-[#1B365D]/25">
+              <Calculator className="w-3.5 h-3.5 text-[#1B365D]" aria-hidden="true" />
               <span>Simulasi Hak Normatif Ketenagakerjaan</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-brand-text tracking-tight">
@@ -401,7 +401,7 @@ export function CompensationCalculator({
               </div>
             )}
 
-            <div className="text-[11px] text-brand-muted font-medium bg-blue-50/60 p-2 rounded border border-blue-100 flex items-center justify-between">
+            <div className="text-[11px] text-brand-muted font-medium bg-[#E8EEF5]/60 p-2 rounded border border-blue-100 flex items-center justify-between">
               <span>Total Masa Kerja Dihitung:</span>
               <strong className="text-brand-primary">{result.tenureFormatted}</strong>
             </div>
@@ -515,20 +515,20 @@ export function CompensationCalculator({
         {/* Kolom Kanan: Dashboard Hasil Simulasi (7 Kolom) */}
         <div className="lg:col-span-7 space-y-6">
           {/* Hero Calculation Card */}
-          <div className="bg-blue-50/60 border-2 border-brand-primary/20 rounded-xl p-6 sm:p-7 shadow-xs space-y-4">
+          <div className="bg-[#E8EEF5]/60 border-2 border-brand-primary/20 rounded-xl p-6 sm:p-7 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs uppercase tracking-wider text-brand-muted font-bold flex items-center gap-1.5">
                 <Coins className="w-4 h-4 text-brand-warning" />
                 <span>Estimasi Total Hak Normatif Minimal</span>
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white text-emerald-800 border border-emerald-300 shadow-2xs">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white text-[#1B365D] border border-[#1B365D]/25 shadow-2xs">
                 Pasal 40 PP 35/2021
               </span>
             </div>
 
             {monthlySalary === 0 ? (
               <div className="py-6 text-center space-y-2">
-                <div className="w-12 h-12 rounded-full bg-blue-100 text-brand-primary flex items-center justify-center mx-auto shadow-2xs">
+                <div className="w-12 h-12 rounded-full bg-[#E8EEF5] text-brand-primary flex items-center justify-center mx-auto shadow-2xs">
                   <Calculator className="w-6 h-6" />
                 </div>
                 <h4 className="text-sm font-bold text-brand-text">
@@ -706,15 +706,15 @@ export function CompensationCalculator({
           </div>
 
           {/* Catatan Hukum & Edukasi Transparansi */}
-          <div className="bg-blue-50/70 border border-blue-200/80 rounded-xl p-4 space-y-2 text-xs text-blue-900 print:hidden">
+          <div className="bg-[#E8EEF5]/70 border border-[#1B365D]/25/80 rounded-xl p-4 space-y-2 text-xs text-blue-900 print:hidden">
             <div className="flex items-center gap-2 font-bold text-blue-900">
-              <Info className="w-4 h-4 text-blue-600 shrink-0" />
+              <Info className="w-4 h-4 text-[#1B365D] shrink-0" />
               <span>Pedoman Hukum Penting:</span>
             </div>
-            <ul className="space-y-1.5 text-blue-800/90 leading-relaxed text-[11px]">
+            <ul className="space-y-1.5 text-[#1B365D]/90 leading-relaxed text-[11px]">
               {result.legalNotes.map((note, idx) => (
                 <li key={idx} className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0 mt-1.5" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#1B365D] shrink-0 mt-1.5" />
                   <span>{note}</span>
                 </li>
               ))}

@@ -340,11 +340,11 @@ function CaseWorkspaceContent() {
             onClick={() => setWorkspaceTab("calculator")}
             className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-lg transition-colors ${
               workspaceTab === "calculator"
-                ? "bg-white text-indigo-700 border border-brand-border shadow-2xs"
+                ? "bg-white text-[#1B365D] border border-brand-border shadow-2xs"
                 : "text-brand-muted hover:text-brand-text"
             }`}
           >
-            <Calculator className="w-4 h-4 text-indigo-600" />
+            <Calculator className="w-4 h-4 text-[#1B365D]" />
             <span>Kalkulator Hak Pesangon</span>
           </button>
           <button
@@ -352,11 +352,11 @@ function CaseWorkspaceContent() {
             onClick={() => setWorkspaceTab("evidence")}
             className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-lg transition-colors ${
               workspaceTab === "evidence"
-                ? "bg-white text-blue-700 border border-brand-border shadow-2xs"
+                ? "bg-white text-[#1B365D] border border-brand-border shadow-2xs"
                 : "text-brand-muted hover:text-brand-text"
             }`}
           >
-            <ShieldCheck className="w-4 h-4 text-blue-600" />
+            <ShieldCheck className="w-4 h-4 text-[#1B365D]" />
             <span>Matriks Alat Bukti</span>
           </button>
         </div>
@@ -397,7 +397,7 @@ function CaseWorkspaceContent() {
               />
 
               {/* Quick Action Banner for Innovation 1 */}
-              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs print:hidden">
+              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-[#1B365D]/25 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs print:hidden">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-brand-primary">
                     <FileText className="w-3.5 h-3.5 text-brand-primary" aria-hidden="true" />
@@ -490,7 +490,7 @@ function CaseWorkspaceContent() {
                 </h4>
                 <div className="space-y-2.5">
                   {(evaluation.actionOptions as ActionOptionItem[]).map((opt, idx) => (
-                    <div key={idx} className="bg-blue-50/50 border border-blue-200 rounded-lg p-3 space-y-1 text-xs">
+                    <div key={idx} className="bg-[#E8EEF5]/50 border border-[#1B365D]/25 rounded-lg p-3 space-y-1 text-xs">
                       <strong className="text-brand-primary block">{opt.title}</strong>
                       <p className="text-brand-text/80">{opt.rationale}</p>
                     </div>
@@ -521,13 +521,13 @@ function CaseWorkspaceContent() {
                     onClick={() => handleToggleCheck(item.itemKey, item.isCompleted)}
                     className={`p-3 rounded-lg border text-xs cursor-pointer select-none transition-all ${
                       item.isCompleted
-                        ? "bg-emerald-50/70 border-emerald-300 line-through text-brand-muted"
+                        ? "bg-[#E8EEF5]/70 border-[#1B365D]/25 line-through text-brand-muted"
                         : "bg-white border-brand-border hover:border-brand-primary text-brand-text"
                     }`}
                   >
                     <div className="flex items-start gap-2.5">
                       <div className={`w-4 h-4 rounded border mt-0.5 flex items-center justify-center shrink-0 ${
-                        item.isCompleted ? "bg-emerald-600 border-emerald-600 text-white" : "border-gray-400"
+                        item.isCompleted ? "bg-[#1B365D] border-[#1B365D]/25 text-white" : "border-gray-400"
                       }`}>
                         {item.isCompleted && <CheckCircle2 className="w-3.5 h-3.5" />}
                       </div>

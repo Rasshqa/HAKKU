@@ -182,7 +182,7 @@ export function StatutoryCountdownTracker({
       {/* Header Pipeline Card */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border pb-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-[11px] font-bold text-brand-primary border border-blue-200">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E8EEF5] text-[11px] font-bold text-brand-primary border border-[#1B365D]/25">
             <Clock className="w-3.5 h-3.5" />
             <span>Pelacak Masa Tunggu Formil (UU 2/2004 & KUHPerdata 1238)</span>
           </div>
@@ -210,10 +210,10 @@ export function StatutoryCountdownTracker({
       {/* 3-Stage Progress Pipeline */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {/* Step 1 */}
-        <div className="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-1.5 relative">
+        <div className="p-3.5 rounded-xl border border-[#1B365D]/25 bg-[#E8EEF5]/50 space-y-1.5 relative">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold tracking-wider uppercase text-emerald-700">Tahap 1</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <span className="text-[10px] font-bold tracking-wider uppercase text-[#1B365D]">Tahap 1</span>
+            <CheckCircle2 className="w-4 h-4 text-[#1B365D]" />
           </div>
           <h4 className="text-xs font-bold text-slate-900">Penyusunan & Pengiriman</h4>
           <p className="text-[11px] text-slate-600 leading-relaxed">
@@ -225,13 +225,13 @@ export function StatutoryCountdownTracker({
         <div
           className={`p-3.5 rounded-xl border space-y-1.5 relative ${
             calculations.isExpired
-              ? "border-emerald-200 bg-emerald-50/50"
-              : "border-blue-300 bg-blue-50/60 ring-2 ring-blue-500/20"
+              ? "border-[#1B365D]/25 bg-[#E8EEF5]/50"
+              : "border-[#1B365D]/25 bg-[#E8EEF5]/60 ring-2 ring-[#1B365D]/20"
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold tracking-wider uppercase text-blue-700">Tahap 2 • Aktif</span>
-            <Clock className={`w-4 h-4 ${calculations.isExpired ? "text-emerald-700" : "text-brand-primary"}`} />
+            <span className="text-[10px] font-bold tracking-wider uppercase text-[#1B365D]">Tahap 2 • Aktif</span>
+            <Clock className={`w-4 h-4 ${calculations.isExpired ? "text-[#1B365D]" : "text-brand-primary"}`} />
           </div>
           <h4 className="text-xs font-bold text-slate-900">Masa Tunggu {durationDays} Hari</h4>
           <p className="text-[11px] text-slate-600 leading-relaxed">
@@ -396,9 +396,9 @@ export function StatutoryCountdownTracker({
           )}
         </div>
       ) : (
-        <div className="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 flex items-start gap-2.5 text-xs text-blue-900">
-          <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-          <p className="text-[11px] text-blue-800/90 leading-relaxed">
+        <div className="bg-[#E8EEF5]/70 border border-[#1B365D]/25 rounded-xl p-3.5 flex items-start gap-2.5 text-xs text-blue-900">
+          <Info className="w-4 h-4 text-[#1B365D] shrink-0 mt-0.5" />
+          <p className="text-[11px] text-[#1B365D]/90 leading-relaxed">
             <strong>Petunjuk:</strong> Selama {calculations.daysRemaining} hari ke depan, jangan terpancing intimidasi verbal. Jika pihak lawan menghubungi lewat telepon, mintalah agar tanggapan dituangkan secara tertulis demi kepastian hukum.
           </p>
         </div>

@@ -96,7 +96,7 @@ function SignInContent() {
             showSpeechBubble={false}
           />
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-[11px] font-bold text-brand-primary border border-blue-200 mb-2 shadow-2xs">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8EEF5] text-[11px] font-bold text-brand-primary border border-[#1B365D]/25 mb-2 shadow-2xs">
               <ShieldCheck className="w-3.5 h-3.5 text-brand-primary" />
               <span>Autentikasi Aman • Akses Warga</span>
             </div>
@@ -110,7 +110,7 @@ function SignInContent() {
         </div>
 
         {/* Auth Mode Toggle Tabs (Masuk vs Daftar) */}
-        <div className="grid grid-cols-2 p-1 bg-white border-2 border-black rounded-xl shadow-[3px_3px_0px_#000000]">
+        <div className="grid grid-cols-2 p-1 bg-white border border-slate-200 rounded-xl shadow-[3px_3px_0px_#000000]">
           <div className="py-2 text-center text-xs font-bold text-white bg-[#1B365D] rounded-lg shadow-xs flex items-center justify-center gap-1.5">
             <LogIn className="w-3.5 h-3.5" />
             <span>Masuk ke Akun</span>
@@ -125,7 +125,7 @@ function SignInContent() {
         </div>
 
         {/* Card Form */}
-        <div className="bg-white border-2 border-black rounded-2xl p-6 sm:p-8 shadow-[4px_4px_0px_#000000] space-y-6">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-[4px_4px_0px_#000000] space-y-6">
           {errorMessage && (
             <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
@@ -135,7 +135,7 @@ function SignInContent() {
 
           {/* AI Feature Access Notice */}
           {(callbackUrl.includes("konsultasi") || callbackUrl.includes("pendampingan")) && (
-            <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-[#1B365D] flex items-start gap-2.5 animate-slide-up-fade">
+            <div className="p-3.5 rounded-xl bg-[#E8EEF5] border border-[#1B365D]/25 text-xs text-[#1B365D] flex items-start gap-2.5 animate-slide-up-fade">
               <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#1B365D]" />
               <div className="space-y-0.5">
                 <span className="font-bold block">Autentikasi Diperlukan untuk Fitur Berbasis AI</span>
@@ -165,7 +165,7 @@ function SignInContent() {
               type="button"
               onClick={handleGoogleSignIn}
               disabled={isLoading}
-              className="w-full inline-flex items-center justify-center gap-3 px-5 py-3.5 text-sm font-bold text-slate-800 bg-white hover:bg-slate-50 active:bg-slate-100 disabled:opacity-60 border-2 border-black rounded-xl transition-all shadow-[3px_3px_0px_#000000] hover:shadow-[1.5px_1.5px_0px_#000000] hover:translate-x-[1.5px] hover:translate-y-[1.5px] cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-3 px-5 py-3.5 text-sm font-bold text-slate-800 bg-white hover:bg-slate-50 active:bg-slate-100 disabled:opacity-60 border border-slate-200 rounded-xl transition-all shadow-[3px_3px_0px_#000000] hover:shadow-[1.5px_1.5px_0px_#000000] hover:translate-x-[1.5px] hover:translate-y-[1.5px] cursor-pointer"
             >
               {isLoading ? (
                 <>
@@ -195,7 +195,7 @@ function SignInContent() {
           {/* Domain Verification Badge */}
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
             <span>Domain Resmi Layanan:</span>
-            <span className="font-mono font-bold text-brand-primary bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+            <span className="font-mono font-bold text-brand-primary bg-[#E8EEF5] px-2 py-0.5 rounded border border-[#1B365D]/25">
               hakku.biz.id
             </span>
           </div>

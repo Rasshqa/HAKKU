@@ -276,7 +276,7 @@ export function ContractScannerWorkspace() {
                 ? "bg-red-50/70 border-red-200"
                 : auditResult.overallRisk === "warning"
                   ? "bg-amber-50/70 border-amber-200"
-                  : "bg-emerald-50/70 border-emerald-200"
+                  : "bg-[#E8EEF5]/70 border-[#1B365D]/25"
             }`}
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -286,7 +286,7 @@ export function ContractScannerWorkspace() {
                 ) : auditResult.overallRisk === "warning" ? (
                   <AlertTriangle className="w-6 h-6 text-amber-600 shrink-0" />
                 ) : (
-                  <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
+                  <CheckCircle2 className="w-6 h-6 text-[#1B365D] shrink-0" />
                 )}
                 <div>
                   <span className="text-[11px] font-semibold text-brand-muted block">
@@ -304,7 +304,7 @@ export function ContractScannerWorkspace() {
             </p>
 
             {/* Filter Tabs */}
-            <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-black/10">
+            <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-300/10">
               <button
                 type="button"
                 onClick={() => setSeverityFilter("all")}
@@ -343,8 +343,8 @@ export function ContractScannerWorkspace() {
                 onClick={() => setSeverityFilter("safe")}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                   severityFilter === "safe"
-                    ? "bg-emerald-600 text-white"
-                    : "bg-white/80 text-emerald-800 hover:bg-white"
+                    ? "bg-[#1B365D] text-white"
+                    : "bg-white/80 text-[#1B365D] hover:bg-white"
                 }`}
               >
                 Sesuai Regulasi ({auditResult.safeCount})
@@ -370,7 +370,7 @@ export function ContractScannerWorkspace() {
                       ) : isWarn ? (
                         <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
                       ) : (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-[#1B365D] shrink-0" />
                       )}
                       <h3 className="text-sm font-bold text-brand-text">
                         {item.title}
@@ -383,7 +383,7 @@ export function ContractScannerWorkspace() {
                           ? "bg-red-50 text-red-700 border-red-200"
                           : isWarn
                             ? "bg-amber-50 text-amber-800 border-amber-200"
-                            : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            : "bg-[#E8EEF5] text-[#1B365D] border-[#1B365D]/25"
                       }`}
                     >
                       {item.severityLabel}
@@ -412,7 +412,7 @@ export function ContractScannerWorkspace() {
                   </div>
 
                   {/* Recommended Revision Box */}
-                  <div className="bg-blue-50/60 border border-blue-200 rounded-lg p-3.5 space-y-2">
+                  <div className="bg-[#E8EEF5]/60 border border-[#1B365D]/25 rounded-lg p-3.5 space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px] font-bold text-brand-primary">
                         Usulan Kalimat Revisi / Negosiasi:
@@ -422,12 +422,12 @@ export function ContractScannerWorkspace() {
                         onClick={() =>
                           handleCopyRevision(item.id, item.recommendedRevision)
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-white border border-blue-200 rounded text-brand-primary hover:bg-blue-50 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-white border border-[#1B365D]/25 rounded text-brand-primary hover:bg-[#E8EEF5] transition-colors cursor-pointer"
                       >
                         {copiedId === item.id ? (
                           <>
-                            <Check className="w-3 h-3 text-emerald-600" />
-                            <span className="text-emerald-700">Tersalin</span>
+                            <Check className="w-3 h-3 text-[#1B365D]" />
+                            <span className="text-[#1B365D]">Tersalin</span>
                           </>
                         ) : (
                           <>

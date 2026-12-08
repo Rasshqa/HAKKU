@@ -211,7 +211,7 @@ export default function TenggatHukumPage() {
                     className={`text-sm font-semibold flex items-center gap-1.5 ${
                       daysRemaining !== null && daysRemaining < 0
                         ? "text-red-700"
-                        : "text-emerald-700"
+                        : "text-[#1B365D]"
                     }`}
                   >
                     {daysRemaining !== null && daysRemaining < 0 ? (

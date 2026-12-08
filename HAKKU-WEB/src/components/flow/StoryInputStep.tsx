@@ -52,7 +52,7 @@ export function StoryInputStep({
     <div className="bg-white border border-brand-border rounded-xl p-6 sm:p-8 max-w-3xl mx-auto space-y-6 shadow-xs animate-slide-up-fade">
       <div className="border-b border-brand-border pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-[11px] font-semibold text-brand-primary border border-blue-200 mb-1.5">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E8EEF5] text-[11px] font-semibold text-brand-primary border border-[#1B365D]/25 mb-1.5">
             <Scale className="w-3.5 h-3.5" />
             <span>Langkah 2 • Penguraian Fakta Masalah</span>
           </div>

@@ -89,7 +89,7 @@ export function ClarificationStep({
                 current.isSkipped
                   ? "bg-gray-50 border-gray-200 opacity-80"
                   : current.answer
-                  ? "bg-blue-50/40 border-brand-primary/40"
+                  ? "bg-[#E8EEF5]/40 border-brand-primary/40"
                   : "bg-white border-brand-border"
               }`}
             >

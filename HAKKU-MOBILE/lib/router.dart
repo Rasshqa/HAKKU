@@ -10,6 +10,7 @@ import 'features/tools/deadline_calculator_screen.dart';
 import 'features/contract/contract_scanner_screen.dart';
 import 'features/referral/referral_directory_screen.dart';
 import 'features/about/about_screen.dart';
+import 'features/account/account_screen.dart';
 import 'features/cases/cases_list_screen.dart';
 import 'features/cases/case_detail_screen.dart';
 import 'features/emergency/emergency_screen.dart';
@@ -143,6 +144,11 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/tentang',
       builder: (context, state) => const AboutScreen(),
+    ),
+    // Akun & Ruang Kerja (paritas penuh dengan Web /akun)
+    GoRoute(
+      path: '/akun',
+      builder: (context, state) => const AccountScreen(),
     ),
     // Kedaruratan
     GoRoute(

@@ -19,6 +19,8 @@ class _CasesListScreenState extends State<CasesListScreen> {
   List<LocalCaseRecord> _cases = [];
   bool _biometricEnabled = false;
   bool _isSyncing = false;
+  String _searchQuery = '';
+  String _statusFilter = 'all'; // 'all', 'active', 'resolved'
 
   @override
   void initState() {
@@ -38,6 +40,8 @@ class _CasesListScreenState extends State<CasesListScreen> {
     if (!silent) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
+          duration: const Duration(seconds: 3),
+          showCloseIcon: true,
           content: Text(
             count > 0
                 ? 'Sinkronisasi berhasil: $count pembaruan perkara dari Web HAKKU.'
@@ -224,36 +228,111 @@ class _CasesListScreenState extends State<CasesListScreen> {
       onRefresh: () async {
         _loadData();
       },
-      child: ListView.separated(
-        padding: const EdgeInsets.all(16),
-        itemCount: _cases.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          final item = _cases[index];
-          return _CaseCard(
-            caseRecord: item,
-            onTap: () async {
-              HapticFeedback.lightImpact();
-              if (_biometricEnabled) {
-                final authOk =
-                    await BiometricSecurityService.authenticateToAccessCase();
-                if (!authOk) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Autentikasi biometrik tidak berhasil.'),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: TextField(
+              decoration: const InputDecoration(
+                hintText: 'Cari kode (HK-2026-...) atau judul kasus...',
+                prefixIcon: Icon(Icons.search, size: 20),
+                isDense: true,
+              ),
+              onChanged: (val) => setState(() => _searchQuery = val.trim().toLowerCase()),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            child: Row(
+              children: [
+                for (final entry in const [
+                  ('all', 'Semua'),
+                  ('active', 'Aktif'),
+                  ('resolved', 'Selesai'),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(entry.$2),
+                      selected: _statusFilter == entry.$1,
+                      selectedColor: HakkuColors.primaryLight,
+                      labelStyle: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: _statusFilter == entry.$1
+                            ? HakkuColors.primary
+                            : HakkuColors.textMuted,
                       ),
-                    );
-                  }
-                  return;
+                      onSelected: (_) => setState(() => _statusFilter = entry.$1),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Builder(
+              builder: (context) {
+                final filtered = _cases.where((c) {
+                  final matchesStatus =
+                      _statusFilter == 'all' || c.status == _statusFilter;
+                  final matchesQuery = _searchQuery.isEmpty ||
+                      c.caseCode.toLowerCase().contains(_searchQuery) ||
+                      c.title.toLowerCase().contains(_searchQuery) ||
+                      c.categoryLabel.toLowerCase().contains(_searchQuery);
+                  return matchesStatus && matchesQuery;
+                }).toList();
+
+                if (filtered.isEmpty) {
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text(
+                        'Tidak ada kasus yang cocok dengan filter atau kata kunci.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: HakkuColors.textMuted),
+                      ),
+                    ),
+                  );
                 }
-              }
-              if (context.mounted) {
-                context.push('/kasus/${item.caseCode}');
-              }
-            },
-          ).animate().slideY(begin: 0.1, duration: (200 + index * 50).ms).fadeIn();
-        },
+
+                return ListView.separated(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: filtered.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final item = filtered[index];
+                    return _CaseCard(
+                      caseRecord: item,
+                      onTap: () async {
+                        HapticFeedback.lightImpact();
+                        if (_biometricEnabled) {
+                          final authOk = await BiometricSecurityService
+                              .authenticateToAccessCase();
+                          if (!authOk) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  duration: Duration(seconds: 3),
+                                  showCloseIcon: true,
+                                  content: Text(
+                                      'Autentikasi biometrik tidak berhasil.'),
+                                ),
+                              );
+                            }
+                            return;
+                          }
+                        }
+                        if (context.mounted) {
+                          context.push('/kasus/${item.caseCode}');
+                        }
+                      },
+                    ).animate().slideY(begin: 0.08, duration: 220.ms).fadeIn();
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

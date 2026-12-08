@@ -3,9 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/storage/local_storage.dart';
 import 'widgets/hakki_mascot_widget.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -104,87 +102,6 @@ class _HomeScreenState extends State<HomeScreen> {
     context.go('/intake', extra: text.isNotEmpty ? text : null);
   }
 
-  void _showAccountDialog(BuildContext context) {
-    HapticFeedback.lightImpact();
-    final email = LocalStorage.getUserEmail() ?? 'warga@hakku.id';
-    final name = LocalStorage.getUserDisplayName() ?? 'Warga HAKKU';
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: HakkuColors.primaryHover, width: 2),
-        ),
-        title: Row(
-          children: [
-            const Icon(Icons.account_circle, color: HakkuColors.primary, size: 24),
-            const SizedBox(width: 8),
-            Text(
-              'Profil Warga',
-              style: GoogleFonts.sora(fontSize: 16, fontWeight: FontWeight.w800),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(name, style: GoogleFonts.sora(fontWeight: FontWeight.w700, fontSize: 14)),
-            const SizedBox(height: 2),
-            Text(email, style: GoogleFonts.inter(fontSize: 12, color: HakkuColors.textMuted)),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: HakkuColors.successLight,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: HakkuColors.success, width: 1),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.verified_user_outlined, size: 14, color: HakkuColors.success),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Ruang Kerja Lokal Terenkripsi',
-                    style: GoogleFonts.sora(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: HakkuColors.success,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text('Tutup', style: GoogleFonts.sora(color: HakkuColors.textMuted)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: HakkuColors.danger,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () async {
-              Navigator.of(ctx).pop();
-              try {
-                await GoogleSignIn().signOut();
-              } catch (_) {}
-              await LocalStorage.logout();
-              if (context.mounted) {
-                context.go('/login');
-              }
-            },
-            child: Text('Keluar', style: GoogleFonts.sora(fontWeight: FontWeight.w700)),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
@@ -260,7 +177,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     borderRadius: BorderRadius.circular(10),
                     onTap: () {
                       HapticFeedback.lightImpact();
-                      _showAccountDialog(context);
+                      context.push('/akun');
                     },
                     child: Container(
                       constraints: const BoxConstraints(minWidth: 44, minHeight: 40),

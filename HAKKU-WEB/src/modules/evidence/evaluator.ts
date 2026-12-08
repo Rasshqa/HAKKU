@@ -122,7 +122,7 @@ export function evaluateEvidenceReadiness(
   if (score >= 75) {
     readinessLevel = "ready_for_filing";
     readinessLabel = "Kesiapan Pembuktian Tinggi (Siap Dilaporkan / Dimediasi)";
-    readinessColor = "text-emerald-700 bg-emerald-50 border-emerald-300";
+    readinessColor = "text-[#1B365D] bg-[#E8EEF5] border-[#1B365D]/25";
     proceduralAdvice.push(
       "Berkas bukti Anda telah memenuhi syarat formil minimum untuk dibawa ke SPKT Kepolisian, Disnaker, BPSK, atau konsultasi LBH."
     );

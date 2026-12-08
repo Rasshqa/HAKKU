@@ -35,7 +35,7 @@ export function PrivacyConsentStep({ onConsentGiven }: PrivacyConsentStepProps) 
       </div>
 
       <div className="space-y-4 text-xs sm:text-sm text-brand-text leading-relaxed">
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-2">
+        <div className="bg-[#E8EEF5] border border-[#1B365D]/25 rounded-lg p-4 space-y-2">
           <h3 className="font-bold text-brand-primary flex items-center gap-1.5 text-xs sm:text-sm">
             <Lock className="w-4 h-4 shrink-0" />
             Prinsip Perlindungan Privasi Anda

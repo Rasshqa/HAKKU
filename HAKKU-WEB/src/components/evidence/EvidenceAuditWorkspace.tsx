@@ -38,7 +38,6 @@ import {
   EvidenceType,
 } from "@/modules/evidence/types";
 import { triggerConfetti } from "@/lib/confetti";
-import jsPDF from "jspdf";
 import { usePrinterStatus } from "@/lib/printer";
 import {
   evaluateEvidenceReadiness,
@@ -72,7 +71,7 @@ function getEvidenceMacroCategory(type: EvidenceType): {
     return {
       key: "testimonial",
       label: "Testimonial",
-      badgeClass: "bg-purple-50 text-purple-800 border-purple-200",
+      badgeClass: "bg-[#E8EEF5] text-[#1B365D] border-[#1B365D]/25",
       statutoryBasis: "Pasal 184 ayat (1) huruf a KUHAP jo. Pasal 1895 KUHPerdata (Keterangan Saksi)",
     };
   }
@@ -645,6 +644,7 @@ export function EvidenceAuditWorkspace({
         paperEl?.innerText?.trim() ||
         "";
 
+      const { default: jsPDF } = await import("jspdf");
       const doc = new jsPDF({
         orientation: "portrait",
         unit: "mm",
@@ -1053,7 +1053,7 @@ export function EvidenceAuditWorkspace({
       <div className="bg-white border border-brand-border rounded-xl p-6 sm:p-7 shadow-xs print:hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-xs font-semibold text-brand-primary border border-blue-200">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8EEF5] text-xs font-semibold text-brand-primary border border-[#1B365D]/25">
               <ShieldCheck className="w-3.5 h-3.5 text-brand-primary" aria-hidden="true" />
               <span>Matriks Alat Bukti & Kronologi Perkara</span>
             </div>
@@ -1416,7 +1416,7 @@ export function EvidenceAuditWorkspace({
                           type="button"
                           onClick={() => handleToggleEvidenceAvailability(e.id)}
                           className={`font-semibold cursor-pointer ${
-                            e.isAvailable ? "text-emerald-700" : "text-amber-700"
+                            e.isAvailable ? "text-[#1B365D]" : "text-amber-700"
                           }`}
                         >
                           {e.isAvailable ? "✓ Ada di Tangan" : "Belum Tersimpan"}
@@ -1641,8 +1641,8 @@ export function EvidenceAuditWorkspace({
             <div className="space-y-3 pt-2 text-xs">
               {auditEvaluation.strengths.length > 0 && (
                 <div className="space-y-1.5">
-                  <span className="font-bold text-emerald-800 flex items-center gap-1.5">
-                    <Check className="w-4 h-4 text-emerald-600" />
+                  <span className="font-bold text-[#1B365D] flex items-center gap-1.5">
+                    <Check className="w-4 h-4 text-[#1B365D]" />
                     <span>Poin Bukti yang Sudah Kuat:</span>
                   </span>
                   <ul className="space-y-1 text-slate-700 pl-5 list-disc text-[11px]">
@@ -2186,7 +2186,7 @@ export function EvidenceAuditWorkspace({
                                         <span
                                           className={`font-mono font-semibold px-1.5 py-0.5 rounded ${
                                             item.isAvailable
-                                              ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                                              ? "bg-[#E8EEF5] text-[#1B365D] border border-[#1B365D]/25"
                                               : "bg-amber-50 text-amber-800 border border-amber-200"
                                           }`}
                                         >
@@ -2514,7 +2514,7 @@ export function EvidenceAuditWorkspace({
                   {groundingSummary && (
                     <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800 space-y-2.5 leading-relaxed">
                       <div className="text-[11px] font-semibold text-slate-900 flex items-center gap-1.5">
-                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#1B365D]" />
                         <span>Hasil Verifikasi Kepatuhan Alat Bukti:</span>
                       </div>
                       <p className="text-xs text-slate-700 whitespace-pre-line">{groundingSummary}</p>
@@ -2546,20 +2546,20 @@ export function EvidenceAuditWorkspace({
                 {/* Stempel Digital Formil & Validasi Integritas HAKKU */}
                 <div className="pt-8 mt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 font-sans" style={{ whiteSpace: "normal" }}>
                   <div className="flex items-center gap-3">
-                    <div className="w-16 h-16 rounded-full border-2 border-emerald-800 p-0.5 flex items-center justify-center bg-emerald-50/50 shrink-0">
+                    <div className="w-16 h-16 rounded-full border-2 border-emerald-800 p-0.5 flex items-center justify-center bg-[#E8EEF5]/50 shrink-0">
                       <div className="w-full h-full rounded-full border border-dashed border-emerald-700 flex flex-col items-center justify-center text-center p-1">
-                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-800" />
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#1B365D]" />
                         <span className="text-[7px] font-bold text-emerald-950 uppercase tracking-tighter leading-none mt-0.5">
                           EVIDENCE
                         </span>
-                        <span className="text-[6px] font-mono text-emerald-700 font-bold leading-none mt-0.5">
+                        <span className="text-[6px] font-mono text-[#1B365D] font-bold leading-none mt-0.5">
                           AUDITED
                         </span>
                       </div>
                     </div>
                     <div className="text-left">
                       <div className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-950 uppercase tracking-wider">
-                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#1B365D]" />
                         <span>Audit Berkas Memenuhi Standar Pembuktian</span>
                       </div>
                       <p className="text-[9px] text-slate-500 max-w-sm leading-tight mt-0.5">

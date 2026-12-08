@@ -139,7 +139,7 @@ export default function RujukanPage() {
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-brand-primary">
+                    <span className="px-2.5 py-0.5 rounded text-[10px] font-bold bg-[#E8EEF5] text-brand-primary">
                       {svc.serviceType}
                     </span>
                     <span className="text-xs text-brand-success font-semibold">

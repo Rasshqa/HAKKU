@@ -83,7 +83,7 @@ export function FactSummaryReviewStep({
           {knownFacts.map((fact, idx) => (
             <div
               key={idx}
-              className="p-3 bg-emerald-50/50 border border-emerald-200/60 rounded-lg text-xs text-brand-text flex items-start justify-between gap-3"
+              className="p-3 bg-[#E8EEF5]/50 border border-[#1B365D]/25/60 rounded-lg text-xs text-brand-text flex items-start justify-between gap-3"
             >
               <div className="flex items-start gap-2">
                 <span className="font-bold text-brand-success shrink-0 mt-0.5">•</span>

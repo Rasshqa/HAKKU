@@ -115,7 +115,7 @@ export default function AccountPage() {
           <div className="pt-2">
             <Link
               href="/auth/masuk?callbackUrl=/akun"
-              className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 text-xs font-bold text-slate-800 bg-white hover:bg-slate-50 border-2 border-black rounded-xl transition-all shadow-[3px_3px_0px_#000000] hover:shadow-[1.5px_1.5px_0px_#000000] cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3 text-xs font-bold text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-all shadow-[3px_3px_0px_#000000] hover:shadow-[1.5px_1.5px_0px_#000000] cursor-pointer"
             >
               <span>Masuk dengan Akun Google</span>
               <ArrowRight className="w-4 h-4 text-slate-400" />
@@ -142,7 +142,7 @@ export default function AccountPage() {
               <User className="w-8 h-8" />
             </div>
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-[10px] font-bold text-brand-success border border-emerald-200">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E8EEF5] text-[10px] font-bold text-brand-success border border-[#1B365D]/25">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Identitas Terverifikasi</span>
               </div>
@@ -172,7 +172,7 @@ export default function AccountPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Link
             href="/konsultasi"
-            className="p-5 rounded-2xl bg-gradient-to-br from-blue-50/80 to-white border border-blue-200 hover:border-brand-primary transition-all shadow-xs group"
+            className="p-5 rounded-2xl bg-gradient-to-br from-blue-50/80 to-white border border-[#1B365D]/25 hover:border-brand-primary transition-all shadow-xs group"
           >
             <div className="flex items-center justify-between mb-3">
               <div className="w-10 h-10 rounded-xl bg-brand-primary text-white flex items-center justify-center">
@@ -215,10 +215,10 @@ export default function AccountPage() {
             className="p-5 rounded-2xl bg-white border border-brand-border hover:border-brand-primary transition-all shadow-xs group"
           >
             <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#E8EEF5] text-[#1B365D] flex items-center justify-center">
                 <Calculator className="w-5 h-5" />
               </div>
-              <span className="text-[10px] font-bold text-indigo-800 bg-indigo-100 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-bold text-[#1B365D] bg-[#E8EEF5] px-2 py-0.5 rounded-full">
                 PP 35/2021
               </span>
             </div>
@@ -280,7 +280,7 @@ export default function AccountPage() {
                       <span className="text-xs font-bold text-brand-primary font-mono">
                         {c.caseCode}
                       </span>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-brand-primary border border-blue-200">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#E8EEF5] text-brand-primary border border-[#1B365D]/25">
                         {c.categoryLabel}
                       </span>
                       <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">

@@ -4,7 +4,7 @@ import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X, User } from "lucide-react";
+import { Menu, X, User, AlertTriangle } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
 
 interface NavLink {
@@ -20,6 +20,7 @@ const PRIMARY_LINKS: NavLink[] = [
   { href: "/kalkulator", label: "Kalkulator PHK" },
   { href: "/dokumen", label: "Draf Surat" },
   { href: "/bukti", label: "Matriks Bukti" },
+  { href: "/tenggat", label: "Tenggat Hukum" },
   { href: "/kasus", label: "Berkas Perkara" },
 ];
 
@@ -142,6 +143,13 @@ function HeaderInner() {
               >
                 <User className="w-3.5 h-3.5 text-[#1B365D]" />
                 <span>Daftar Akun</span>
+              </Link>
+              <Link
+                href="/darurat"
+                className="min-touch-target inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-[#B3261E] bg-[#FEE2E2] hover:bg-red-100 border border-[#B3261E]/30 rounded-lg transition-colors whitespace-nowrap shrink-0"
+              >
+                <AlertTriangle className="w-3.5 h-3.5" />
+                <span>Darurat</span>
               </Link>
               <Link
                 href="/pendampingan"

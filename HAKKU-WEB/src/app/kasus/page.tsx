@@ -20,7 +20,7 @@ import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 const STATUS_LABELS: Record<CaseStatus, { label: string; badgeClass: string }> = {
   active: {
     label: "Dalam Proses",
-    badgeClass: "bg-blue-50 text-[#1B365D] border-blue-200",
+    badgeClass: "bg-[#E8EEF5] text-[#1B365D] border-[#1B365D]/25",
   },
   awaiting_help: {
     label: "Menunggu Mediasi / LBH",
@@ -28,7 +28,7 @@ const STATUS_LABELS: Record<CaseStatus, { label: string; badgeClass: string }> =
   },
   resolved: {
     label: "Selesai / Sepakat",
-    badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
+    badgeClass: "bg-[#E8EEF5] text-[#1B365D] border-[#1B365D]/25",
   },
   closed: {
     label: "Diarsipkan",

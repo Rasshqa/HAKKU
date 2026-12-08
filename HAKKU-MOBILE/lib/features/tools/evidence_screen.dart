@@ -7,7 +7,9 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/services/media_service.dart';
+import '../../core/services/pdf_service.dart';
 import '../../core/storage/local_storage.dart';
+import '../../domain/document/document_templates.dart';
 import '../../domain/evidence/evidence_models.dart';
 import '../../domain/evidence/evidence_evaluator.dart';
 import '../../domain/intake/intake_engine.dart';
@@ -32,6 +34,9 @@ class _EvidenceScreenState extends State<EvidenceScreen> {
   String _selectedCategoryCode = 'labor';
 
   final List<XFile> _attachedFiles = [];
+  final List<Map<String, String>> _chronologyEvents = [];
+  final TextEditingController _eventDateCtrl = TextEditingController();
+  final TextEditingController _eventDescCtrl = TextEditingController();
   late final ConfettiController _confettiController;
   int _previousScore = 0;
 
@@ -134,7 +139,60 @@ class _EvidenceScreenState extends State<EvidenceScreen> {
   @override
   void dispose() {
     _confettiController.dispose();
+    _eventDateCtrl.dispose();
+    _eventDescCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _exportEvidenceReportPdf() async {
+    final g = _getCategoryGuidance();
+    final res = _getResult();
+    final evidenceLines = <String>[
+      if (_hasWritten) '- [P-1] ${g['writtenTitle']} (${g['writtenSub']})',
+      if (_hasDigital) '- [P-2] ${g['digitalTitle']} (${g['digitalSub']})',
+      if (_hasFinancial) '- [P-3] ${g['finTitle']} (${g['finSub']})',
+      if (_hasWitness) '- [P-4] ${g['witnessTitle']} (${g['witnessSub']})',
+    ];
+    final chronoLines = _chronologyEvents
+        .asMap()
+        .entries
+        .map((e) => '${e.key + 1}. [${e.value['date']}] ${e.value['desc']}')
+        .toList();
+
+    final body = '''
+MATRIKS BUKTI & KRONOLOGI PENGADUAN HUKUM
+Kode Perkara: ${_selectedCaseCode ?? 'Mandiri'}
+Dasar Hukum: ${g['basis']}
+Skor Kesiapan Pembuktian: ${res.score}% (${res.label})
+
+I. DAFTAR ALAT BUKTI TERHIMPUN
+${evidenceLines.isEmpty ? '- Belum ada alat bukti yang ditandai.' : evidenceLines.join('\n')}
+Jumlah Lampiran Media Digital: ${_attachedFiles.length} berkas
+
+II. KRONOLOGI KEJADIAN
+${chronoLines.isEmpty ? '- Belum ada catatan kronologi.' : chronoLines.join('\n')}
+
+III. CATATAN KELENGKAPAN
+${res.missingItems.isEmpty ? 'Seluruh unsur pembuktian utama telah terpenuhi.' : res.missingItems.map((m) => '- $m').join('\n')}
+''';
+
+    final now = DateTime.now();
+    final dateFormatted = '${now.day}/${now.month}/${now.year}';
+    final doc = GeneratedLegalDocument(
+      type: LegalDocumentType.legalAidChronology,
+      title: 'Matriks Bukti & Kronologi Hukum',
+      legalBasis: g['basis']!,
+      fullText: body.trim(),
+      city: 'Indonesia',
+      dateFormatted: dateFormatted,
+      senderName: LocalStorage.getUserDisplayName() ?? 'Pengguna HAKKU',
+      recipientName: 'Instansi / Lembaga Berwenang',
+    );
+
+    await LegalPdfService.generateAndShareDocument(
+      document: doc,
+      caseCode: _selectedCaseCode,
+    );
   }
 
   EvidenceAuditResult _getResult() {
@@ -585,6 +643,115 @@ class _EvidenceScreenState extends State<EvidenceScreen> {
                         ),
                       ),
                     ],
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              // Kronologi Kejadian & Ekspor PDF Laporan Pengaduan (paritas Web /bukti)
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: HakkuColors.cardSurface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: HakkuColors.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Kronologi Kejadian',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Susun urutan tanggal peristiwa untuk melengkapi laporan resmi.',
+                      style: TextStyle(fontSize: 12, color: HakkuColors.textMuted),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _eventDateCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Tanggal / Waktu',
+                        hintText: 'Contoh: 5 Des 2026, 14.00 WIB',
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _eventDescCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Uraian Peristiwa',
+                        hintText: 'Contoh: Menerima surat PHK sepihak melalui WhatsApp HRD',
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          final d = _eventDateCtrl.text.trim();
+                          final desc = _eventDescCtrl.text.trim();
+                          if (desc.isEmpty) return;
+                          setState(() {
+                            _chronologyEvents.add({
+                              'date': d.isEmpty ? 'Tanpa tanggal' : d,
+                              'desc': desc,
+                            });
+                            _eventDateCtrl.clear();
+                            _eventDescCtrl.clear();
+                          });
+                        },
+                        icon: const Icon(Icons.add, size: 18),
+                        label: const Text('Tambah ke Kronologi'),
+                      ),
+                    ),
+                    if (_chronologyEvents.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      ..._chronologyEvents.asMap().entries.map((entry) {
+                        return ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: CircleAvatar(
+                            radius: 12,
+                            backgroundColor: HakkuColors.primaryLight,
+                            child: Text(
+                              '${entry.key + 1}',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: HakkuColors.primary,
+                              ),
+                            ),
+                          ),
+                          title: Text(
+                            entry.value['date']!,
+                            style: const TextStyle(
+                                fontSize: 12, fontWeight: FontWeight.bold),
+                          ),
+                          subtitle: Text(
+                            entry.value['desc']!,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.close, size: 16),
+                            onPressed: () => setState(
+                                () => _chronologyEvents.removeAt(entry.key)),
+                          ),
+                        );
+                      }),
+                    ],
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: _exportEvidenceReportPdf,
+                        icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+                        label: const Text('Ekspor Laporan Matriks Bukti (PDF A4)'),
+                      ),
+                    ),
                   ],
                 ),
               ),

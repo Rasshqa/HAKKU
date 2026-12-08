@@ -83,8 +83,8 @@ export function OutOfScopeModal({
                 <span>Informasi Kasus Belum Lengkap</span>
               </span>
             ) : (
-              <span className="text-indigo-800 bg-indigo-50 border-indigo-200 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full">
-                <HelpCircle className="w-3.5 h-3.5 text-indigo-600" />
+              <span className="text-[#1B365D] bg-[#E8EEF5] border-[#1B365D]/25 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full">
+                <HelpCircle className="w-3.5 h-3.5 text-[#1B365D]" />
                 <span>Belum Masuk Klasifikasi Alur Terpandu</span>
               </span>
             )}
@@ -108,7 +108,7 @@ export function OutOfScopeModal({
 
       {/* Primary Recommendation: Wawancara AI (jika bukan indikasi ilegal) */}
       {!isIllegal && (
-        <div className="bg-gradient-to-br from-blue-50/80 via-white to-indigo-50/70 border border-blue-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs">
+        <div className="bg-gradient-to-br from-blue-50/80 via-white to-indigo-50/70 border border-[#1B365D]/25 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs">
           <div className="space-y-1 flex-1">
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-brand-primary text-white">
@@ -141,7 +141,7 @@ export function OutOfScopeModal({
           ? "bg-red-50/70 border-red-200 text-red-950"
           : isInsufficient
           ? "bg-amber-50/70 border-amber-200 text-amber-950"
-          : "bg-blue-50/60 border-blue-200 text-blue-950"
+          : "bg-[#E8EEF5]/60 border-[#1B365D]/25 text-blue-950"
       }`}>
         <div className="font-bold flex items-center gap-2">
           <Scale className="w-4 h-4 text-brand-primary shrink-0" />
@@ -164,7 +164,7 @@ export function OutOfScopeModal({
                 key={idx}
                 type="button"
                 onClick={() => onSelectExample(sample.story)}
-                className="p-3 text-left rounded-xl border border-brand-border hover:border-brand-primary bg-white hover:bg-blue-50/30 transition-all text-xs flex items-center justify-between group shadow-2xs"
+                className="p-3 text-left rounded-xl border border-brand-border hover:border-brand-primary bg-white hover:bg-[#E8EEF5]/30 transition-all text-xs flex items-center justify-between group shadow-2xs"
               >
                 <div className="space-y-0.5">
                   <span className="font-bold text-brand-text group-hover:text-brand-primary transition-colors block">

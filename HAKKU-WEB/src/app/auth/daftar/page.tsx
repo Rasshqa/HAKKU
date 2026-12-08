@@ -95,8 +95,8 @@ function SignUpContent() {
             showSpeechBubble={false}
           />
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-[11px] font-bold text-emerald-800 border border-emerald-200 mb-2 shadow-2xs">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8EEF5] text-[11px] font-bold text-[#1B365D] border border-[#1B365D]/25 mb-2 shadow-2xs">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#1B365D]" />
               <span>Pendaftaran Baru • 100% Gratis & Terlindungi</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-text tracking-tight">
@@ -109,7 +109,7 @@ function SignUpContent() {
         </div>
 
         {/* Auth Mode Toggle Tabs (Masuk vs Daftar) */}
-        <div className="grid grid-cols-2 p-1 bg-white border-2 border-black rounded-xl shadow-[3px_3px_0px_#000000]">
+        <div className="grid grid-cols-2 p-1 bg-white border border-slate-200 rounded-xl shadow-[3px_3px_0px_#000000]">
           <Link
             href={`/auth/masuk${callbackUrl !== "/akun" ? `?callbackUrl=${encodeURIComponent(callbackUrl)}` : ""}`}
             className="py-2 text-center text-xs font-bold text-slate-600 hover:text-black hover:bg-slate-50 rounded-lg transition-colors flex items-center justify-center gap-1.5"
@@ -124,7 +124,7 @@ function SignUpContent() {
         </div>
 
         {/* Card Form */}
-        <div className="bg-white border-2 border-black rounded-2xl p-6 sm:p-8 shadow-[4px_4px_0px_#000000] space-y-6">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-[4px_4px_0px_#000000] space-y-6">
           {errorMessage && (
             <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
@@ -134,7 +134,7 @@ function SignUpContent() {
 
           {/* AI Feature Access Notice */}
           {(callbackUrl.includes("konsultasi") || callbackUrl.includes("pendampingan")) && (
-            <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-[#1B365D] flex items-start gap-2.5 animate-slide-up-fade">
+            <div className="p-3.5 rounded-xl bg-[#E8EEF5] border border-[#1B365D]/25 text-xs text-[#1B365D] flex items-start gap-2.5 animate-slide-up-fade">
               <Scale className="w-4 h-4 shrink-0 mt-0.5 text-[#1B365D]" />
               <div className="space-y-0.5">
                 <span className="font-bold block">Pendaftaran Cepat untuk Akses Fitur AI</span>
@@ -146,26 +146,26 @@ function SignUpContent() {
           )}
 
           {/* Registration Advantages List */}
-          <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 space-y-2.5 text-xs text-slate-700">
+          <div className="bg-[#E8EEF5]/70 border border-[#1B365D]/25 rounded-xl p-4 space-y-2.5 text-xs text-slate-700">
             <div className="flex items-center gap-2 font-bold text-emerald-900">
               <Scale className="w-4 h-4 text-[#0F766E]" />
               <span>Manfaat Memiliki Akun HAKKU:</span>
             </div>
             <ul className="space-y-2 text-[11px] text-slate-700">
               <li className="flex items-start gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#1B365D] shrink-0 mt-0.5" />
                 <span><strong>Bebas Biaya:</strong> Konsultasi dan pendampingan paralegal tanpa pungutan sepeserpun.</span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#1B365D] shrink-0 mt-0.5" />
                 <span><strong>Kerahasiaan Dijamin:</strong> Enkripsi data sesuai UU Pelindungan Data Pribadi (UU PDP 27/2022).</span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#1B365D] shrink-0 mt-0.5" />
                 <span><strong>Draf Dokumen Sah:</strong> Unduh Somasi, Bipartit, dan Laporan Kasus berstempel digital resmi.</span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#1B365D] shrink-0 mt-0.5" />
                 <span><strong>Nomor Perkara Unik:</strong> Kode perkara resmi untuk memudahkan rujukan ke Posbankum / YLBHI.</span>
               </li>
             </ul>
@@ -177,7 +177,7 @@ function SignUpContent() {
               type="button"
               onClick={handleGoogleSignUp}
               disabled={isLoading}
-              className="w-full inline-flex items-center justify-center gap-3 px-5 py-3.5 text-sm font-bold text-slate-800 bg-white hover:bg-slate-50 active:bg-slate-100 disabled:opacity-60 border-2 border-black rounded-xl transition-all shadow-[3px_3px_0px_#000000] hover:shadow-[1.5px_1.5px_0px_#000000] hover:translate-x-[1.5px] hover:translate-y-[1.5px] cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-3 px-5 py-3.5 text-sm font-bold text-slate-800 bg-white hover:bg-slate-50 active:bg-slate-100 disabled:opacity-60 border border-slate-200 rounded-xl transition-all shadow-[3px_3px_0px_#000000] hover:shadow-[1.5px_1.5px_0px_#000000] hover:translate-x-[1.5px] hover:translate-y-[1.5px] cursor-pointer"
             >
               {isLoading ? (
                 <>
@@ -211,7 +211,7 @@ function SignUpContent() {
           {/* Domain Verification Badge */}
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
             <span>Domain Resmi Layanan:</span>
-            <span className="font-mono font-bold text-brand-primary bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+            <span className="font-mono font-bold text-brand-primary bg-[#E8EEF5] px-2 py-0.5 rounded border border-[#1B365D]/25">
               hakku.biz.id
             </span>
           </div>

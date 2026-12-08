@@ -895,8 +895,8 @@ export function LegalDocumentGenerator({
                       </div>
                     </div>
                     {/* Garis Ganda Standar Tata Naskah Dinas (Tebal di atas, tipis di bawah) */}
-                    <div className="border-t-[3px] border-black" />
-                    <div className="mt-[2px] border-t border-black" />
+                    <div className="border-t-[3px] border-slate-300" />
+                    <div className="mt-[2px] border-t border-slate-300" />
                   </div>
                 )}
 

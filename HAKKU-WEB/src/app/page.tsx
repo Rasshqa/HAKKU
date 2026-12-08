@@ -78,7 +78,7 @@ export default function HomePage() {
   return (
     <div className="flex-1 flex flex-col bg-[#F8F9FA]">
       {/* Architectural Hero Section */}
-      <section className="py-10 md:py-16 px-4 sm:px-6 border-b-2 border-black bg-[#F8F9FA]">
+      <section className="py-10 md:py-16 px-4 sm:px-6 border-b border-slate-200 bg-[#F8F9FA]">
         <div className="max-w-7xl mx-auto space-y-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             {/* Left Column: High-Contrast Display Typography */}
@@ -126,7 +126,7 @@ export default function HomePage() {
                   htmlFor="user-problem"
                   className="text-sm font-extrabold text-black uppercase tracking-tight flex items-center gap-2"
                 >
-                  <span className="w-2.5 h-2.5 bg-[#1B365D] border border-black inline-block" />
+                  <span className="w-2.5 h-2.5 bg-[#1B365D] border border-slate-300 inline-block" />
                   <span>Ceritakan Duduk Perkara Anda</span>
                 </label>
                 <span className="font-mono text-xs text-brand-muted tabular-nums">
@@ -193,7 +193,7 @@ export default function HomePage() {
                     key={topic.code}
                     type="button"
                     onClick={() => handleSelectExample(topic.sample)}
-                    className="p-3.5 text-left rounded-xl bg-[#F8F9FA] border border-black/20 hover:border-[#1B365D] hover:bg-[#E8EEF5] transition-all cursor-pointer group"
+                    className="p-3.5 text-left rounded-xl bg-[#F8F9FA] border border-slate-300/20 hover:border-[#1B365D] hover:bg-[#E8EEF5] transition-all cursor-pointer group"
                   >
                     <div className="flex items-center justify-between font-mono text-[11px] text-slate-600 mb-1">
                       <span>KASUS {topic.code}</span>
@@ -214,7 +214,7 @@ export default function HomePage() {
 
       {/* Architectural Bento Grid: Legal Instruments & Workflow */}
       <section className="py-14 px-4 sm:px-6 max-w-7xl mx-auto w-full space-y-10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-black/15 pb-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-300/15 pb-6">
           <div className="space-y-2">
             <div className="w-6 h-1 bg-[#1B365D]" />
             <h2 className="text-2xl sm:text-3xl font-extrabold text-black tracking-tight">
