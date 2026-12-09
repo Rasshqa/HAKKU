@@ -11,7 +11,8 @@ import {
 } from "@/modules/ai/consultation";
 import { enforceRateLimit } from "@/lib/rate-limiter";
 import { getServerSessionUser } from "@/lib/auth/server";
-import { resolveGeminiModelName } from "@/modules/ai/factory";
+import { resolveActiveAIConfig } from "@/modules/ai/factory";
+import { callOpenAICompatibleChat } from "@/modules/ai/openai-compatible";
 import {
   scrubPiiForLlm,
   verifyCitationsAgainstCorpus,
@@ -134,14 +135,57 @@ export async function POST(request: NextRequest) {
     // Context sliding window: only send latest messages to Gemini SDK to drastically reduce token costs
     const contextMessages = allMessages.slice(-MAX_CONTEXT_MESSAGES);
 
-    const apiKey = (process.env.GEMINI_API_KEY || process.env.LLM_API_KEY || "").trim();
-    const model = resolveGeminiModelName();
+    const aiConfig = resolveActiveAIConfig();
+    const apiKey = aiConfig.apiKey;
+    const model = aiConfig.modelName;
 
     let aiReplyText = "";
     const groundingSources: { title: string; uri: string }[] = [];
     let piiRedactedCount = 0;
 
-    if (apiKey && apiKey !== "your_api_key_here") {
+    const turnInstruction = isFinalTurn
+      ? "\nPERINGATAN SISTEM: Ini adalah giliran tanya-jawab terakhir dalam wawancara ini. Buat rangkuman akhir yang utuh dan pandu warga untuk mengambil langkah penyelesaian nyata (Bipartit/Somasi)."
+      : "";
+
+    const systemWithMode = `${SYSTEM_CONSULTATION_PROMPT}\n\nMODE SAAT INI: ${
+      mode === "interview"
+        ? "WAWANCARA INTAKE HUKUM (Fokus menggali kronologi, pihak lawan, bukti, dan tuntutan secara runtut)"
+        : "DISKUSI & PEMECAHAN MASALAH HUKUM (Fokus menjawab pertanyaan warga, membedah opsi strategi, dan mitigasi risiko)"
+    }\n\nRANAH HUKUM TERDETEKSI: ${assessment.categoryLabel} (${assessment.category})\nPASAL TERKAIT: ${assessment.articlesCited.map((a) => `${a.articleLabel} - ${a.topic}`).join("; ")}${turnInstruction}`;
+
+    if (aiConfig.provider === "9router" && apiKey && apiKey !== "your_api_key_here") {
+      try {
+        const openAiMessages = [
+          { role: "system" as const, content: systemWithMode },
+          ...contextMessages.map((m) => {
+            if (m.role === "assistant") {
+              return { role: "assistant" as const, content: m.content };
+            }
+            const { scrubbed, redactedCount } = scrubPiiForLlm(m.content);
+            piiRedactedCount += redactedCount;
+            return {
+              role: "user" as const,
+              content: wrapUserInputForPrompt("pesan_warga", scrubbed),
+            };
+          }),
+        ];
+
+        const reply = await callOpenAICompatibleChat({
+          baseUrl: aiConfig.baseUrl,
+          apiKey,
+          model,
+          messages: openAiMessages,
+          temperature: 0.3,
+          maxTokens: 1600,
+        });
+
+        if (reply) {
+          aiReplyText = reply;
+        }
+      } catch (err) {
+        console.warn("[HAKKU AI] Gagal memanggil 9router, beralih ke generator lokal:", err);
+      }
+    } else if (aiConfig.provider === "gemini" && apiKey && apiKey !== "your_api_key_here") {
       try {
         const ai = new GoogleGenAI({
           apiKey,
@@ -158,16 +202,6 @@ export async function POST(request: NextRequest) {
             parts: [{ text: wrapUserInputForPrompt("pesan_warga", scrubbed) }],
           };
         });
-
-        const turnInstruction = isFinalTurn
-          ? "\nPERINGATAN SISTEM: Ini adalah giliran tanya-jawab terakhir dalam wawancara ini. Buat rangkuman akhir yang utuh dan pandu warga untuk mengambil langkah penyelesaian nyata (Bipartit/Somasi)."
-          : "";
-
-        const systemWithMode = `${SYSTEM_CONSULTATION_PROMPT}\n\nMODE SAAT INI: ${
-          mode === "interview"
-            ? "WAWANCARA INTAKE HUKUM (Fokus menggali kronologi, pihak lawan, bukti, dan tuntutan secara runtut)"
-            : "DISKUSI & PEMECAHAN MASALAH HUKUM (Fokus menjawab pertanyaan warga, membedah opsi strategi, dan mitigasi risiko)"
-        }\n\nRANAH HUKUM TERDETEKSI: ${assessment.categoryLabel} (${assessment.category})\nPASAL TERKAIT: ${assessment.articlesCited.map((a) => `${a.articleLabel} - ${a.topic}`).join("; ")}${turnInstruction}`;
 
         const geminiRes = await ai.models.generateContent({
           model,

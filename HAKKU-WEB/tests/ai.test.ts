@@ -3,7 +3,18 @@ import assert from "node:assert/strict";
 
 import { MockAIProvider } from "../src/modules/ai/mock";
 import { GeminiAIProvider } from "../src/modules/ai/gemini";
-import { getAIProvider, resetAIProviderCache } from "../src/modules/ai/factory";
+import {
+  DEFAULT_NINE_ROUTER_BASE_URL,
+  DEFAULT_NINE_ROUTER_MODEL,
+  extractJsonFromLlmOutput,
+  normalizeOpenAIBaseUrl,
+  OpenAICompatibleAIProvider,
+} from "../src/modules/ai/openai-compatible";
+import {
+  getAIProvider,
+  resetAIProviderCache,
+  resolveActiveAIConfig,
+} from "../src/modules/ai/factory";
 import { IntakeRequestSchema, IntakeAnalysisResultSchema } from "../src/modules/ai/types";
 
 describe("AI Engine: Validation & Provider Abstraction", () => {
@@ -11,6 +22,12 @@ describe("AI Engine: Validation & Provider Abstraction", () => {
     resetAIProviderCache();
     delete process.env.LLM_PROVIDER;
     delete process.env.LLM_API_KEY;
+    delete process.env.LLM_BASE_URL;
+    delete process.env.LLM_MODEL_NAME;
+    delete process.env.GEMINI_API_KEY;
+    delete process.env.NINE_ROUTER_API_KEY;
+    delete process.env.NINE_ROUTER_BASE_URL;
+    delete process.env.NINE_ROUTER_MODEL;
   });
 
   it("IntakeRequestSchema harus menolak input cerita kosong atau terlalu pendek", () => {
@@ -47,7 +64,36 @@ describe("AI Engine: Validation & Provider Abstraction", () => {
     assert.ok(result.suggestedQuestions.length >= 2);
   });
 
-  it("Factory harus menghasilkan MockAIProvider secara default dan Gemini bila dikonfigurasi", () => {
+  it("OpenAICompatibleAIProvider (9router) harus fallback aman bila API Key kosong", async () => {
+    const nineRouter = new OpenAICompatibleAIProvider(
+      DEFAULT_NINE_ROUTER_BASE_URL,
+      "your_api_key_here",
+      DEFAULT_NINE_ROUTER_MODEL
+    );
+    const result = await nineRouter.analyzeIntake(
+      "Saya di-PHK sepihak tanpa pesangon setelah bekerja 3 tahun."
+    );
+
+    assert.equal(result.category, "labor");
+    assert.ok(result.suggestedQuestions.length >= 2);
+  });
+
+  it("normalizeOpenAIBaseUrl dan extractJsonFromLlmOutput harus memproses URL & fenced JSON dengan benar", () => {
+    assert.equal(
+      normalizeOpenAIBaseUrl("https://ai.hakku.biz.id/"),
+      "https://ai.hakku.biz.id/v1"
+    );
+    assert.equal(
+      normalizeOpenAIBaseUrl("https://ai.hakku.biz.id/v1/chat/completions"),
+      "https://ai.hakku.biz.id/v1"
+    );
+    assert.equal(
+      extractJsonFromLlmOutput("```json\n{\"category\":\"labor\"}\n```"),
+      '{"category":"labor"}'
+    );
+  });
+
+  it("Factory harus memilih Mock, Gemini, atau 9router (Eris-Kiro) sesuai konfigurasi env", () => {
     process.env.LLM_PROVIDER = "mock";
     const defaultProvider = getAIProvider();
     assert.equal(defaultProvider.name, "mock-rules-engine");
@@ -57,5 +103,14 @@ describe("AI Engine: Validation & Provider Abstraction", () => {
     process.env.LLM_API_KEY = "test_key_123";
     const geminiProvider = getAIProvider();
     assert.equal(geminiProvider.name, "google-gemini");
+
+    resetAIProviderCache();
+    process.env.LLM_PROVIDER = "9router";
+    process.env.LLM_API_KEY = "sk-9router-test";
+    const nineRouterProvider = getAIProvider();
+    const nineRouterCfg = resolveActiveAIConfig();
+    assert.equal(nineRouterProvider.name, "9router");
+    assert.equal(nineRouterCfg.baseUrl, "https://ai.hakku.biz.id/v1");
+    assert.equal(nineRouterCfg.modelName, "Eris-Kiro");
   });
 });
