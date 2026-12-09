@@ -144,14 +144,37 @@ export async function POST(request: NextRequest) {
     let piiRedactedCount = 0;
 
     const turnInstruction = isFinalTurn
-      ? "\nPERINGATAN SISTEM: Ini adalah giliran tanya-jawab terakhir dalam wawancara ini. Buat rangkuman akhir yang utuh dan pandu warga untuk mengambil langkah penyelesaian nyata (Bipartit/Somasi)."
+      ? "\nPERINGATAN SISTEM: Ini adalah giliran tanya-jawab terakhir dalam sesi ini. Buat rangkuman akhir yang utuh (posisi hukum, daftar bukti yang harus dibawa, hitungan hak bila ada, dan langkah nyata Bipartit/Somasi/Pelaporan) serta arahkan warga ke perangkat HAKKU yang sesuai."
       : "";
 
-    const systemWithMode = `${SYSTEM_CONSULTATION_PROMPT}\n\nMODE SAAT INI: ${
+    const verifiedArticlesBlock = assessment.articlesCited
+      .map((a) => `- ${a.articleLabel} (${a.topic}): ${a.explanation}`)
+      .join("\n");
+
+    const urgencyContext =
+      assessment.urgencyLevel === "urgent_safety"
+        ? "DARURAT KESELAMATAN (Prioritaskan langkah penyelamatan diri & nomor darurat 110 / SAPA 129 di awal jawaban!)"
+        : assessment.urgencyLevel === "needs_attention"
+          ? "PERLU PERHATIAN SEGERA (Ada tenggat waktu atau risiko mendesak)"
+          : "NORMAL";
+
+    const systemWithMode = `${SYSTEM_CONSULTATION_PROMPT}
+
+KONTEKS PERKARA SAAT INI (DATA TERVERIFIKASI SISTEM):
+- MODE: ${
       mode === "interview"
-        ? "WAWANCARA INTAKE HUKUM (Fokus menggali kronologi, pihak lawan, bukti, dan tuntutan secara runtut)"
-        : "DISKUSI & PEMECAHAN MASALAH HUKUM (Fokus menjawab pertanyaan warga, membedah opsi strategi, dan mitigasi risiko)"
-    }\n\nRANAH HUKUM TERDETEKSI: ${assessment.categoryLabel} (${assessment.category})\nPASAL TERKAIT: ${assessment.articlesCited.map((a) => `${a.articleLabel} - ${a.topic}`).join("; ")}${turnInstruction}`;
+        ? "WAWANCARA INTAKE HUKUM (Gali kronologi, pihak lawan, nominal kerugian, bukti, dan tuntutan secara runtut)"
+        : "DISKUSI & STRATEGI PENYELESAIAN HUKUM (Jawab pertanyaan warga secara tajam, bedah opsi strategi, contoh kalimat negosiasi, dan mitigasi risiko)"
+    }
+- RANAH HUKUM TERDETEKSI: ${assessment.categoryLabel} (${assessment.category})
+- TINGKAT URGENSI: ${urgencyContext}
+- SKOR KEKUATAN BERKAS SEMENTARA: ${assessment.strengthScore}/100
+- FAKTA YANG SUDAH TERKONFIRMASI (JANGAN DITANYAKAN ULANG): ${assessment.confirmedFacts.join(" | ")}
+- BUKTI YANG MASIH PERLU DIGALI/DIAMANKAN: ${assessment.missingEvidence.join(" | ") || "Bukti awal sudah cukup lengkap"}
+- REKOMENDASI LANGKAH UTAMA: ${assessment.recommendedAction}
+
+KORPUS PASAL RESMI TERVERIFIKASI (GUNAKAN SEBAGAI RUJUKAN UTAMA):
+${verifiedArticlesBlock}${turnInstruction}`;
 
     if (aiConfig.provider === "9router" && apiKey && apiKey !== "your_api_key_here") {
       try {
@@ -176,7 +199,7 @@ export async function POST(request: NextRequest) {
           model,
           messages: openAiMessages,
           temperature: 0.3,
-          maxTokens: 1600,
+          maxTokens: 2400,
         });
 
         if (reply) {

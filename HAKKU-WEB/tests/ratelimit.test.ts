@@ -90,9 +90,9 @@ describe("Rate Limiter & Anti-Abuse Engine", () => {
 });
 
 describe("Consultation Interview Turn & Cost Limitation", () => {
-  it("harus menetapkan batasan maksimal 15 sesi wawancara untuk melindungi biaya API", () => {
-    assert.equal(MAX_CONSULTATION_TURNS, 15);
-    assert.equal(MAX_USER_MESSAGE_LENGTH, 1500);
+  it("harus menetapkan batasan maksimal 20 sesi wawancara untuk melindungi biaya API", () => {
+    assert.equal(MAX_CONSULTATION_TURNS, 20);
+    assert.equal(MAX_USER_MESSAGE_LENGTH, 2000);
   });
 
   it("countUserTurns harus menghitung jumlah pesan user secara akurat", () => {

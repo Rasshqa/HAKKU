@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AnalyzeContractInputSchema } from "@/modules/contract/types";
 import { analyzeContractClauses } from "@/modules/contract/analyzer";
+import { enhanceContractAuditWithAI } from "@/modules/contract/ai-enhancer";
 import { enforceRateLimit } from "@/lib/rate-limiter";
+import { detectPromptInjection } from "@/lib/security";
 
 export async function POST(req: NextRequest) {
   const rateLimitResponse = enforceRateLimit(
@@ -30,7 +32,23 @@ export async function POST(req: NextRequest) {
     }
 
     const { contractType, contractText } = parsed.data;
-    const result = analyzeContractClauses(contractType, contractText);
+    if (detectPromptInjection(contractText)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Teks kontrak terdeteksi mengandung instruksi sistem tidak wajar. Harap masukkan isi perjanjian asli saja.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const baselineResult = analyzeContractClauses(contractType, contractText);
+    const result = await enhanceContractAuditWithAI(
+      contractType,
+      contractText,
+      baselineResult
+    );
 
     return NextResponse.json(
       {
