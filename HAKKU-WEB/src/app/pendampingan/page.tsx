@@ -25,6 +25,7 @@ import {
 import { HakkiDuoInteractive } from "@/components/mascot/HakkiDuoInteractive";
 import { triggerConfetti } from "@/lib/confetti";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import { authClient } from "@/lib/auth/client";
 
 const FLOW_STEPS: StepItem[] = [
   { number: 1, label: "Privasi & Batasan" },
@@ -44,24 +45,47 @@ export default function PendampinganPage() {
   const [evaluation, setEvaluation] = useState<CaseFullEvaluation | null>(null);
   const [bypassOutOfScope, setBypassOutOfScope] = useState<boolean>(false);
 
-  // Ambil initial story dari sessionStorage jika pengguna mengetik dari beranda
+  // Otomatis lewati tahap persetujuan jika sudah login atau pernah menyetujui sekali
   useEffect(() => {
-    const timer = setTimeout(() => {
-      if (typeof window !== "undefined") {
+    let active = true;
+    const initFlow = async () => {
+      try {
         const stored = sessionStorage.getItem("hakku_initial_story");
-        if (stored) {
+        if (stored && active) {
           setStory(stored);
           const res = analyzeUserStory(stored);
           setAnalysis(res);
         }
-      }
-    }, 0);
 
-    return () => clearTimeout(timer);
+        const alreadyAccepted =
+          localStorage.getItem("hakku_privacy_accepted") === "1";
+        if (alreadyAccepted && active) {
+          setCurrentStep(2);
+          return;
+        }
+
+        const { data } = await authClient.getSession();
+        if (data?.user && active) {
+          localStorage.setItem("hakku_privacy_accepted", "1");
+          setCurrentStep(2);
+        }
+      } catch {
+        // fallback stay at step 1
+      }
+    };
+    initFlow();
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Handler Step 1 -> Step 2
   const handleConsentGiven = () => {
+    try {
+      localStorage.setItem("hakku_privacy_accepted", "1");
+    } catch {
+      // ignore
+    }
     setCurrentStep(2);
   };
 

@@ -135,6 +135,85 @@ class _ReferralDirectoryScreenState extends State<ReferralDirectoryScreen> {
     );
   }
 
+  void _showCategoryFilterModal() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: HakkuColors.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Filter Kategori Bantuan',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, size: 20),
+                    tooltip: 'Tutup',
+                    onPressed: () => Navigator.pop(ctx),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _categories.map((cat) {
+                  final isSelected = _selectedCategory == cat['id'];
+                  return ChoiceChip(
+                    label: Text(
+                      cat['label']!,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight:
+                            isSelected ? FontWeight.bold : FontWeight.normal,
+                        color: isSelected ? Colors.white : HakkuColors.textMain,
+                      ),
+                    ),
+                    selected: isSelected,
+                    selectedColor: HakkuColors.primary,
+                    backgroundColor: HakkuColors.background,
+                    side: BorderSide(
+                      color: isSelected
+                          ? HakkuColors.primary
+                          : HakkuColors.border,
+                    ),
+                    onSelected: (_) {
+                      setState(() => _selectedCategory = cat['id']!);
+                      _applyFilter();
+                      Navigator.pop(ctx);
+                    },
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildSearchAndFilters() {
     return Container(
       color: HakkuColors.cardSurface,
@@ -187,39 +266,28 @@ class _ReferralDirectoryScreenState extends State<ReferralDirectoryScreen> {
           ),
           const SizedBox(height: 10),
           Wrap(
-            spacing: 6,
+            spacing: 8,
             runSpacing: 6,
-            children: _categories.map((cat) {
-              final isSelected = _selectedCategory == cat['id'];
-              return FilterChip(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              OutlinedButton.icon(
+                onPressed: _showCategoryFilterModal,
+                icon: const Icon(Icons.tune, size: 16),
                 label: Text(
-                  cat['label']!,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: isSelected
-                        ? FontWeight.bold
-                        : FontWeight.normal,
-                    color: isSelected
-                        ? HakkuColors.primary
-                        : HakkuColors.textMuted,
-                  ),
+                  'Filter: ${_categories.firstWhere((c) => c['id'] == _selectedCategory)['label']}',
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                 ),
-                selected: isSelected,
-                selectedColor: HakkuColors.primaryLight,
-                backgroundColor: HakkuColors.background,
-                side: BorderSide(
-                  color: isSelected
-                      ? HakkuColors.primary
-                      : HakkuColors.border,
+              ),
+              if (_selectedCategory != 'all')
+                TextButton.icon(
+                  onPressed: () {
+                    setState(() => _selectedCategory = 'all');
+                    _applyFilter();
+                  },
+                  icon: const Icon(Icons.close, size: 16),
+                  label: const Text('Reset', style: TextStyle(fontSize: 12)),
                 ),
-                onSelected: (selected) {
-                  setState(() {
-                    _selectedCategory = cat['id']!;
-                  });
-                  _applyFilter();
-                },
-              );
-            }).toList(),
+            ],
           ),
         ],
       ),

@@ -22,33 +22,33 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   static const List<_OnboardingItem> _slides = [
     _OnboardingItem(
       mood: HakkiMood.welcoming,
-      speech: 'Halo! Saya Hakki, paralegal digital Anda!',
-      tag: 'PENGETAHUAN HUKUM WARGA',
-      title: 'Pahami Hak Hukum\nTanpa Istilah Rumit',
+      speech: 'Halo! Saya Hakki Si Kancil, siap bantu pahami hakmu.',
+      tag: 'PAHAM HAKMU',
+      title: 'Pahami Hak Hukum\nDengan Bahasa Sehari-hari',
       description:
-          'Hakki menerjemahkan pasal perundang-undangan menjadi langkah nyata yang mudah dipahami setiap warga.',
+          'Ceritakan masalah Anda, dapatkan penjelasan aturan yang jelas dan langkah praktis.',
       badgeIcon: Icons.menu_book_outlined,
-      badgeText: 'KUHAP & UU Ketenagakerjaan',
+      badgeText: 'Aturan Resmi RI',
     ),
     _OnboardingItem(
       mood: HakkiMood.analyzing,
-      speech: 'Klausul janggal? Mari kita teliti pasalnya!',
-      tag: 'AUDIT & SIMULASI OTOMATIS',
-      title: 'Periksa Kontrak &\nHitung Hak Pesangon',
+      speech: 'Ada kontrak janggal atau PHK? Ayo cek bersama.',
+      tag: 'CEK & HITUNG',
+      title: 'Cek Kontrak &\nHitung Pesangon',
       description:
-          'Audit klausul PKWT yang merugikan, uji matriks bukti digital, dan kalkulasi pesangon akurat sesuai PP No. 35/2021.',
+          'Periksa isi kontrak kerja, cek kelengkapan bukti, dan hitung estimasi pesangon.',
       badgeIcon: Icons.calculate_outlined,
-      badgeText: 'Formula Statuter PP 35/2021',
+      badgeText: 'Sesuai PP 35/2021',
     ),
     _OnboardingItem(
       mood: HakkiMood.celebrating,
-      speech: 'Hak Anda terlindungi. Berdiri tegak bersama!',
-      tag: 'SOLUSI HINGGA TUNTAS',
-      title: 'Draf Dokumen Resmi &\nDirektori Bantuan LBH',
+      speech: 'Semua berkas rapi, Anda siap melangkah!',
+      tag: 'SIAP TINDAK LANJUT',
+      title: 'Buat Surat Resmi &\nCari Bantuan LBH',
       description:
-          'Susun draf somasi & perundingan bipartit siap cetak, serta terhubung dengan lembaga bantuan hukum terpercaya.',
+          'Cetak surat teguran atau ajakan musyawarah siap pakai, plus kontak LBH gratis.',
       badgeIcon: Icons.shield_outlined,
-      badgeText: '100% Privat & Aman di Perangkat',
+      badgeText: '100% Privat di Perangkat',
     ),
   ];
 
@@ -287,11 +287,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   // Primary 3D Action Button
                   DuoButton(
-                    text: _currentPage == _slides.length - 1 ? 'MULAI SEKARANG' : 'LANJUT',
+                    text: _currentPage == _slides.length - 1 ? 'MULAI SEKARANG' : 'LANJUTKAN',
                     icon: _currentPage == _slides.length - 1 ? Icons.arrow_forward_rounded : null,
                     onPressed: _onNext,
-                    backgroundColor: HakkuColors.accent,
-                    textColor: HakkuColors.textMain,
+                    backgroundColor: HakkuColors.primary,
+                    textColor: Colors.white,
                   ),
                   const SizedBox(height: 10),
 

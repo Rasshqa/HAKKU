@@ -1,28 +1,10 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { AlertCircle } from "lucide-react";
 
 export function Footer() {
   return (
     <footer className="bg-[#13294B] text-white border-t border-[#1B365D] mt-auto print:hidden">
-      {/* Legal Disclaimer Strip */}
-      <div className="bg-[#13294B] border-b border-white/10 py-6 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-start gap-4">
-          <div className="p-2 bg-[#1B365D] text-white border border-white/20 rounded-lg shrink-0">
-            <AlertCircle className="w-5 h-5" aria-hidden="true" />
-          </div>
-          <div className="text-xs text-zinc-400 leading-relaxed space-y-1">
-            <p className="font-bold text-white text-sm">
-              Pernyataan Batasan Layanan (Legal Disclaimer)
-            </p>
-            <p>
-              HAKKU adalah platform pendamping hukum digital yang bertujuan memberikan edukasi awal, merapikan fakta, dan memfasilitasi navigasi langkah hukum. HAKKU <strong className="text-white">bukan kantor hukum dan bukan advokat</strong>, serta tidak mewakili Anda dalam proses peradilan.
-            </p>
-          </div>
-        </div>
-      </div>
-
       {/* Main Footer Grid */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-8">

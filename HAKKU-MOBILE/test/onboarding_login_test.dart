@@ -53,18 +53,18 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     // Slide 1
-    expect(find.text('Pahami Hak Hukum\nTanpa Istilah Rumit'), findsOneWidget);
-    expect(find.text('LANJUT'), findsOneWidget);
+    expect(find.text('Pahami Hak Hukum\nDengan Bahasa Sehari-hari'), findsOneWidget);
+    expect(find.text('LANJUTKAN'), findsOneWidget);
     expect(find.text('LEWATI'), findsOneWidget);
     expect(find.text('LEWATI PANDUAN'), findsOneWidget);
 
-    // Tap lanjut
-    await tester.tap(find.text('LANJUT'));
+    // Tap lanjutkan
+    await tester.tap(find.text('LANJUTKAN'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
     // Slide 2
-    expect(find.text('Periksa Kontrak &\nHitung Hak Pesangon'), findsOneWidget);
+    expect(find.text('Cek Kontrak &\nHitung Pesangon'), findsOneWidget);
     expect(find.text('KEMBALI KE SEBELUMNYA'), findsOneWidget);
 
     // Clean teardown

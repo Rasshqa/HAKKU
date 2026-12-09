@@ -113,6 +113,106 @@ class _DocumentScreenState extends State<DocumentScreen> {
     }
   }
 
+  void _showTemplatePicker() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: HakkuColors.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Pilih Jenis Surat',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, size: 20),
+                    onPressed: () => Navigator.pop(ctx),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              ...LegalDocumentType.values.map((type) {
+                final isSelected = type == _selectedType;
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? HakkuColors.primaryLight
+                        : HakkuColors.background,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: isSelected
+                          ? HakkuColors.primary
+                          : HakkuColors.border,
+                      width: isSelected ? 1.5 : 1,
+                    ),
+                  ),
+                  child: ListTile(
+                    dense: true,
+                    leading: Icon(
+                      isSelected
+                          ? Icons.check_circle
+                          : Icons.description_outlined,
+                      color: isSelected
+                          ? HakkuColors.primary
+                          : HakkuColors.textMuted,
+                    ),
+                    title: Text(
+                      type.title,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: isSelected
+                            ? HakkuColors.primary
+                            : HakkuColors.textMain,
+                      ),
+                    ),
+                    subtitle: Text(
+                      type.legalBasis,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: HakkuColors.textMuted,
+                      ),
+                    ),
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      setState(() => _selectedType = type);
+                      Navigator.pop(ctx);
+                    },
+                  ),
+                );
+              }),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final doc = _getGeneratedDocument();
@@ -141,56 +241,69 @@ class _DocumentScreenState extends State<DocumentScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Template Selector (Wrap — tanpa swipe tersembunyi)
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: LegalDocumentType.values.map((type) {
-              final isSelected = type == _selectedType;
-              return ChoiceChip(
-                label: Text(type.title),
-                selected: isSelected,
-                onSelected: (selected) {
-                  if (selected) {
-                    HapticFeedback.lightImpact();
-                    setState(() => _selectedType = type);
-                  }
-                },
-                selectedColor: HakkuColors.primary,
-                labelStyle: TextStyle(
-                  color: isSelected ? Colors.white : HakkuColors.textMain,
-                  fontWeight:
-                      isSelected ? FontWeight.bold : FontWeight.normal,
-                  fontSize: 12,
-                ),
-              );
-            }).toList(),
-          ),
-
-          const SizedBox(height: 12),
-
-          // Template Legal Basis Chip
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: HakkuColors.primaryLight,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.gavel, size: 18, color: HakkuColors.primary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Dasar Hukum: ${_selectedType.legalBasis}',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+          // Selector Jenis Surat (Card + Modal Picker)
+          InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: _showTemplatePicker,
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: HakkuColors.cardSurface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: HakkuColors.primary, width: 1.5),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
                       color: HakkuColors.primary,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.description_outlined,
+                      color: Colors.white,
+                      size: 20,
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Jenis Surat Dipilih',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: HakkuColors.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _selectedType.title,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: HakkuColors.primary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _selectedType.legalBasis,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: HakkuColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.keyboard_arrow_down_rounded,
+                      color: HakkuColors.primary),
+                ],
+              ),
             ),
           ),
 
@@ -210,7 +323,7 @@ class _DocumentScreenState extends State<DocumentScreen> {
             backgroundColor: HakkuColors.cardSurface,
             collapsedBackgroundColor: HakkuColors.cardSurface,
             title: const Text(
-              'Sesuaikan Identitas & Duduk Perkara',
+              'Isi Data Surat',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
             childrenPadding: const EdgeInsets.all(16),
@@ -236,11 +349,14 @@ class _DocumentScreenState extends State<DocumentScreen> {
           const SizedBox(height: 16),
 
           // Document Preview Header
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               const Text(
-                'Pratinjau Lembar Surat Formil',
+                'Pratinjau Cetak (Kertas A4)',
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
               ),
               TextButton.icon(
@@ -249,42 +365,89 @@ class _DocumentScreenState extends State<DocumentScreen> {
                   Clipboard.setData(ClipboardData(text: doc.fullText));
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Naskah surat berhasil disalin ke clipboard!'),
-                      duration: Duration(seconds: 2),
+                      content: Text('Naskah surat disalin.'),
+                      duration: Duration(seconds: 3),
+                      showCloseIcon: true,
                     ),
                   );
                 },
                 icon: const Icon(Icons.copy, size: 16),
-                label: const Text('Salin Naskah'),
+                label: const Text('Salin'),
               ),
             ],
           ),
 
           const SizedBox(height: 8),
 
-          // Preview Paper
+          // Authentic A4 Print-Ratio Paper Preview (210 x 297 mm, pinch-to-zoom)
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: const Color(0xFFE2E8F0),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: HakkuColors.border),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
+            ),
+            child: Column(
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Format A4 (210 × 297 mm)',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: HakkuColors.textMuted,
+                        ),
+                      ),
+                      Text(
+                        'Cubit layar untuk perbesar',
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: HakkuColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                InteractiveViewer(
+                  minScale: 1.0,
+                  maxScale: 3.0,
+                  child: AspectRatio(
+                    aspectRatio: 210 / 297,
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 22,
+                        vertical: 26,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.14),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: SingleChildScrollView(
+                        child: SelectableText(
+                          doc.fullText,
+                          style: const TextStyle(
+                            fontFamily: 'serif',
+                            fontSize: 8.8,
+                            height: 1.55,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ],
-            ),
-            child: SelectableText(
-              doc.fullText,
-              style: const TextStyle(
-                fontFamily: 'monospace',
-                fontSize: 11,
-                height: 1.5,
-                color: HakkuColors.textMain,
-              ),
             ),
           ).animate().fadeIn(duration: 250.ms),
 

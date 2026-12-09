@@ -295,7 +295,7 @@ class _HakkiMascotWidgetState extends State<HakkiMascotWidget>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'HAKKI · PENDAMPING AI',
+                          'HAKKI SI KANCIL',
                           style: GoogleFonts.jetBrainsMono(
                             fontSize: 9.5,
                             fontWeight: FontWeight.w700,

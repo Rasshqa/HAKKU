@@ -279,17 +279,19 @@ export function HakkiDuoInteractive({
                   isHovered ? "text-[#93C5FD]" : "text-black"
                 }`}
               >
-                <span>HAKKI KANCIL</span>
-                <span className={isHovered ? "text-slate-300" : "text-brand-muted"}>·</span>
-                <span className={isHovered ? "text-slate-200" : "text-brand-muted"}>
-                  {isTyping
-                    ? "MENYIMAK"
-                    : mood === "analyzing"
-                    ? "MENELAAH PASAL"
-                    : isHovered
-                    ? "SIAP MEMBANTU"
-                    : "PENDAMPING AI"}
-                </span>
+                <span>HAKKI SI KANCIL</span>
+                {(isTyping || mood === "analyzing" || isHovered) && (
+                  <>
+                    <span className={isHovered ? "text-slate-300" : "text-brand-muted"}>·</span>
+                    <span className={isHovered ? "text-slate-200" : "text-brand-muted"}>
+                      {isTyping
+                        ? "MENYIMAK"
+                        : mood === "analyzing"
+                        ? "MEMERIKSA ATURAN"
+                        : "SIAP MEMBANTU"}
+                    </span>
+                  </>
+                )}
               </div>
               <p
                 className={`text-xs leading-relaxed font-medium transition-colors duration-200 ${

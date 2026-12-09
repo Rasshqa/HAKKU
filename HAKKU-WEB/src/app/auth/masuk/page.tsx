@@ -43,6 +43,7 @@ function SignInContent() {
   const urlError = searchParams.get("error_description") || searchParams.get("error");
 
   const [isLoading, setIsLoading] = useState(false);
+  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   React.useEffect(() => {
@@ -62,8 +63,19 @@ function SignInContent() {
   }, [urlError]);
 
   const handleGoogleSignIn = async () => {
+    if (!acceptedPrivacy) {
+      setErrorMessage(
+        "Harap centang persetujuan Kebijakan Privasi & Batasan Layanan terlebih dahulu."
+      );
+      return;
+    }
     setErrorMessage("");
     setIsLoading(true);
+    try {
+      localStorage.setItem("hakku_privacy_accepted", "1");
+    } catch {
+      // ignore
+    }
 
     try {
       const result = await signInWithGoogle(callbackUrl);
@@ -146,26 +158,36 @@ function SignInContent() {
             </div>
           )}
 
-          {/* Value Highlights */}
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 text-xs text-slate-700">
-            <div className="flex items-center gap-2 font-semibold text-brand-text">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#0F766E]" />
-              <span>Akses Penuh Akun Warga:</span>
-            </div>
-            <ul className="space-y-1.5 text-[11px] text-slate-600 pl-5 list-disc">
-              <li>Penyimpanan otomatis berkas perkara & nomor kode perkara</li>
-              <li>Unduh berkas draf somasi & bipartit resmi berstempel digital</li>
-              <li>Riwayat konsultasi wawancara hukum paralegal terlindungi</li>
-            </ul>
-          </div>
+          {/* Mandatory Privacy Policy Consent */}
+          <label className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={acceptedPrivacy}
+              onChange={(e) => {
+                setAcceptedPrivacy(e.target.checked);
+                if (e.target.checked) setErrorMessage("");
+              }}
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#1B365D] focus:ring-[#1B365D]"
+            />
+            <span className="text-xs text-slate-700 leading-relaxed">
+              Saya menyetujui{" "}
+              <Link
+                href="/tentang#privasi"
+                className="font-bold text-[#1B365D] underline underline-offset-2"
+              >
+                Kebijakan Privasi (UU PDP)
+              </Link>{" "}
+              dan memahami bahwa HAKKU adalah alat bantu informasi, bukan pengacara.
+            </span>
+          </label>
 
           {/* Google Only Sign In CTA */}
           <div className="space-y-3 pt-1">
             <button
               type="button"
               onClick={handleGoogleSignIn}
-              disabled={isLoading}
-              className="w-full inline-flex items-center justify-center gap-3 px-5 py-3.5 text-sm font-bold text-slate-800 bg-white hover:bg-slate-50 active:bg-slate-100 disabled:opacity-60 border border-slate-200 rounded-xl transition-all shadow-[3px_3px_0px_#000000] hover:shadow-[1.5px_1.5px_0px_#000000] hover:translate-x-[1.5px] hover:translate-y-[1.5px] cursor-pointer"
+              disabled={isLoading || !acceptedPrivacy}
+              className="w-full inline-flex items-center justify-center gap-3 px-5 py-3.5 text-sm font-bold text-slate-800 bg-white hover:bg-slate-50 active:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed border border-slate-300 rounded-xl transition-all shadow-xs cursor-pointer"
             >
               {isLoading ? (
                 <>

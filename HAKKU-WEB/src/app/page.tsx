@@ -271,10 +271,10 @@ export default function HomePage() {
                   <span className="font-mono text-xs text-brand-muted">02 / 05</span>
                 </div>
                 <h3 className="text-base font-extrabold text-slate-900 group-hover:text-[#1B365D]">
-                  Generator Surat Resmi
+                  Buat Surat Resmi
                 </h3>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Buat surat Bipartit, Tripartit Disnaker, Somasi, BPSK, atau LBH format A4 siap cetak.
+                  Buat surat teguran, ajakan musyawarah, atau laporan siap cetak A4.
                 </p>
               </div>
               <div className="pt-4 mt-4 border-t border-slate-200 font-mono text-xs font-bold text-[#1B365D]">
@@ -294,10 +294,10 @@ export default function HomePage() {
                   <span className="font-mono text-xs text-brand-muted">03 / 05</span>
                 </div>
                 <h3 className="text-base font-extrabold text-slate-900 group-hover:text-[#1B365D]">
-                  Pemeriksa Kontrak
+                  Cek Isi Kontrak
                 </h3>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Deteksi klausul merugikan pada kontrak kerja atau sewa beserta saran revisi.
+                  Temukan aturan yang merugikan pada kontrak kerja atau sewa.
                 </p>
               </div>
               <div className="pt-4 mt-4 border-t border-slate-200 font-mono text-xs font-bold text-[#1B365D]">
@@ -317,10 +317,10 @@ export default function HomePage() {
                   <span className="font-mono text-xs text-brand-muted">04 / 05</span>
                 </div>
                 <h3 className="text-base font-extrabold text-slate-900 group-hover:text-[#1B365D]">
-                  Kalkulator Pesangon
+                  Hitung Pesangon PHK
                 </h3>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Hitung estimasi Pesangon, UPMK, UPH, dan kompensasi PKWT sesuai PP 35/2021.
+                  Hitung hak uang pesangon dan kompensasi kontrak sesuai aturan pemerintah.
                 </p>
               </div>
               <div className="pt-4 mt-4 border-t border-slate-200 font-mono text-xs font-bold text-[#1B365D]">
@@ -340,10 +340,10 @@ export default function HomePage() {
                   <span className="font-mono text-xs text-brand-muted">05 / 05</span>
                 </div>
                 <h3 className="text-base font-extrabold text-slate-900 group-hover:text-[#1B365D]">
-                  Matriks Alat Bukti
+                  Cek Kelengkapan Bukti
                 </h3>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Cek kelengkapan bukti sesuai Pasal 184 KUHAP & UU ITE, lalu cetak kronologi resmi.
+                  Susun bukti dan urutan kejadian sebelum melapor.
                 </p>
               </div>
               <div className="pt-4 mt-4 border-t border-slate-200 font-mono text-xs font-bold text-[#1B365D]">

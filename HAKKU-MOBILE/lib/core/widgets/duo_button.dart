@@ -27,7 +27,7 @@ class DuoButton extends StatefulWidget {
     required this.text,
     this.onPressed,
     this.backgroundColor = HakkuColors.accent,
-    this.textColor = HakkuColors.textMain,
+    this.textColor = Colors.white,
     this.borderColor = HakkuColors.primaryHover,
     this.shadowColor,
     this.bevelHeight = 4.0,

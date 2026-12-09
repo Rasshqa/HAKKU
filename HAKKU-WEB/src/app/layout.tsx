@@ -3,6 +3,8 @@ import { Sora, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { LegalDisclaimerPopup } from "@/components/ui/LegalDisclaimerPopup";
+import { MobileAppInstallPopup } from "@/components/ui/MobileAppInstallPopup";
 
 const sora = Sora({
   subsets: ["latin"],
@@ -55,6 +57,8 @@ export default function RootLayout({
         <Header />
         <main className="flex-1 flex flex-col">{children}</main>
         <Footer />
+        <LegalDisclaimerPopup />
+        <MobileAppInstallPopup />
       </body>
     </html>
   );
