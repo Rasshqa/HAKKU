@@ -10,6 +10,12 @@ import {
   MAX_CONTEXT_MESSAGES,
 } from "@/modules/ai/consultation";
 import { enforceRateLimit } from "@/lib/rate-limiter";
+import {
+  AI_BUDGET_LIMITS,
+  compressChatMessageForLlm,
+  detectLowEffortSpam,
+  enforceGlobalAiQuota,
+} from "@/lib/ai-guard";
 import { getServerSessionUser } from "@/lib/auth/server";
 import { resolveActiveAIConfig } from "@/modules/ai/factory";
 import { callOpenAICompatibleChat } from "@/modules/ai/openai-compatible";
@@ -57,14 +63,19 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // 2. Rate Limiting: Max 10 req/min (burst) & 40 req/hour per client IP
+  // 2. Rate Limiting & Global AI Budget: Max 6 req/min & 25 req/hour + kuota harian global
   const rateLimitResponse = enforceRateLimit(
     request,
-    { burstLimit: 10, hourlyLimit: 40 },
+    { burstLimit: 6, hourlyLimit: 25 },
     "consultation-chat"
   );
   if (rateLimitResponse) {
     return rateLimitResponse;
+  }
+
+  const globalQuotaResponse = enforceGlobalAiQuota(request, user?.id);
+  if (globalQuotaResponse) {
+    return globalQuotaResponse;
   }
 
   const sizeError = assertJsonBodySize(request, 128 * 1024);
@@ -102,6 +113,17 @@ export async function POST(request: NextRequest) {
           success: false,
           error:
             "Pesan mengandung pola instruksi sistem yang tidak diperbolehkan. Ceritakan fakta masalah hukum Anda secara wajar.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (detectLowEffortSpam(lastUserMessage)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Pesan terdeteksi berisi spam atau pengulangan karakter. Harap ketik pertanyaan hukum Anda dengan jelas.",
         },
         { status: 400 }
       );
@@ -180,11 +202,13 @@ ${verifiedArticlesBlock}${turnInstruction}`;
       try {
         const openAiMessages = [
           { role: "system" as const, content: systemWithMode },
-          ...contextMessages.map((m) => {
+          ...contextMessages.map((m, idx) => {
+            const isRecent = idx >= contextMessages.length - 2;
+            const compactContent = compressChatMessageForLlm(m.content, isRecent);
             if (m.role === "assistant") {
-              return { role: "assistant" as const, content: m.content };
+              return { role: "assistant" as const, content: compactContent };
             }
-            const { scrubbed, redactedCount } = scrubPiiForLlm(m.content);
+            const { scrubbed, redactedCount } = scrubPiiForLlm(compactContent);
             piiRedactedCount += redactedCount;
             return {
               role: "user" as const,
@@ -199,7 +223,7 @@ ${verifiedArticlesBlock}${turnInstruction}`;
           model,
           messages: openAiMessages,
           temperature: 0.3,
-          maxTokens: 2400,
+          maxTokens: AI_BUDGET_LIMITS.maxOutputTokens.chat,
         });
 
         if (reply) {

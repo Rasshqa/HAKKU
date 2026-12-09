@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/api_endpoints.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/storage/local_storage.dart';
 import '../../domain/contract/contract_models.dart';
 import '../../domain/contract/contract_analyzer.dart';
 
@@ -75,13 +76,15 @@ class _ContractScannerScreenState extends State<ContractScannerScreen> {
     ContractAuditResult? cloudResult;
     if (text.length >= 20) {
       try {
+        final token = LocalStorage.getGoogleIdToken();
         final dio = Dio(BaseOptions(
           baseUrl: ApiEndpoints.baseUrl,
           connectTimeout: const Duration(seconds: 8),
           receiveTimeout: const Duration(seconds: 30),
-          headers: const {
+          headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
+            if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
           },
         ));
         final resp = await dio.post<Map<String, dynamic>>(

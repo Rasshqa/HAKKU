@@ -3,12 +3,19 @@ import { AnalyzeContractInputSchema } from "@/modules/contract/types";
 import { analyzeContractClauses } from "@/modules/contract/analyzer";
 import { enhanceContractAuditWithAI } from "@/modules/contract/ai-enhancer";
 import { enforceRateLimit } from "@/lib/rate-limiter";
+import {
+  detectLowEffortSpam,
+  enforceGlobalAiQuota,
+  getCachedAiResponse,
+  setCachedAiResponse,
+} from "@/lib/ai-guard";
+import { getServerSessionUser } from "@/lib/auth/server";
 import { detectPromptInjection } from "@/lib/security";
 
 export async function POST(req: NextRequest) {
   const rateLimitResponse = enforceRateLimit(
     req,
-    { burstLimit: 15, hourlyLimit: 60 },
+    { burstLimit: 3, hourlyLimit: 12 },
     "contract-analyze"
   );
   if (rateLimitResponse) {
@@ -43,12 +50,45 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (detectLowEffortSpam(contractText)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Teks kontrak terdeteksi tidak wajar atau berisi pengulangan acak. Harap tempel naskah perjanjian yang valid.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const cacheKeyInput = `${contractType}::${contractText}`;
+    const cached = getCachedAiResponse("contract", cacheKeyInput);
+    if (cached) {
+      return NextResponse.json(
+        {
+          success: true,
+          data: cached,
+          cached: true,
+        },
+        { status: 200 }
+      );
+    }
+
     const baselineResult = analyzeContractClauses(contractType, contractText);
-    const result = await enhanceContractAuditWithAI(
-      contractType,
-      contractText,
-      baselineResult
-    );
+
+    // Peningkatan analisis AI hanya untuk user terautentikasi & dalam kuota global (anti-abuse bot)
+    const user = await getServerSessionUser(req);
+    const canUseAi =
+      Boolean(user) &&
+      enforceGlobalAiQuota(req, user?.id) === null;
+
+    const result = canUseAi
+      ? await enhanceContractAuditWithAI(contractType, contractText, baselineResult)
+      : baselineResult;
+
+    if (canUseAi) {
+      setCachedAiResponse("contract", cacheKeyInput, result);
+    }
 
     return NextResponse.json(
       {

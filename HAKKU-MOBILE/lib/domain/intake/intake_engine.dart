@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import '../../core/constants/api_endpoints.dart';
+import '../../core/storage/local_storage.dart';
 
 /// Kategori sengketa & hukum di Indonesia yang dideteksi otomatis
 enum DisputeCategory {
@@ -256,13 +257,15 @@ class IntakeEngine {
     }
 
     try {
+      final token = LocalStorage.getGoogleIdToken();
       final dio = Dio(BaseOptions(
         baseUrl: ApiEndpoints.baseUrl,
         connectTimeout: const Duration(seconds: 8),
         receiveTimeout: const Duration(seconds: 25),
-        headers: const {
+        headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
+          if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
         },
       ));
 

@@ -175,18 +175,20 @@ PANTANGAN:
     required String currentMessage,
     CancelToken? cancelToken,
   }) async {
+    final token = LocalStorage.getGoogleIdToken();
     final dio = Dio(BaseOptions(
       baseUrl: ApiEndpoints.baseUrl,
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 38),
-      headers: const {
+      headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
+        if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
       },
     ));
 
     final recent =
-        history.length > 12 ? history.sublist(history.length - 12) : history;
+        history.length > 8 ? history.sublist(history.length - 8) : history;
 
     final messagesPayload = <Map<String, String>>[
       for (final m in recent)

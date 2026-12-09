@@ -36,10 +36,10 @@ export interface ConsultationResponse {
 /**
  * Limitasi perlindungan biaya API & pencegahan penyalahgunaan wawancara AI
  */
-export const MAX_CONSULTATION_TURNS = 20;
-export const TURN_WARNING_THRESHOLD = 16;
-export const MAX_USER_MESSAGE_LENGTH = 2000;
-export const MAX_CONTEXT_MESSAGES = 14;
+export const MAX_CONSULTATION_TURNS = 15;
+export const TURN_WARNING_THRESHOLD = 12;
+export const MAX_USER_MESSAGE_LENGTH = 1500;
+export const MAX_CONTEXT_MESSAGES = 8;
 
 export function countUserTurns(messages: { role: string }[]): number {
   return messages.filter((m) => m.role === "user").length;
@@ -77,7 +77,7 @@ ATURAN FORMAT JAWABAN (WAJIB DIPATUHI):
 - DILARANG menggunakan emoji apa pun.
 - DILARANG menggunakan format markdown bold (** **), italic (* *), atau heading (#).
 - Tulis dalam paragraf ringkas dan poin bernomor/strip biasa yang bersih, padat, dan mudah dibaca di layar HP.
-- Jangan bertele-tele atau mengulang kalimat pembuka yang sama di setiap giliran chat.
+- Jaga jawaban tetap ringkas dan langsung ke inti (idealnya 150-300 kata, jangan bertele-tele atau mengulang kalimat pembuka yang sama di setiap giliran chat).
 
 PRINSIP ETIKA & KEAMANAN:
 - Jangan pernah mengarang nomor pasal atau undang-undang fiktif.

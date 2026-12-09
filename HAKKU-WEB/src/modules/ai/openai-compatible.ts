@@ -170,13 +170,13 @@ export class OpenAICompatibleAIProvider implements AIProvider {
     }
 
     try {
-      const { scrubbed } = scrubPiiForLlm(story);
+      const { scrubbed } = scrubPiiForLlm(story.slice(0, 2500));
       const rawText = await callOpenAICompatibleChat({
         baseUrl: this.baseUrl,
         apiKey: this.apiKey,
         model: this.modelName,
         temperature: 0.2,
-        maxTokens: 1800,
+        maxTokens: 950,
         jsonMode: true,
         messages: [
           {

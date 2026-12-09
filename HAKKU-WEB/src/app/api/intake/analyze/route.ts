@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { IntakeRequestSchema } from "@/modules/ai/types";
 import { getAIProvider } from "@/modules/ai/factory";
 import { enforceRateLimit } from "@/lib/rate-limiter";
+import {
+  detectLowEffortSpam,
+  enforceGlobalAiQuota,
+  getCachedAiResponse,
+  setCachedAiResponse,
+} from "@/lib/ai-guard";
 import { getServerSessionUser } from "@/lib/auth/server";
 import {
   assertJsonBodySize,
@@ -24,14 +30,19 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // 2. Rate Limiting
+  // 2. Rate Limiting & Global AI Budget (hemat token & anti-abuse)
   const rateLimitResponse = enforceRateLimit(
     request,
-    { burstLimit: 10, hourlyLimit: 50 },
+    { burstLimit: 4, hourlyLimit: 15 },
     "intake-analyze"
   );
   if (rateLimitResponse) {
     return rateLimitResponse;
+  }
+
+  const globalQuotaResponse = enforceGlobalAiQuota(request, user?.id);
+  if (globalQuotaResponse) {
+    return globalQuotaResponse;
   }
 
   const sizeError = assertJsonBodySize(request, 32 * 1024);
@@ -79,8 +90,44 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (detectLowEffortSpam(cleanedStory)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Cerita terdeteksi tidak wajar atau berisi pengulangan karakter/kata. Harap jelaskan masalah hukum Anda secara singkat dan jelas.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const cached = getCachedAiResponse<{
+      analysis: unknown;
+      provider: string;
+    }>("intake", cleanedStory);
+    if (cached) {
+      return NextResponse.json(
+        {
+          success: true,
+          data: cached.analysis,
+          provider: cached.provider,
+          cached: true,
+        },
+        {
+          status: 200,
+          headers: {
+            "Cache-Control": "no-store, no-cache, must-revalidate",
+          },
+        }
+      );
+    }
+
     const provider = getAIProvider();
     const analysis = await provider.analyzeIntake(cleanedStory);
+    setCachedAiResponse("intake", cleanedStory, {
+      analysis,
+      provider: provider.name,
+    });
 
     return NextResponse.json(
       {

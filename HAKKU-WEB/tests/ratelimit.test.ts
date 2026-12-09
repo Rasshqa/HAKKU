@@ -89,10 +89,42 @@ describe("Rate Limiter & Anti-Abuse Engine", () => {
   });
 });
 
+import {
+  AI_BUDGET_LIMITS,
+  compressChatMessageForLlm,
+  detectLowEffortSpam,
+  getCachedAiResponse,
+  resetAiGuardStateForTest,
+  setCachedAiResponse,
+} from "../src/lib/ai-guard";
+
 describe("Consultation Interview Turn & Cost Limitation", () => {
-  it("harus menetapkan batasan maksimal 20 sesi wawancara untuk melindungi biaya API", () => {
-    assert.equal(MAX_CONSULTATION_TURNS, 20);
-    assert.equal(MAX_USER_MESSAGE_LENGTH, 2000);
+  it("harus menetapkan batasan maksimal 15 sesi wawancara untuk melindungi biaya API", () => {
+    assert.equal(MAX_CONSULTATION_TURNS, 15);
+    assert.equal(MAX_USER_MESSAGE_LENGTH, 1500);
+    assert.equal(AI_BUDGET_LIMITS.globalPerDay, 60);
+    assert.equal(AI_BUDGET_LIMITS.globalPerHour, 20);
+  });
+
+  it("ai-guard harus memblokir spam karakter/kata, mengompres riwayat lama, dan men-cache respons identik", () => {
+    resetAiGuardStateForTest();
+    assert.equal(detectLowEffortSpam("aaaaaaaaaaaaaaaa"), true);
+    assert.equal(
+      detectLowEffortSpam("test test test test test test test test test test test test test test test test test"),
+      true
+    );
+    assert.equal(
+      detectLowEffortSpam("Gaji saya selama 2 bulan terakhir belum dibayarkan oleh perusahaan."),
+      false
+    );
+
+    const longOldMsg = "A".repeat(700);
+    const compressed = compressChatMessageForLlm(longOldMsg, false);
+    assert.ok(compressed.length < 550);
+    assert.equal(compressChatMessageForLlm(longOldMsg, true).length, 700);
+
+    setCachedAiResponse("intake", "cerita uji coba", { ok: true });
+    assert.deepEqual(getCachedAiResponse("intake", "  CERITA   UJI COBA "), { ok: true });
   });
 
   it("countUserTurns harus menghitung jumlah pesan user secara akurat", () => {
