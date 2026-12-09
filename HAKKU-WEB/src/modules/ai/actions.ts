@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { CaseCategory } from "../intake/types";
 import {
   EmploymentType,
   TerminationReason,
@@ -133,7 +132,7 @@ export type RawActionIntent = z.infer<typeof RawActionIntentSchema>;
 export interface UserCaseBrief {
   caseCode: string;
   title: string;
-  category: CaseCategory;
+  category: string;
   categoryLabel: string;
   status: string;
 }
@@ -450,7 +449,7 @@ function materializeIntent(
         type: "analyze_contract",
         badge: "PEMERIKSA KONTRAK",
         title: `Audit Klausul: ${audit.overallRiskLabel}`,
-        summary: audit.summary,
+        summary: audit.summaryText,
         metrics: [
           { label: "Risiko Tinggi", value: `${audit.highRiskCount} klausul` },
           { label: "Perlu Negosiasi", value: `${audit.warningCount} klausul` },
