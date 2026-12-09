@@ -183,12 +183,19 @@ export async function POST(request: NextRequest) {
           aiReplyText = reply;
         }
       } catch (err) {
-        console.warn("[HAKKU AI] Gagal memanggil 9router, beralih ke generator lokal:", err);
+        console.warn("[HAKKU AI] Gagal memanggil 9router, mencoba fallback Gemini/lokal:", err);
       }
-    } else if (aiConfig.provider === "gemini" && apiKey && apiKey !== "your_api_key_here") {
+    }
+
+    const geminiKeyToUse =
+      aiConfig.provider === "gemini" ? apiKey : aiConfig.geminiFallbackApiKey;
+    const geminiModelToUse =
+      aiConfig.provider === "gemini" ? model : aiConfig.geminiFallbackModelName;
+
+    if (!aiReplyText && geminiKeyToUse && geminiKeyToUse !== "your_api_key_here") {
       try {
         const ai = new GoogleGenAI({
-          apiKey,
+          apiKey: geminiKeyToUse,
         });
 
         const contents = contextMessages.map((m) => {
@@ -204,7 +211,7 @@ export async function POST(request: NextRequest) {
         });
 
         const geminiRes = await ai.models.generateContent({
-          model,
+          model: geminiModelToUse,
           contents,
           config: {
             systemInstruction: systemWithMode,

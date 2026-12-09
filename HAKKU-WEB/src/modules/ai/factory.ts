@@ -19,11 +19,18 @@ export interface ActiveAIConfig {
   baseUrl: string;
   apiKey: string;
   modelName: string;
+  geminiFallbackApiKey: string;
+  geminiFallbackModelName: string;
 }
 
 export function resolveGeminiModelName(rawModelName?: string): string {
-  const cleaned = (rawModelName || process.env.LLM_MODEL_NAME || "").trim();
-  if (!cleaned || cleaned === "gemini-3.8-flash") {
+  const cleaned = (
+    rawModelName ||
+    process.env.GEMINI_MODEL_NAME ||
+    process.env.LLM_MODEL_NAME ||
+    ""
+  ).trim();
+  if (!cleaned || cleaned === "gemini-3.8-flash" || cleaned === DEFAULT_NINE_ROUTER_MODEL) {
     return DEFAULT_GEMINI_MODEL;
   }
   return cleaned;
@@ -54,11 +61,15 @@ export function resolveActiveAIConfig(): ActiveAIConfig {
     process.env.LLM_API_KEY ||
     ""
   ).trim();
+  const dedicatedGeminiKey = (process.env.GEMINI_API_KEY || "").trim();
   const geminiApiKey = (
-    process.env.GEMINI_API_KEY ||
+    dedicatedGeminiKey ||
     process.env.LLM_API_KEY ||
     ""
   ).trim();
+  const geminiFallbackModelName = resolveGeminiModelName(
+    process.env.GEMINI_MODEL_NAME || DEFAULT_GEMINI_MODEL
+  );
 
   if (providerEnv === "mock") {
     return {
@@ -66,6 +77,8 @@ export function resolveActiveAIConfig(): ActiveAIConfig {
       baseUrl: "",
       apiKey: "",
       modelName: "mock-rules-engine",
+      geminiFallbackApiKey: "",
+      geminiFallbackModelName,
     };
   }
 
@@ -81,6 +94,8 @@ export function resolveActiveAIConfig(): ActiveAIConfig {
       ),
       apiKey: nineRouterApiKey,
       modelName: resolveNineRouterModelName(),
+      geminiFallbackApiKey: dedicatedGeminiKey,
+      geminiFallbackModelName,
     };
   }
 
@@ -90,6 +105,8 @@ export function resolveActiveAIConfig(): ActiveAIConfig {
       baseUrl: "",
       apiKey: geminiApiKey,
       modelName: resolveGeminiModelName(),
+      geminiFallbackApiKey: geminiApiKey,
+      geminiFallbackModelName,
     };
   }
 
@@ -103,6 +120,8 @@ export function resolveActiveAIConfig(): ActiveAIConfig {
       ),
       apiKey: nineRouterApiKey,
       modelName: resolveNineRouterModelName(),
+      geminiFallbackApiKey: dedicatedGeminiKey,
+      geminiFallbackModelName,
     };
   }
 
@@ -112,6 +131,8 @@ export function resolveActiveAIConfig(): ActiveAIConfig {
       baseUrl: "",
       apiKey: geminiApiKey,
       modelName: resolveGeminiModelName(),
+      geminiFallbackApiKey: geminiApiKey,
+      geminiFallbackModelName,
     };
   }
 
@@ -120,6 +141,8 @@ export function resolveActiveAIConfig(): ActiveAIConfig {
     baseUrl: "",
     apiKey: "",
     modelName: "mock-rules-engine",
+    geminiFallbackApiKey: "",
+    geminiFallbackModelName,
   };
 }
 
@@ -131,10 +154,20 @@ export function getAIProvider(): AIProvider {
   const config = resolveActiveAIConfig();
 
   if (config.provider === "9router") {
+    const secondaryFallback: AIProvider =
+      config.geminiFallbackApiKey &&
+      config.geminiFallbackApiKey !== "your_api_key_here"
+        ? new GeminiAIProvider(
+            config.geminiFallbackApiKey,
+            config.geminiFallbackModelName
+          )
+        : new MockAIProvider();
+
     cachedProvider = new OpenAICompatibleAIProvider(
       config.baseUrl,
       config.apiKey,
-      config.modelName
+      config.modelName,
+      secondaryFallback
     );
   } else if (config.provider === "gemini") {
     cachedProvider = new GeminiAIProvider(config.apiKey, config.modelName);

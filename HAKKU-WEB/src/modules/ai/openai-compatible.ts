@@ -150,17 +150,18 @@ export class OpenAICompatibleAIProvider implements AIProvider {
   private baseUrl: string;
   private apiKey: string;
   private modelName: string;
-  private fallbackProvider: MockAIProvider;
+  private fallbackProvider: AIProvider;
 
   constructor(
     baseUrl: string = DEFAULT_NINE_ROUTER_BASE_URL,
     apiKey: string = "",
-    modelName: string = DEFAULT_NINE_ROUTER_MODEL
+    modelName: string = DEFAULT_NINE_ROUTER_MODEL,
+    fallbackProvider: AIProvider = new MockAIProvider()
   ) {
     this.baseUrl = normalizeOpenAIBaseUrl(baseUrl);
     this.apiKey = apiKey.trim();
     this.modelName = modelName.trim() || DEFAULT_NINE_ROUTER_MODEL;
-    this.fallbackProvider = new MockAIProvider();
+    this.fallbackProvider = fallbackProvider;
   }
 
   async analyzeIntake(story: string): Promise<IntakeAnalysisResult> {

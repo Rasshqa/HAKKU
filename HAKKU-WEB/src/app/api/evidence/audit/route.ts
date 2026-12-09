@@ -186,16 +186,25 @@ export async function POST(request: NextRequest) {
             );
           }
         } catch (err) {
-          console.warn("[HAKKU 9router Evidence Audit] Fallback used:", err);
+          console.warn("[HAKKU 9router Evidence Audit] Trying Gemini/local fallback:", err);
         }
-      } else if (aiConfig.provider === "gemini" && apiKey && apiKey !== "your_api_key_here") {
+      }
+
+      const geminiKeyToUse =
+        aiConfig.provider === "gemini" ? apiKey : aiConfig.geminiFallbackApiKey;
+      const geminiModelToUse =
+        aiConfig.provider === "gemini"
+          ? aiConfig.modelName
+          : aiConfig.geminiFallbackModelName;
+
+      if (!groundingSummary && geminiKeyToUse && geminiKeyToUse !== "your_api_key_here") {
         try {
           const ai = new GoogleGenAI({
-            apiKey,
+            apiKey: geminiKeyToUse,
           });
 
           const response = await ai.models.generateContent({
-            model: aiConfig.modelName,
+            model: geminiModelToUse,
             contents: auditPrompt,
             config: {
               tools: [{ googleSearch: {} }],
