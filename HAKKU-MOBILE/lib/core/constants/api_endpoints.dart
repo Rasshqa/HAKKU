@@ -14,6 +14,9 @@ class ApiEndpoints {
   // Consultation
   static const String consultationChat = '/api/consultation/chat';
 
+  // Contract Scanner
+  static const String contractAnalyze = '/api/contract/analyze';
+
   // Documents
   static const String documentsGenerate = '/api/documents/generate';
 

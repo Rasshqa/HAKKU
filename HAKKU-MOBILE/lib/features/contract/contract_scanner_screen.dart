@@ -1,7 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/constants/api_endpoints.dart';
 import '../../core/constants/app_colors.dart';
 import '../../domain/contract/contract_models.dart';
 import '../../domain/contract/contract_analyzer.dart';
@@ -36,11 +38,27 @@ class _ContractScannerScreenState extends State<ContractScannerScreen> {
     final sample = ContractAnalyzer.sampleContracts[type];
     if (sample != null) {
       _textController.text = sample['text'] ?? '';
-      _analyze();
+      _analyzeLocalOnly();
     }
   }
 
-  void _analyze() {
+  void _analyzeLocalOnly() {
+    final text = _textController.text.trim();
+    if (text.isEmpty) {
+      setState(() => _auditResult = null);
+      return;
+    }
+    final result = ContractAnalyzer.analyze(
+      contractType: _selectedDomain,
+      contractText: text,
+    );
+    setState(() {
+      _auditResult = result;
+      _isAnalyzing = false;
+    });
+  }
+
+  Future<void> _analyze() async {
     final text = _textController.text.trim();
     if (text.isEmpty) {
       setState(() {
@@ -53,15 +71,104 @@ class _ContractScannerScreenState extends State<ContractScannerScreen> {
       _isAnalyzing = true;
     });
 
-    final result = ContractAnalyzer.analyze(
-      contractType: _selectedDomain,
-      contractText: text,
-    );
+    // Jalankan Hybrid AI (9router Eris-Kiro -> Gemini) di backend, fallback otomatis ke mesin lokal
+    ContractAuditResult? cloudResult;
+    if (text.length >= 20) {
+      try {
+        final dio = Dio(BaseOptions(
+          baseUrl: ApiEndpoints.baseUrl,
+          connectTimeout: const Duration(seconds: 8),
+          receiveTimeout: const Duration(seconds: 30),
+          headers: const {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+        ));
+        final resp = await dio.post<Map<String, dynamic>>(
+          ApiEndpoints.contractAnalyze,
+          data: {
+            'contractType': _selectedDomain.code,
+            'contractText': text,
+          },
+        );
+        final body = resp.data;
+        if (body != null && body['success'] == true && body['data'] is Map) {
+          cloudResult = _parseCloudContractAudit(
+            Map<String, dynamic>.from(body['data'] as Map),
+          );
+        }
+      } catch (_) {
+        cloudResult = null;
+      }
+    }
+
+    if (!mounted) return;
+
+    final result = cloudResult ??
+        ContractAnalyzer.analyze(
+          contractType: _selectedDomain,
+          contractText: text,
+        );
 
     setState(() {
       _auditResult = result;
       _isAnalyzing = false;
     });
+  }
+
+  ContractAuditResult? _parseCloudContractAudit(Map<String, dynamic> data) {
+    try {
+      final rawFindings = data['findings'];
+      final findings = <ContractClauseFinding>[];
+      if (rawFindings is List) {
+        for (final item in rawFindings) {
+          if (item is! Map) continue;
+          final sevCode = item['severity']?.toString() ?? 'warning';
+          final sev = sevCode == 'high_risk'
+              ? ClauseRiskSeverity.highRisk
+              : sevCode == 'safe'
+                  ? ClauseRiskSeverity.safe
+                  : ClauseRiskSeverity.warning;
+          findings.add(ContractClauseFinding(
+            id: item['id']?.toString() ?? 'clause_${findings.length + 1}',
+            title: item['title']?.toString() ?? 'Temuan Klausul',
+            clauseExcerpt: item['clauseExcerpt']?.toString() ?? '',
+            severity: sev,
+            severityLabel: item['severityLabel']?.toString() ?? sev.label,
+            legalBasis: item['legalBasis']?.toString() ?? '',
+            explanation: item['explanation']?.toString() ?? '',
+            recommendedRevision: item['recommendedRevision']?.toString() ?? '',
+          ));
+        }
+      }
+
+      final overallCode = data['overallRisk']?.toString() ?? 'warning';
+      final overallRisk = overallCode == 'high_risk'
+          ? ClauseRiskSeverity.highRisk
+          : overallCode == 'safe'
+              ? ClauseRiskSeverity.safe
+              : ClauseRiskSeverity.warning;
+
+      return ContractAuditResult(
+        contractType: ContractDomainType.fromCode(
+          data['contractType']?.toString() ?? _selectedDomain.code,
+        ),
+        contractTypeLabel:
+            data['contractTypeLabel']?.toString() ?? _selectedDomain.label,
+        overallRisk: overallRisk,
+        overallRiskLabel:
+            data['overallRiskLabel']?.toString() ?? overallRisk.label,
+        highRiskCount: (data['highRiskCount'] as num?)?.toInt() ?? 0,
+        warningCount: (data['warningCount'] as num?)?.toInt() ?? 0,
+        safeCount: (data['safeCount'] as num?)?.toInt() ?? 0,
+        summaryText: data['summaryText']?.toString() ?? '',
+        findings: findings,
+        analyzedAt: DateTime.tryParse(data['analyzedAt']?.toString() ?? '') ??
+            DateTime.now(),
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> _pasteFromClipboard() async {

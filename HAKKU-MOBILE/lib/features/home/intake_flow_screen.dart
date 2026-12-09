@@ -127,7 +127,7 @@ class _IntakeFlowScreenState extends State<IntakeFlowScreen> {
     super.dispose();
   }
 
-  void _analyzeStory() {
+  Future<void> _analyzeStory() async {
     final story = _storyController.text.trim();
     if (story.length < 20) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -143,7 +143,7 @@ class _IntakeFlowScreenState extends State<IntakeFlowScreen> {
     HapticFeedback.lightImpact();
     setState(() => _isAnalyzing = true);
 
-    final result = IntakeEngine.analyzeStory(story);
+    final result = await IntakeEngine.analyzeStoryWithCloudAI(story);
     if (!mounted) return;
 
     if (result.requiresEmergencyEscalation) {
@@ -555,20 +555,24 @@ class _ClarificationStep extends StatelessWidget {
           // Kategori terdeteksi
           _DetectedCategory(analysis: analysis),
           const SizedBox(height: 16),
-          // Pertanyaan yang dipersonalisasi sesuai kategori & kronologi kasus
-          ...IntakeEngine.getPersonalizedQuestions(
-                  analysis.category, analysis.originalStory)
+          // Pertanyaan & rekomendasi jawaban yang dipersonalisasi AI sesuai kronologi kasus
+          ...(analysis.aiQuestions.isNotEmpty
+                  ? analysis.aiQuestions
+                  : IntakeEngine.getPersonalizedQuestions(
+                      analysis.category, analysis.originalStory))
               .asMap()
               .entries
               .map((entry) {
             final idx = entry.key;
             final q = entry.value;
             return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: 16),
               child: _ClarificationQuestion(
                 index: idx + 1,
                 question: q.question,
                 placeholder: q.placeholder,
+                options: q.options,
+                whyWeAsk: q.whyWeAsk,
                 answer: clarifications[q.question],
                 onAnswer: (ans) => clarifications[q.question] = ans,
               ),
@@ -661,6 +665,8 @@ class _ClarificationQuestion extends StatefulWidget {
   final int index;
   final String question;
   final String placeholder;
+  final List<String> options;
+  final String? whyWeAsk;
   final String? answer;
   final ValueChanged<String?> onAnswer;
 
@@ -668,6 +674,8 @@ class _ClarificationQuestion extends StatefulWidget {
     required this.index,
     required this.question,
     required this.placeholder,
+    this.options = const [],
+    this.whyWeAsk,
     required this.answer,
     required this.onAnswer,
   });
@@ -679,11 +687,15 @@ class _ClarificationQuestion extends StatefulWidget {
 
 class _ClarificationQuestionState extends State<_ClarificationQuestion> {
   late final TextEditingController _ctrl;
+  String? _selectedOption;
 
   @override
   void initState() {
     super.initState();
     _ctrl = TextEditingController(text: widget.answer);
+    if (widget.answer != null && widget.options.contains(widget.answer)) {
+      _selectedOption = widget.answer;
+    }
   }
 
   @override
@@ -692,47 +704,176 @@ class _ClarificationQuestionState extends State<_ClarificationQuestion> {
     super.dispose();
   }
 
+  void _selectOption(String option) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (_selectedOption == option) {
+        _selectedOption = null;
+        _ctrl.clear();
+        widget.onAnswer(null);
+      } else {
+        _selectedOption = option;
+        _ctrl.text = option;
+        _ctrl.selection = TextSelection.fromPosition(
+          TextPosition(offset: _ctrl.text.length),
+        );
+        widget.onAnswer(option);
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Container(
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                color: HakkuColors.primaryLight,
-                borderRadius: BorderRadius.circular(11),
-              ),
-              child: Center(
-                child: Text('${widget.index}',
+    final allOptions = <String>[
+      ...widget.options,
+      if (!widget.options.any((o) => o.toLowerCase().contains('belum tahu')))
+        'Saya belum tahu',
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: HakkuColors.cardSurface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: HakkuColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: HakkuColors.primary,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Center(
+                  child: Text(
+                    '${widget.index}',
                     style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: HakkuColors.primary)),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
               ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.question,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: HakkuColors.textMain,
+                          ),
+                    ),
+                    if (widget.whyWeAsk != null &&
+                        widget.whyWeAsk!.trim().isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        widget.whyWeAsk!,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: HakkuColors.textMuted,
+                              fontSize: 11.5,
+                            ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (allOptions.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              'Pilih jawaban cepat atau ketik sendiri:',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: HakkuColors.textMuted,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(widget.question,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      )),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: allOptions.map((opt) {
+                final isSelected = _selectedOption == opt;
+                return InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: () => _selectOption(opt),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? HakkuColors.primary
+                          : HakkuColors.surfaceVariant,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: isSelected
+                            ? HakkuColors.primary
+                            : HakkuColors.border,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (isSelected) ...[
+                          const Icon(
+                            Icons.check_circle,
+                            size: 14,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(width: 6),
+                        ],
+                        Flexible(
+                          child: Text(
+                            opt,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: isSelected
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: isSelected
+                                  ? Colors.white
+                                  : HakkuColors.textMain,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(),
             ),
           ],
-        ),
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: _ctrl,
-          maxLines: 2,
-          onChanged: widget.onAnswer,
-          decoration: InputDecoration(
-            hintText: widget.placeholder,
+          const SizedBox(height: 10),
+          TextFormField(
+            controller: _ctrl,
+            maxLines: 2,
+            onChanged: (val) {
+              if (_selectedOption != null && val != _selectedOption) {
+                setState(() => _selectedOption = null);
+              }
+              widget.onAnswer(val);
+            },
+            decoration: InputDecoration(
+              hintText: widget.placeholder,
+              isDense: true,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

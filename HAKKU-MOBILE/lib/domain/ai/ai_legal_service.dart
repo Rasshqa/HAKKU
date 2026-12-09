@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import '../../core/constants/api_endpoints.dart';
 import '../../core/storage/local_storage.dart';
 import '../legal/legal_corpus.dart';
 
@@ -89,9 +90,25 @@ PANTANGAN:
     final modelName = LocalStorage.getLlmModel();
 
     onStatusUpdate?.call('Menganalisis duduk perkara...');
-    await Future.delayed(const Duration(milliseconds: 120));
+    await Future.delayed(const Duration(milliseconds: 100));
 
-    // 1. Jika user mengonfigurasi Gemini API Key & memilih model cloud, gunakan streaming Gemini
+    // 1. Prioritas Utama: Hubungkan ke HAKKU Cloud AI Brain (9router Eris-Kiro -> fallback Gemini)
+    if (modelName != 'offline-engine') {
+      onStatusUpdate?.call('Menghubungkan ke Hakki AI Cloud (PII tersamar)...');
+      final cloudReply = await _fetchFromHakkuCloud(
+        history: history,
+        currentMessage: currentMessage,
+        cancelToken: cancelToken,
+      );
+
+      if (cloudReply != null && cloudReply.trim().isNotEmpty) {
+        onStatusUpdate?.call('Menyusun jawaban hukum...');
+        yield* _emitWordStream(cloudReply.trim(), cancelToken: cancelToken);
+        return;
+      }
+    }
+
+    // 2. Cadangan Cloud: Jika user mengonfigurasi Gemini API Key pribadi, gunakan streaming Gemini langsung
     if (modelName != 'offline-engine' &&
         apiKey != null &&
         apiKey.trim().isNotEmpty &&
@@ -119,14 +136,21 @@ PANTANGAN:
       }
     }
 
-    // Default High-Precision Offline Engine dengan LLM Token-Streaming
+    // 3. Cadangan Terakhir: High-Precision Offline Legal Engine
     onStatusUpdate?.call('Menyelaraskan dengan peraturan hukum positif RI...');
-    await Future.delayed(const Duration(milliseconds: 160));
+    await Future.delayed(const Duration(milliseconds: 140));
 
     onStatusUpdate?.call('Menyusun telaah & rekomendasi taktis...');
     final fullResponse = _generateLegalAnalysis(currentMessage, history);
 
-    // Stream token secara responsif setara LLM (natural variable delay 18-35ms)
+    yield* _emitWordStream(fullResponse, cancelToken: cancelToken);
+  }
+
+  /// Stream token secara responsif setara LLM
+  static Stream<String> _emitWordStream(
+    String fullResponse, {
+    CancelToken? cancelToken,
+  }) async* {
     final words = fullResponse.split(' ');
     final buffer = StringBuffer();
 
@@ -138,11 +162,67 @@ PANTANGAN:
         buffer.write(' ');
       }
 
-      // Setiap 1-3 kata kirim update potongan token
-      if (i % 2 == 0 || i == words.length - 1) {
+      if (i % 3 == 0 || i == words.length - 1) {
         yield buffer.toString();
-        await Future.delayed(const Duration(milliseconds: 24));
+        await Future.delayed(const Duration(milliseconds: 18));
       }
+    }
+  }
+
+  /// Panggilan ke HAKKU Cloud AI Backend (/api/consultation/chat -> 9router Eris-Kiro -> Gemini)
+  static Future<String?> _fetchFromHakkuCloud({
+    required List<ConsultationMessage> history,
+    required String currentMessage,
+    CancelToken? cancelToken,
+  }) async {
+    final dio = Dio(BaseOptions(
+      baseUrl: ApiEndpoints.baseUrl,
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 38),
+      headers: const {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+    ));
+
+    final recent =
+        history.length > 12 ? history.sublist(history.length - 12) : history;
+
+    final messagesPayload = <Map<String, String>>[
+      for (final m in recent)
+        if (m.role == ChatRole.user || m.role == ChatRole.assistant)
+          {
+            'role': m.role == ChatRole.user ? 'user' : 'assistant',
+            'content': m.role == ChatRole.user ? scrubPii(m.content) : m.content,
+          },
+      {
+        'role': 'user',
+        'content': scrubPii(currentMessage),
+      },
+    ];
+
+    try {
+      final response = await dio.post<Map<String, dynamic>>(
+        ApiEndpoints.consultationChat,
+        data: {
+          'messages': messagesPayload,
+          'mode': 'discussion',
+        },
+        cancelToken: cancelToken,
+      );
+
+      final data = response.data;
+      if (data == null || data['success'] != true) return null;
+      final payload = data['data'];
+      if (payload is Map<String, dynamic>) {
+        final reply = payload['reply'];
+        if (reply is String && reply.trim().isNotEmpty) {
+          return reply.trim();
+        }
+      }
+      return null;
+    } catch (_) {
+      return null;
     }
   }
 
