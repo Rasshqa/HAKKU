@@ -7,7 +7,9 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/storage/local_storage.dart';
+import '../../domain/ai/agent_action.dart';
 import '../../domain/ai/ai_legal_service.dart';
+import 'widgets/agent_action_card_widget.dart';
 
 class ConsultationScreen extends StatefulWidget {
   final String? initialMessage;
@@ -95,6 +97,8 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
           .map((m) => {
                 'role': m.role == ChatRole.user ? 'user' : 'assistant',
                 'content': m.content,
+                if (m.actions.isNotEmpty)
+                  'actions': m.actions.map((a) => a.toJson()).toList(),
               })
           .toList(),
     });
@@ -114,10 +118,24 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
   void _loadSavedSession(Map<String, dynamic> session) {
     final rawMsgs = (session['messages'] as List<dynamic>? ?? [])
         .whereType<Map>()
-        .map((m) => ConsultationMessage(
-              role: m['role'] == 'user' ? ChatRole.user : ChatRole.assistant,
-              content: (m['content'] ?? '').toString(),
-            ))
+        .map((m) {
+          final rawActs = m['actions'];
+          final parsedActs = <AgentActionCard>[];
+          if (rawActs is List) {
+            for (final a in rawActs) {
+              if (a is Map) {
+                parsedActs.add(
+                  AgentActionCard.fromJson(Map<String, dynamic>.from(a)),
+                );
+              }
+            }
+          }
+          return ConsultationMessage(
+            role: m['role'] == 'user' ? ChatRole.user : ChatRole.assistant,
+            content: (m['content'] ?? '').toString(),
+            actions: parsedActs,
+          );
+        })
         .toList();
     if (rawMsgs.isEmpty) return;
 
@@ -299,6 +317,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
 
     int assistantIndex = -1;
     bool hasAddedAssistant = false;
+    List<AgentActionCard> pendingActions = const [];
 
     try {
       final stream = AiLegalService.streamReply(
@@ -308,6 +327,21 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
           if (mounted) {
             setState(() {
               _currentThinkingStatus = status;
+            });
+          }
+        },
+        onActionsReceived: (actions) {
+          pendingActions = actions;
+          if (mounted &&
+              hasAddedAssistant &&
+              assistantIndex >= 0 &&
+              assistantIndex < _messages.length) {
+            setState(() {
+              _messages[assistantIndex] = ConsultationMessage(
+                role: ChatRole.assistant,
+                content: _messages[assistantIndex].content,
+                actions: pendingActions,
+              );
             });
           }
         },
@@ -327,6 +361,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
               _messages[assistantIndex] = ConsultationMessage(
                 role: ChatRole.assistant,
                 content: partialText,
+                actions: pendingActions,
               );
             }
           });
@@ -573,10 +608,58 @@ class _ChatBubble extends StatelessWidget {
                         )
                       ],
               ),
-              child: _LegalMarkdownRenderer(
-                content: message.content,
-                isUser: isUser,
-                isStreaming: isStreaming,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _LegalMarkdownRenderer(
+                    content: message.content,
+                    isUser: isUser,
+                    isStreaming: isStreaming,
+                  ),
+                  if (!isUser && !isStreaming && message.actions.isNotEmpty)
+                    ...message.actions.map(
+                      (card) => AgentActionCardWidget(
+                        card: card,
+                        onSaveCaseProposal: (proposal) async {
+                          final now = DateTime.now();
+                          final code =
+                              'HK-${now.year}-${(now.millisecondsSinceEpoch % 9000) + 1000}';
+                          await LocalStorage.saveCase(
+                            LocalCaseRecord(
+                              caseCode: code,
+                              title: proposal.title,
+                              category: (proposal.prefill?['category'] ??
+                                      'general_dispute')
+                                  .toString(),
+                              categoryLabel: 'Dari Wawancara AI',
+                              urgencyLevel: 'normal',
+                              originalStory: proposal.summary,
+                              status: 'active',
+                              createdAt: now,
+                              knownFacts: [proposal.summary],
+                              unknownFacts: const [],
+                              checklist: const [
+                                'Kumpulkan dan amankan seluruh bukti tertulis & tangkapan layar',
+                                'Susun draf surat somasi/bipartit melalui perangkat HAKKU',
+                              ],
+                              completedChecklistIndices: const [],
+                            ),
+                          );
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              duration: const Duration(seconds: 3),
+                              showCloseIcon: true,
+                              content: Text(
+                                'Berkas $code tersimpan di Kasus Saya.',
+                              ),
+                            ),
+                          );
+                          context.go('/kasus');
+                        },
+                      ),
+                    ),
+                ],
               ),
             ),
           ),

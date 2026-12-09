@@ -95,11 +95,19 @@ final appRouter = GoRouter(
             routes: [
               GoRoute(
                 path: 'kalkulator',
-                builder: (context, state) => const CalculatorScreen(),
+                builder: (context, state) => CalculatorScreen(
+                  prefill: state.extra is Map
+                      ? Map<String, dynamic>.from(state.extra as Map)
+                      : null,
+                ),
               ),
               GoRoute(
                 path: 'dokumen',
-                builder: (context, state) => const DocumentScreen(),
+                builder: (context, state) => DocumentScreen(
+                  prefill: state.extra is Map
+                      ? Map<String, dynamic>.from(state.extra as Map)
+                      : null,
+                ),
               ),
               GoRoute(
                 path: 'bukti',
@@ -109,7 +117,11 @@ final appRouter = GoRouter(
               ),
               GoRoute(
                 path: 'kontrak',
-                builder: (context, state) => const ContractScannerScreen(),
+                builder: (context, state) => ContractScannerScreen(
+                  prefill: state.extra is Map
+                      ? Map<String, dynamic>.from(state.extra as Map)
+                      : null,
+                ),
               ),
               GoRoute(
                 path: 'tenggat',

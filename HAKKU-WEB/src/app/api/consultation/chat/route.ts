@@ -29,6 +29,13 @@ import {
   detectPromptInjection,
   sanitizeTextInput,
 } from "@/lib/security";
+import {
+  AGENT_ACTIONS_PROMPT_INSTRUCTION,
+  executeAgentIntents,
+  extractActionIntentsFromReply,
+  UserCaseBrief,
+} from "@/modules/ai/actions";
+import { getCaseRepository } from "@/modules/db/repository";
 
 const ChatRequestSchema = z.object({
   messages: z
@@ -131,6 +138,24 @@ export async function POST(request: NextRequest) {
 
     const assessment = buildConsultationAssessment(userMessages, lastUserMessage);
 
+    // Ambil ringkasan ringan maks 3 kasus aktif milik user (read-only, tanpa PII mentah)
+    let userCases: UserCaseBrief[] = [];
+    if (user?.id) {
+      try {
+        const repo = getCaseRepository();
+        const records = await repo.listCases({ userId: user.id, limit: 3 });
+        userCases = records.map((r) => ({
+          caseCode: r.caseCode,
+          title: r.title,
+          category: r.category,
+          categoryLabel: r.categoryLabel,
+          status: r.status,
+        }));
+      } catch {
+        userCases = [];
+      }
+    }
+
     // 2. Session Turn Limit: Check if user exceeded maximum turns per interview
     const isLimitExceeded = userTurns > MAX_CONSULTATION_TURNS;
     const isFinalTurn = userTurns === MAX_CONSULTATION_TURNS;
@@ -180,7 +205,15 @@ export async function POST(request: NextRequest) {
           ? "PERLU PERHATIAN SEGERA (Ada tenggat waktu atau risiko mendesak)"
           : "NORMAL";
 
+    const savedCasesContext =
+      userCases.length > 0
+        ? `\nKONTEKS KASUS TERSIMPAN MILIK WARGA (READ-ONLY, JANGAN SEBUTKAN JIKA TIDAK RELEVAN):\n${userCases
+            .map((c) => `- [${c.caseCode}] ${c.title} (${c.categoryLabel}, status: ${c.status})`)
+            .join("\n")}`
+        : "";
+
     const systemWithMode = `${SYSTEM_CONSULTATION_PROMPT}
+${AGENT_ACTIONS_PROMPT_INSTRUCTION}
 
 KONTEKS PERKARA SAAT INI (DATA TERVERIFIKASI SISTEM):
 - MODE: ${
@@ -193,7 +226,7 @@ KONTEKS PERKARA SAAT INI (DATA TERVERIFIKASI SISTEM):
 - SKOR KEKUATAN BERKAS SEMENTARA: ${assessment.strengthScore}/100
 - FAKTA YANG SUDAH TERKONFIRMASI (JANGAN DITANYAKAN ULANG): ${assessment.confirmedFacts.join(" | ")}
 - BUKTI YANG MASIH PERLU DIGALI/DIAMANKAN: ${assessment.missingEvidence.join(" | ") || "Bukti awal sudah cukup lengkap"}
-- REKOMENDASI LANGKAH UTAMA: ${assessment.recommendedAction}
+- REKOMENDASI LANGKAH UTAMA: ${assessment.recommendedAction}${savedCasesContext}
 
 KORPUS PASAL RESMI TERVERIFIKASI (GUNAKAN SEBAGAI RUJUKAN UTAMA):
 ${verifiedArticlesBlock}${turnInstruction}`;
@@ -291,7 +324,14 @@ ${verifiedArticlesBlock}${turnInstruction}`;
       aiReplyText = generateRuleBasedLegalReply(lastUserMessage, assessment, mode);
     }
 
-    aiReplyText = sanitizeResponse(aiReplyText);
+    const { cleanReply, intents } = extractActionIntentsFromReply(aiReplyText);
+    const actions = executeAgentIntents(intents, {
+      assessment,
+      lastUserMessage,
+      userCases,
+    });
+
+    aiReplyText = sanitizeResponse(cleanReply);
 
     const citationCheck = verifyCitationsAgainstCorpus(aiReplyText);
     if (citationCheck.deprecatedWarnings.length > 0) {
@@ -307,6 +347,7 @@ ${verifiedArticlesBlock}${turnInstruction}`;
       data: {
         reply: aiReplyText,
         assessment,
+        actions,
         groundingSources,
         privacyMeta: {
           piiRedactedCount,

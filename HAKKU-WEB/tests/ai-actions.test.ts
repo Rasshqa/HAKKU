@@ -1,0 +1,93 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+
+import {
+  executeAgentIntents,
+  extractActionIntentsFromReply,
+} from "../src/modules/ai/actions";
+import { buildConsultationAssessment } from "../src/modules/ai/consultation";
+
+describe("Agentic Hakki: Action Extraction & Deterministic Execution", () => {
+  it("memisahkan teks bersih dan memvalidasi blok [[HAKKU_ACTIONS]]", () => {
+    const raw = `Hak pesangon Anda dilindungi PP No. 35/2021.
+
+[[HAKKU_ACTIONS]]
+[
+  {"type":"calculate_severance","employmentType":"pkwtt","terminationReason":"efficiency_loss","monthlySalary":6000000,"yearsOfService":4,"monthsOfService":0},
+  {"type":"prepare_document","documentType":"bipartite_request","recipientName":"PT Maju Jaya"}
+]
+[[/HAKKU_ACTIONS]]`;
+
+    const { cleanReply, intents } = extractActionIntentsFromReply(raw);
+    assert.equal(cleanReply, "Hak pesangon Anda dilindungi PP No. 35/2021.");
+    assert.equal(intents.length, 2);
+    assert.equal(intents[0].type, "calculate_severance");
+    assert.equal(intents[1].type, "prepare_document");
+  });
+
+  it("tetap aman jika blok JSON rusak atau terpotong", () => {
+    const broken = `Ini jawaban hukum.\n[[HAKKU_ACTIONS]]\n[{"type":"calculate_severance"`;
+    const { cleanReply, intents } = extractActionIntentsFromReply(broken);
+    assert.equal(cleanReply, "Ini jawaban hukum.");
+    assert.equal(intents.length, 0);
+  });
+
+  it("menjalankan kalkulator pesangon secara deterministik dan membatasi maks 2 kartu", () => {
+    const assessment = buildConsultationAssessment(
+      [],
+      "Saya di-PHK efisiensi, gaji 6 juta masa kerja 4 tahun"
+    );
+    const cards = executeAgentIntents(
+      [
+        {
+          type: "calculate_severance",
+          employmentType: "pkwtt",
+          terminationReason: "efficiency_loss",
+          monthlySalary: 6000000,
+          yearsOfService: 4,
+          monthsOfService: 0,
+        },
+        {
+          type: "prepare_document",
+          documentType: "bipartite_request",
+          recipientName: "PT Maju",
+        },
+        {
+          type: "find_legal_aid",
+          keyword: "Disnaker",
+        },
+      ],
+      {
+        assessment,
+        lastUserMessage: "Saya di-PHK efisiensi, gaji 6 juta masa kerja 4 tahun",
+      }
+    );
+
+    assert.equal(cards.length, 2);
+    assert.equal(cards[0].type, "calculate_severance");
+    assert.ok(cards[0].webHref.startsWith("/kalkulator?"));
+    assert.ok(cards[0].metrics && cards[0].metrics[0].value.includes("Rp"));
+  });
+
+  it("memblokir open_case jika kode kasus bukan milik user yang sedang login", () => {
+    const assessment = buildConsultationAssessment([], "Cek kasus saya");
+    const cards = executeAgentIntents(
+      [{ type: "open_case", caseCode: "HK-2026-9999" }],
+      {
+        assessment,
+        lastUserMessage: "Cek kasus HK-2026-9999",
+        userCases: [
+          {
+            caseCode: "HK-2026-1111",
+            title: "Kasus Milik Sendiri",
+            category: "labor",
+            categoryLabel: "Ketenagakerjaan & PHK",
+            status: "active",
+          },
+        ],
+      }
+    );
+
+    assert.equal(cards.length, 0);
+  });
+});

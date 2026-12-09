@@ -10,7 +10,8 @@ import '../../domain/contract/contract_models.dart';
 import '../../domain/contract/contract_analyzer.dart';
 
 class ContractScannerScreen extends StatefulWidget {
-  const ContractScannerScreen({super.key});
+  final Map<String, dynamic>? prefill;
+  const ContractScannerScreen({super.key, this.prefill});
 
   @override
   State<ContractScannerScreen> createState() => _ContractScannerScreenState();
@@ -25,8 +26,23 @@ class _ContractScannerScreenState extends State<ContractScannerScreen> {
   @override
   void initState() {
     super.initState();
-    // Default load sample
-    _loadSample(ContractDomainType.pkwtLabor);
+    final p = widget.prefill;
+    final prefillText = p?['text']?.toString().trim();
+    if (prefillText != null && prefillText.length >= 20) {
+      final d = p?['domain']?.toString();
+      if (d == 'tenancy_lease') {
+        _selectedDomain = ContractDomainType.tenancyLease;
+      } else if (d == 'loan_service') {
+        _selectedDomain = ContractDomainType.loanService;
+      } else {
+        _selectedDomain = ContractDomainType.pkwtLabor;
+      }
+      _textController.text = prefillText;
+      _analyzeLocalOnly();
+    } else {
+      // Default load sample
+      _loadSample(ContractDomainType.pkwtLabor);
+    }
   }
 
   @override

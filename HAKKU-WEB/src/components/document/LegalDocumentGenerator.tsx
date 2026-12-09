@@ -227,6 +227,39 @@ export function LegalDocumentGenerator({
           sessionStorage.removeItem("hakku_calc_draft_payload");
         }
       }
+
+      // Auto-prefill dari Agentic Hakki (query params / sessionStorage)
+      const sp = new URLSearchParams(window.location.search);
+      const validTypes: LegalDocumentType[] = [
+        "bipartite_request",
+        "disnaker_tripartite",
+        "somasi_warning",
+        "bpsk_complaint",
+        "legal_aid_chronology",
+      ];
+      const qDocType = sp.get("docType") as LegalDocumentType | null;
+      const qRecipient = sp.get("recipient");
+      const qSummary = sp.get("summary");
+      const qAmount = sp.get("amount");
+
+      if (qDocType && validTypes.includes(qDocType)) {
+        setSelectedType(qDocType);
+      }
+      if (qRecipient && qRecipient.trim()) {
+        setFields((prev) => ({ ...prev, recipientName: qRecipient.trim() }));
+      }
+      if (qSummary && qSummary.trim()) {
+        const baseType = qDocType && validTypes.includes(qDocType) ? qDocType : "bipartite_request";
+        const base = DEFAULT_SAMPLE_FACTS[baseType];
+        setHydratedCalcFact({
+          ...base,
+          originalStory: qSummary.trim(),
+          knownFacts: [
+            qSummary.trim(),
+            ...(qAmount ? [`Estimasi nilai tuntutan/hak: ${qAmount}`] : []),
+          ],
+        });
+      }
     } catch {
       // Ignore malformed session data
     }
@@ -234,7 +267,7 @@ export function LegalDocumentGenerator({
 
   const factSummary = useMemo<CaseFactSummary>(() => {
     if (initialFactSummary) return initialFactSummary;
-    if (hydratedCalcFact && selectedType === "bipartite_request") {
+    if (hydratedCalcFact) {
       return hydratedCalcFact;
     }
     return DEFAULT_SAMPLE_FACTS[selectedType];

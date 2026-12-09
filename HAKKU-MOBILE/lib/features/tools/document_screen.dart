@@ -8,7 +8,8 @@ import '../../domain/document/document_templates.dart';
 import '../../domain/intake/intake_engine.dart';
 
 class DocumentScreen extends StatefulWidget {
-  const DocumentScreen({super.key});
+  final Map<String, dynamic>? prefill;
+  const DocumentScreen({super.key, this.prefill});
 
   @override
   State<DocumentScreen> createState() => _DocumentScreenState();
@@ -31,6 +32,35 @@ class _DocumentScreenState extends State<DocumentScreen> {
   final TextEditingController _fact2Controller = TextEditingController();
 
   bool _isGeneratingPdf = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final p = widget.prefill;
+    if (p != null) {
+      final docTypeId = p['docType']?.toString();
+      if (docTypeId != null) {
+        for (final t in LegalDocumentType.values) {
+          if (t.code == docTypeId) {
+            _selectedType = t;
+            break;
+          }
+        }
+      }
+      final recipient = p['recipient']?.toString().trim();
+      if (recipient != null && recipient.isNotEmpty) {
+        _recipientNameController.text = recipient;
+      }
+      final summary = p['summary']?.toString().trim();
+      if (summary != null && summary.isNotEmpty) {
+        _fact1Controller.text = summary;
+      }
+      final amount = p['amount']?.toString().trim();
+      if (amount != null && amount.isNotEmpty) {
+        _fact2Controller.text = 'Estimasi nilai tuntutan/hak: $amount';
+      }
+    }
+  }
 
   @override
   void dispose() {

@@ -8,7 +8,8 @@ import '../../domain/calculator/calculator_models.dart';
 import '../../domain/calculator/calculator_engine.dart';
 
 class CalculatorScreen extends StatefulWidget {
-  const CalculatorScreen({super.key});
+  final Map<String, dynamic>? prefill;
+  const CalculatorScreen({super.key, this.prefill});
 
   @override
   State<CalculatorScreen> createState() => _CalculatorScreenState();
@@ -30,7 +31,28 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   @override
   void initState() {
     super.initState();
+    _applyPrefill();
     _calculate();
+  }
+
+  void _applyPrefill() {
+    final p = widget.prefill;
+    if (p == null) return;
+    if (p['type'] == 'pkwt') {
+      _contractType = ContractType.pkwt;
+    } else if (p['type'] == 'pkwtt') {
+      _contractType = ContractType.pkwtt;
+    }
+    final salary = p['salary'];
+    if (salary is num && salary > 0) {
+      _salaryController.text = salary.round().toString();
+    }
+    final years = p['years'] is num ? (p['years'] as num).toInt() : 0;
+    final months = p['months'] is num ? (p['months'] as num).toInt() : 0;
+    if (years > 0 || months > 0) {
+      _endDate = DateTime.now();
+      _startDate = _endDate.subtract(Duration(days: years * 365 + months * 30));
+    }
   }
 
   @override

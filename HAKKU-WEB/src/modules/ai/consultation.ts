@@ -1,12 +1,14 @@
 import { CaseCategory, UrgencyLevel } from "../intake/types";
 import { VERIFIED_LEGAL_CORPUS } from "../legal/corpus";
 import { analyzeUserStory } from "../intake/analyzer";
+import type { AgentActionCard } from "./actions";
 
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant" | "system";
   content: string;
   timestamp: string;
+  actions?: AgentActionCard[];
 }
 
 export interface ConsultationAssessment {
@@ -25,6 +27,7 @@ export interface ConsultationAssessment {
 export interface ConsultationResponse {
   reply: string;
   assessment: ConsultationAssessment;
+  actions?: AgentActionCard[];
   turnInfo?: {
     currentTurn: number;
     maxTurns: number;

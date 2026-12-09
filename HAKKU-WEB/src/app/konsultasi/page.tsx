@@ -32,6 +32,7 @@ import {
 } from "@/modules/ai/consultation";
 import { triggerConfetti } from "@/lib/confetti";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import { AgentActionCards } from "@/components/consultation/AgentActionCards";
 
 const DEFAULT_TACTICAL_CHIPS = [
   "Bagaimana jika perusahaan menolak perundingan bipartit?",
@@ -291,6 +292,7 @@ export default function KonsultasiPage() {
             id: `assistant-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
             role: "assistant",
             content: json.data.reply,
+            actions: Array.isArray(json.data.actions) ? json.data.actions : undefined,
             timestamp: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
           };
           setMessages((current) => [...current, assistantMsg]);
@@ -645,6 +647,13 @@ export default function KonsultasiPage() {
                     <div className="whitespace-pre-wrap font-sans">
                       {m.content}
                     </div>
+                    {isAssistant && m.actions && m.actions.length > 0 && (
+                      <AgentActionCards
+                        actions={m.actions}
+                        onSaveCaseProposal={() => handleSaveToCase()}
+                        isCaseSaved={isSaved}
+                      />
+                    )}
                     <div
                       className={`text-[10px] mt-1.5 flex items-center justify-end gap-1 ${
                         isAssistant ? "text-brand-muted" : "text-white/80"

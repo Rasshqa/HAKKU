@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import {
   FileWarning,
@@ -67,6 +67,34 @@ export function ContractScannerWorkspace() {
   );
   const [auditResult, setAuditResult] =
     useState<ContractAuditResult>(initialResult);
+
+  // Auto-prefill cuplikan kontrak dari Agentic Hakki
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const raw = sessionStorage.getItem("hakku_prefill_analyze_contract");
+      if (!raw) return;
+      sessionStorage.removeItem("hakku_prefill_analyze_contract");
+      const parsed = JSON.parse(raw) as {
+        domain?: ContractDomainType;
+        text?: string;
+      };
+      const nextDomain: ContractDomainType =
+        parsed.domain &&
+        (parsed.domain === "pkwt_labor" ||
+          parsed.domain === "tenancy_lease" ||
+          parsed.domain === "loan_service")
+          ? parsed.domain
+          : "pkwt_labor";
+      if (parsed.text && parsed.text.trim().length >= 20) {
+        setSelectedDomain(nextDomain);
+        setContractText(parsed.text.trim());
+        setAuditResult(analyzeContractClauses(nextDomain, parsed.text.trim()));
+      }
+    } catch {
+      // ignore malformed prefill
+    }
+  }, []);
 
   const handleDomainSwitch = (domain: ContractDomainType) => {
     setSelectedDomain(domain);

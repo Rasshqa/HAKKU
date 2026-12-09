@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import '../../core/constants/api_endpoints.dart';
 import '../../core/storage/local_storage.dart';
 import '../legal/legal_corpus.dart';
+import 'agent_action.dart';
 
 /// Role pesan chat konsultasi hukum
 enum ChatRole {
@@ -30,6 +31,7 @@ class ConsultationMessage {
   final DateTime timestamp;
   final List<String>? citedArticles;
   final String? suggestedAction;
+  final List<AgentActionCard> actions;
 
   ConsultationMessage({
     required this.role,
@@ -37,6 +39,7 @@ class ConsultationMessage {
     DateTime? timestamp,
     this.citedArticles,
     this.suggestedAction,
+    this.actions = const [],
   }) : timestamp = timestamp ?? DateTime.now();
 
   bool get isUser => role == ChatRole.user;
@@ -84,6 +87,7 @@ PANTANGAN:
     required List<ConsultationMessage> history,
     required String currentMessage,
     void Function(String status)? onStatusUpdate,
+    void Function(List<AgentActionCard> actions)? onActionsReceived,
     CancelToken? cancelToken,
   }) async* {
     final apiKey = LocalStorage.getGeminiApiKey();
@@ -95,15 +99,19 @@ PANTANGAN:
     // 1. Prioritas Utama: Hubungkan ke HAKKU Cloud AI Brain (9router Eris-Kiro -> fallback Gemini)
     if (modelName != 'offline-engine') {
       onStatusUpdate?.call('Menghubungkan ke Hakki AI Cloud (PII tersamar)...');
-      final cloudReply = await _fetchFromHakkuCloud(
+      final cloudResult = await _fetchFromHakkuCloud(
         history: history,
         currentMessage: currentMessage,
         cancelToken: cancelToken,
       );
 
-      if (cloudReply != null && cloudReply.trim().isNotEmpty) {
+      if (cloudResult != null && cloudResult.reply.trim().isNotEmpty) {
+        if (cloudResult.actions.isNotEmpty) {
+          onActionsReceived?.call(cloudResult.actions);
+        }
         onStatusUpdate?.call('Menyusun jawaban hukum...');
-        yield* _emitWordStream(cloudReply.trim(), cancelToken: cancelToken);
+        yield* _emitWordStream(cloudResult.reply.trim(),
+            cancelToken: cancelToken);
         return;
       }
     }
@@ -142,6 +150,10 @@ PANTANGAN:
 
     onStatusUpdate?.call('Menyusun telaah & rekomendasi taktis...');
     final fullResponse = _generateLegalAnalysis(currentMessage, history);
+    final offlineActions = AgentActionCard.buildOfflineFallback(currentMessage);
+    if (offlineActions.isNotEmpty) {
+      onActionsReceived?.call(offlineActions);
+    }
 
     yield* _emitWordStream(fullResponse, cancelToken: cancelToken);
   }
@@ -170,7 +182,8 @@ PANTANGAN:
   }
 
   /// Panggilan ke HAKKU Cloud AI Backend (/api/consultation/chat -> 9router Eris-Kiro -> Gemini)
-  static Future<String?> _fetchFromHakkuCloud({
+  static Future<({String reply, List<AgentActionCard> actions})?>
+      _fetchFromHakkuCloud({
     required List<ConsultationMessage> history,
     required String currentMessage,
     CancelToken? cancelToken,
@@ -218,8 +231,19 @@ PANTANGAN:
       final payload = data['data'];
       if (payload is Map<String, dynamic>) {
         final reply = payload['reply'];
+        final rawActions = payload['actions'];
+        final parsedActions = <AgentActionCard>[];
+        if (rawActions is List) {
+          for (final item in rawActions) {
+            if (item is Map) {
+              parsedActions.add(
+                AgentActionCard.fromJson(Map<String, dynamic>.from(item)),
+              );
+            }
+          }
+        }
         if (reply is String && reply.trim().isNotEmpty) {
-          return reply.trim();
+          return (reply: reply.trim(), actions: parsedActions);
         }
       }
       return null;

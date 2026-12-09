@@ -63,6 +63,36 @@ export function CompensationCalculator({
 
   const [copied, setCopied] = useState(false);
 
+  // Auto-prefill dari Agentic Hakki (query params / sessionStorage) saat dibuka lewat kartu chat
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const qType = sp.get("type");
+    const qReason = sp.get("reason");
+    const qSalary = Number(sp.get("salary"));
+    const qYears = Number(sp.get("years"));
+    const qMonths = Number(sp.get("months"));
+
+    if (qType === "pkwt" || qType === "pkwtt") {
+      setEmploymentType(qType);
+    }
+    if (
+      qReason &&
+      TERMINATION_REASONS.some((r) => r.id === qReason)
+    ) {
+      setTerminationReason(qReason as TerminationReason);
+    }
+    if (Number.isFinite(qSalary) && qSalary > 0) {
+      setMonthlySalary(Math.round(qSalary));
+    }
+    if (Number.isFinite(qYears) && qYears >= 0 && sp.has("years")) {
+      setYearsOfService(Math.floor(qYears));
+    }
+    if (Number.isFinite(qMonths) && qMonths >= 0 && sp.has("months")) {
+      setMonthsOfService(Math.min(11, Math.floor(qMonths)));
+    }
+  }, []);
+
   // Sync date range to years/months
   const handleDateChange = (start: string, end: string) => {
     setStartDateStr(start);
