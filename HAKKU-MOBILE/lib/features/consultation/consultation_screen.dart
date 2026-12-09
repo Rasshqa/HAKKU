@@ -6,6 +6,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/storage/local_storage.dart';
 import '../../domain/ai/ai_legal_service.dart';
 
 class ConsultationScreen extends StatefulWidget {
@@ -19,6 +20,8 @@ class ConsultationScreen extends StatefulWidget {
 class _ConsultationScreenState extends State<ConsultationScreen> {
   final _msgController = TextEditingController();
   final _scrollController = ScrollController();
+  late String _sessionId;
+  bool _isSessionSaved = false;
   final List<ConsultationMessage> _messages = [
     ConsultationMessage(
       role: ChatRole.assistant,
@@ -35,12 +38,217 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
   @override
   void initState() {
     super.initState();
+    // Selalu mulai sesi baru saat aplikasi dibuka ulang
+    _sessionId = 'sess_${DateTime.now().millisecondsSinceEpoch}';
     if (widget.initialMessage != null &&
         widget.initialMessage!.trim().isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _sendMessage(widget.initialMessage!.trim());
       });
     }
+  }
+
+  void _startNewSession() {
+    _cancelToken?.cancel();
+    _streamSub?.cancel();
+    setState(() {
+      _sessionId = 'sess_${DateTime.now().millisecondsSinceEpoch}';
+      _isSessionSaved = false;
+      _isGenerating = false;
+      _currentThinkingStatus = '';
+      _messages
+        ..clear()
+        ..add(
+          ConsultationMessage(
+            role: ChatRole.assistant,
+            content:
+                'Halo, saya Hakki. Ceritakan masalah hukum Anda, saya bantu cek dasar pasal JDIH dan langkah penyelesaiannya.',
+          ),
+        );
+    });
+  }
+
+  Future<void> _saveCurrentSession() async {
+    final userMessages =
+        _messages.where((m) => m.role == ChatRole.user).toList();
+    if (userMessages.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          duration: Duration(seconds: 3),
+          showCloseIcon: true,
+          content: Text('Mulai percakapan dulu sebelum menyimpan sesi.'),
+        ),
+      );
+      return;
+    }
+
+    final firstPrompt = userMessages.first.content.trim();
+    final title = firstPrompt.length > 52
+        ? '${firstPrompt.substring(0, 52)}...'
+        : firstPrompt;
+
+    await LocalStorage.saveConsultationSession({
+      'id': _sessionId,
+      'title': title,
+      'savedAt': DateTime.now().toIso8601String(),
+      'messages': _messages
+          .map((m) => {
+                'role': m.role == ChatRole.user ? 'user' : 'assistant',
+                'content': m.content,
+              })
+          .toList(),
+    });
+
+    if (!mounted) return;
+    HapticFeedback.mediumImpact();
+    setState(() => _isSessionSaved = true);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        duration: Duration(seconds: 3),
+        showCloseIcon: true,
+        content: Text('Sesi wawancara tersimpan. Buka kapan saja di Riwayat.'),
+      ),
+    );
+  }
+
+  void _loadSavedSession(Map<String, dynamic> session) {
+    final rawMsgs = (session['messages'] as List<dynamic>? ?? [])
+        .whereType<Map>()
+        .map((m) => ConsultationMessage(
+              role: m['role'] == 'user' ? ChatRole.user : ChatRole.assistant,
+              content: (m['content'] ?? '').toString(),
+            ))
+        .toList();
+    if (rawMsgs.isEmpty) return;
+
+    setState(() {
+      _sessionId = (session['id'] ?? _sessionId).toString();
+      _isSessionSaved = true;
+      _messages
+        ..clear()
+        ..addAll(rawMsgs);
+    });
+    _scrollToBottom();
+  }
+
+  void _showSavedSessionsModal() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) {
+          final saved = LocalStorage.getSavedConsultations();
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: HakkuColors.border,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Riwayat Wawancara Tersimpan',
+                        style: TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.bold),
+                      ),
+                      TextButton.icon(
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          _startNewSession();
+                        },
+                        icon: const Icon(Icons.add, size: 16),
+                        label: const Text('Sesi Baru'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  if (saved.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 20),
+                      child: Center(
+                        child: Text(
+                          'Belum ada sesi wawancara yang disimpan.',
+                          style: TextStyle(
+                              fontSize: 13, color: HakkuColors.textMuted),
+                        ),
+                      ),
+                    )
+                  else
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 360),
+                      child: ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: saved.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        itemBuilder: (_, idx) {
+                          final s = saved[idx];
+                          final id = (s['id'] ?? '').toString();
+                          final title = (s['title'] ?? 'Wawancara').toString();
+                          final count =
+                              (s['messages'] as List<dynamic>? ?? []).length;
+                          return Container(
+                            decoration: BoxDecoration(
+                              color: HakkuColors.background,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: HakkuColors.border),
+                            ),
+                            child: ListTile(
+                              dense: true,
+                              title: Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 13, fontWeight: FontWeight.bold),
+                              ),
+                              subtitle: Text(
+                                '$count pesan tersimpan',
+                                style: const TextStyle(
+                                    fontSize: 11,
+                                    color: HakkuColors.textMuted),
+                              ),
+                              onTap: () {
+                                Navigator.pop(ctx);
+                                _loadSavedSession(s);
+                              },
+                              trailing: IconButton(
+                                icon: const Icon(Icons.delete_outline,
+                                    size: 18, color: HakkuColors.danger),
+                                onPressed: () async {
+                                  await LocalStorage.deleteConsultationSession(
+                                      id);
+                                  setModalState(() {});
+                                },
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   @override
@@ -212,6 +420,21 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
           ],
         ),
         actions: [
+          IconButton(
+            icon: Icon(
+              _isSessionSaved
+                  ? Icons.bookmark_added
+                  : Icons.bookmark_add_outlined,
+              color: HakkuColors.primary,
+            ),
+            tooltip: 'Simpan Sesi Wawancara',
+            onPressed: _saveCurrentSession,
+          ),
+          IconButton(
+            icon: const Icon(Icons.history, color: HakkuColors.primary),
+            tooltip: 'Riwayat Sesi Tersimpan',
+            onPressed: _showSavedSessionsModal,
+          ),
           IconButton(
             icon: const Icon(Icons.warning_amber_rounded,
                 color: HakkuColors.danger),

@@ -16,6 +16,11 @@ import {
   FolderPlus,
   Clock,
   ChevronRight,
+  Bookmark,
+  History,
+  Trash2,
+  Plus,
+  X,
 } from "lucide-react";
 import { HakkiDuoInteractive } from "@/components/mascot/HakkiDuoInteractive";
 import {
@@ -49,7 +54,22 @@ Ceritakan apa yang terjadi: siapa pihak yang terlibat, apa yang disepakati, dan 
   },
 ];
 
+interface SavedConsultationSession {
+  id: string;
+  title: string;
+  savedAt: string;
+  messages: ChatMessage[];
+  assessment: ConsultationAssessment | null;
+}
+
+const SAVED_SESSIONS_KEY = "hakku_saved_consultations_v1";
+
 export default function KonsultasiPage() {
+  // Selalu mulai sesi baru setiap kali halaman/tab dibuka ulang
+  const [sessionId, setSessionId] = useState<string>(() => `sess_${Date.now()}`);
+  const [savedSessions, setSavedSessions] = useState<SavedConsultationSession[]>([]);
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [sessionToast, setSessionToast] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
   const [inputText, setInputText] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -88,6 +108,85 @@ export default function KonsultasiPage() {
   const isSendingRef = useRef(false);
   const chatScrollContainerRef = useRef<HTMLDivElement>(null);
   const typingTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Muat daftar riwayat tersimpan (tanpa memulihkan otomatis — selalu mulai sesi baru)
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(SAVED_SESSIONS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as SavedConsultationSession[];
+        if (Array.isArray(parsed)) setSavedSessions(parsed);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const showTimedToast = useCallback((msg: string) => {
+    setSessionToast(msg);
+    setTimeout(() => setSessionToast(null), 3000);
+  }, []);
+
+  const handleSaveSession = useCallback(() => {
+    const userMsgs = messages.filter((m) => m.role === "user");
+    if (userMsgs.length === 0) {
+      showTimedToast("Mulai percakapan dulu sebelum menyimpan sesi.");
+      return;
+    }
+    const first = userMsgs[0].content.trim();
+    const title = first.length > 56 ? `${first.slice(0, 56)}...` : first;
+    const entry: SavedConsultationSession = {
+      id: sessionId,
+      title,
+      savedAt: new Date().toLocaleString("id-ID", {
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      messages,
+      assessment,
+    };
+    setSavedSessions((prev) => {
+      const next = [entry, ...prev.filter((s) => s.id !== sessionId)].slice(0, 30);
+      try {
+        localStorage.setItem(SAVED_SESSIONS_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+    showTimedToast("Sesi wawancara disimpan. Buka kapan saja di Riwayat.");
+  }, [messages, assessment, sessionId, showTimedToast]);
+
+  const handleLoadSession = useCallback((s: SavedConsultationSession) => {
+    setSessionId(s.id);
+    setMessages(s.messages);
+    setAssessment(s.assessment);
+    setShowHistoryModal(false);
+    showTimedToast("Sesi wawancara dibuka kembali.");
+  }, [showTimedToast]);
+
+  const handleDeleteSession = useCallback((id: string) => {
+    setSavedSessions((prev) => {
+      const next = prev.filter((s) => s.id !== id);
+      try {
+        localStorage.setItem(SAVED_SESSIONS_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const handleStartFreshSession = useCallback(() => {
+    setSessionId(`sess_${Date.now()}`);
+    setMessages(INITIAL_MESSAGES);
+    setAssessment(null);
+    setIsSaved(false);
+    setSavedCaseCode("");
+    setShowHistoryModal(false);
+  }, []);
 
   // Keep messagesRef in sync with messages state without triggering re-renders
   useEffect(() => {
@@ -439,10 +538,30 @@ export default function KonsultasiPage() {
 
               <button
                 type="button"
+                onClick={handleSaveSession}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#1B365D]/30 bg-[#E8EEF5] text-[#1B365D] hover:bg-[#dce6f2] text-xs font-bold transition-colors min-touch-target"
+                title="Simpan Sesi Wawancara"
+              >
+                <Bookmark className="w-3.5 h-3.5" />
+                <span>Simpan Sesi</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowHistoryModal(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-bold transition-colors min-touch-target"
+                title="Buka Riwayat Sesi Tersimpan"
+              >
+                <History className="w-3.5 h-3.5" />
+                <span>Riwayat ({savedSessions.length})</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setShowResetConfirmModal(true)}
                 className="p-2 text-brand-muted hover:text-brand-text hover:bg-gray-100 rounded-lg transition-colors border border-transparent hover:border-brand-border min-touch-target"
-                title="Reset Sesi Wawancara"
-                aria-label="Reset Sesi Wawancara"
+                title="Mulai Sesi Baru"
+                aria-label="Mulai Sesi Baru"
               >
                 <RotateCcw className="w-4 h-4" />
               </button>
@@ -950,10 +1069,112 @@ export default function KonsultasiPage() {
         variant="primary"
         onConfirm={() => {
           handleResetChat();
+          setSessionId(`sess_${Date.now()}`);
           setShowResetConfirmModal(false);
         }}
         onCancel={() => setShowResetConfirmModal(false)}
       />
+
+      {/* Modal Riwayat Sesi Wawancara Tersimpan */}
+      {showHistoryModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Riwayat Sesi Wawancara"
+          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-xl max-w-lg w-full max-h-[80vh] flex flex-col overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <History className="w-4 h-4 text-[#1B365D]" />
+                <h2 className="text-sm font-extrabold text-slate-900">
+                  Riwayat Wawancara Tersimpan
+                </h2>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleStartFreshSession}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1B365D] text-white text-xs font-bold hover:bg-[#13294B]"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Sesi Baru</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowHistoryModal(false)}
+                  aria-label="Tutup riwayat"
+                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="p-4 overflow-y-auto space-y-2.5">
+              {savedSessions.length === 0 ? (
+                <p className="text-xs text-slate-500 text-center py-8">
+                  Belum ada sesi wawancara yang disimpan. Klik <strong>Simpan Sesi</strong> untuk menyimpan obrolan saat ini.
+                </p>
+              ) : (
+                savedSessions.map((s) => (
+                  <div
+                    key={s.id}
+                    className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleLoadSession(s)}
+                      className="flex-1 min-w-0 text-left"
+                    >
+                      <p className="text-xs font-bold text-slate-900 truncate">
+                        {s.title}
+                      </p>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        {s.savedAt} · {s.messages.length} pesan
+                      </p>
+                    </button>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleLoadSession(s)}
+                        className="px-2.5 py-1.5 rounded-lg bg-[#E8EEF5] text-[#1B365D] text-xs font-bold hover:bg-[#dce6f2]"
+                      >
+                        Buka
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSession(s.id)}
+                        aria-label="Hapus sesi"
+                        className="p-1.5 rounded-lg text-red-600 hover:bg-red-50"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Toast 3 Detik */}
+      {sessionToast && (
+        <div
+          role="status"
+          className="fixed bottom-4 right-4 z-50 bg-[#1B365D] text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 animate-slide-up-fade"
+        >
+          <span>{sessionToast}</span>
+          <button
+            type="button"
+            onClick={() => setSessionToast(null)}
+            aria-label="Tutup notifikasi"
+            className="text-white/75 hover:text-white"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

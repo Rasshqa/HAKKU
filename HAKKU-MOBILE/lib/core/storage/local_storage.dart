@@ -359,4 +359,36 @@ class LocalStorage {
       }
     }
   }
+
+  // ── Saved Consultation Sessions (Terenkripsi AES-256) ──────────────
+
+  static List<Map<String, dynamic>> getSavedConsultations() {
+    final raw = _settingsBox?.get('saved_consultations') as String?;
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final decoded = jsonDecode(raw) as List<dynamic>;
+      return decoded
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  static Future<void> saveConsultationSession(
+      Map<String, dynamic> session) async {
+    final list = getSavedConsultations();
+    final id = session['id'] as String? ?? '';
+    list.removeWhere((item) => item['id'] == id);
+    list.insert(0, session);
+    final trimmed = list.take(30).toList();
+    await _settingsBox?.put('saved_consultations', jsonEncode(trimmed));
+  }
+
+  static Future<void> deleteConsultationSession(String id) async {
+    final list = getSavedConsultations();
+    list.removeWhere((item) => item['id'] == id);
+    await _settingsBox?.put('saved_consultations', jsonEncode(list));
+  }
 }
