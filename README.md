@@ -95,6 +95,18 @@ Seluruh fitur inti HAKKU dibangun setara antara **Web** dan **Mobile**, ditambah
 
 ---
 
+## Tangkapan Layar Aplikasi Mobile (Android & iOS)
+
+| Beranda & Hakki si Kancil | Tanya Hakki (Agentic AI) | Pusat Perangkat Hukum |
+| :---: | :---: | :---: |
+| <img src="./docs/screenshots/mobile-beranda.png" width="240" alt="Beranda HAKKU Mobile" /> | <img src="./docs/screenshots/mobile-konsultasi.png" width="240" alt="Tanya Hakki Mobile" /> | <img src="./docs/screenshots/mobile-perangkat.png" width="240" alt="Perangkat Hukum Mobile" /> |
+
+| Kalkulator Pesangon PP 35/2021 | Draf Surat Formil (Pratinjau A4) | Direktori Bantuan Hukum (LBH) |
+| :---: | :---: | :---: |
+| <img src="./docs/screenshots/mobile-kalkulator.png" width="240" alt="Kalkulator Pesangon Mobile" /> | <img src="./docs/screenshots/mobile-dokumen.png" width="240" alt="Draf Surat A4 Mobile" /> | <img src="./docs/screenshots/mobile-rujukan.png" width="240" alt="Direktori LBH Mobile" /> |
+
+---
+
 ## Arsitektur Sistem & Struktur Monorepo
 
 ```mermaid
