@@ -10,6 +10,7 @@ import '../../core/storage/local_storage.dart';
 import '../../domain/ai/agent_action.dart';
 import '../../domain/ai/ai_legal_service.dart';
 import 'widgets/agent_action_card_widget.dart';
+import 'widgets/agent_workflow_widget.dart';
 
 class ConsultationScreen extends StatefulWidget {
   final String? initialMessage;
@@ -318,6 +319,8 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
     int assistantIndex = -1;
     bool hasAddedAssistant = false;
     List<AgentActionCard> pendingActions = const [];
+    AgentPlan? pendingPlan;
+    List<AgentApprovalGate> pendingGates = const [];
 
     try {
       final stream = AiLegalService.streamReply(
@@ -341,6 +344,26 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                 role: ChatRole.assistant,
                 content: _messages[assistantIndex].content,
                 actions: pendingActions,
+                agentPlan: pendingPlan,
+                approvalGates: pendingGates,
+              );
+            });
+          }
+        },
+        onWorkflowReceived: (plan, gates) {
+          pendingPlan = plan;
+          pendingGates = gates;
+          if (mounted &&
+              hasAddedAssistant &&
+              assistantIndex >= 0 &&
+              assistantIndex < _messages.length) {
+            setState(() {
+              _messages[assistantIndex] = ConsultationMessage(
+                role: ChatRole.assistant,
+                content: _messages[assistantIndex].content,
+                actions: pendingActions,
+                agentPlan: pendingPlan,
+                approvalGates: pendingGates,
               );
             });
           }
@@ -362,6 +385,8 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
                 role: ChatRole.assistant,
                 content: partialText,
                 actions: pendingActions,
+                agentPlan: pendingPlan,
+                approvalGates: pendingGates,
               );
             }
           });
@@ -658,6 +683,14 @@ class _ChatBubble extends StatelessWidget {
                           context.go('/kasus');
                         },
                       ),
+                    ),
+                  if (!isUser &&
+                      !isStreaming &&
+                      (message.agentPlan != null ||
+                          message.approvalGates.isNotEmpty))
+                    AgentWorkflowWidget(
+                      plan: message.agentPlan,
+                      approvalGates: message.approvalGates,
                     ),
                 ],
               ),

@@ -11,8 +11,9 @@ class ApiEndpoints {
   // Intake & Analysis
   static const String intakeAnalyze = '/api/intake/analyze';
 
-  // Consultation
+  // Consultation & Agentic Execution
   static const String consultationChat = '/api/consultation/chat';
+  static const String agentExecute = '/api/agent/execute';
 
   // Contract Scanner
   static const String contractAnalyze = '/api/contract/analyze';

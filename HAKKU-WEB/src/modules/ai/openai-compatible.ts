@@ -8,9 +8,30 @@ import { scrubPiiForLlm, wrapUserInputForPrompt } from "./privacy";
 export const DEFAULT_NINE_ROUTER_BASE_URL = "https://ai.hakku.biz.id/v1";
 export const DEFAULT_NINE_ROUTER_MODEL = "Eris-Kiro";
 
+export interface OpenAIToolCall {
+  id: string;
+  type: "function";
+  function: {
+    name: string;
+    arguments: string;
+  };
+}
+
+export interface OpenAIToolDefinition {
+  type: "function";
+  function: {
+    name: string;
+    description: string;
+    parameters: Record<string, unknown>;
+  };
+}
+
 export interface OpenAIChatMessage {
-  role: "system" | "user" | "assistant";
-  content: string;
+  role: "system" | "user" | "assistant" | "tool";
+  content: string | null;
+  tool_calls?: OpenAIToolCall[];
+  tool_call_id?: string;
+  name?: string;
 }
 
 export interface OpenAICompatibleChatOptions {
@@ -22,6 +43,13 @@ export interface OpenAICompatibleChatOptions {
   maxTokens?: number;
   jsonMode?: boolean;
   timeoutMs?: number;
+  tools?: OpenAIToolDefinition[];
+  toolChoice?: "auto" | "none";
+}
+
+export interface OpenAICompatibleAgentResult {
+  content: string | null;
+  toolCalls: OpenAIToolCall[];
 }
 
 export function normalizeOpenAIBaseUrl(rawBaseUrl?: string): string {
@@ -60,9 +88,9 @@ export function extractJsonFromLlmOutput(rawText: string): string {
   return trimmed;
 }
 
-export async function callOpenAICompatibleChat(
+export async function callOpenAICompatibleWithTools(
   options: OpenAICompatibleChatOptions
-): Promise<string | null> {
+): Promise<OpenAICompatibleAgentResult | null> {
   const baseUrl = normalizeOpenAIBaseUrl(options.baseUrl);
   const endpoint = `${baseUrl}/chat/completions`;
   const timeoutMs = options.timeoutMs ?? 35000;
@@ -92,6 +120,11 @@ export async function callOpenAICompatibleChat(
     payload.response_format = { type: "json_object" };
   }
 
+  if (options.tools && options.tools.length > 0) {
+    payload.tools = options.tools;
+    payload.tool_choice = options.toolChoice ?? "auto";
+  }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -115,25 +148,40 @@ export async function callOpenAICompatibleChat(
     const data = (await res.json()) as {
       choices?: Array<{
         message?: {
-          content?: string | Array<{ type?: string; text?: string }>;
+          content?: string | Array<{ type?: string; text?: string }> | null;
+          tool_calls?: OpenAIToolCall[];
         };
       }>;
     };
 
-    const content = data?.choices?.[0]?.message?.content;
-    if (typeof content === "string" && content.trim().length > 0) {
-      return content.trim();
-    }
+    const msg = data?.choices?.[0]?.message;
+    if (!msg) return null;
 
-    if (Array.isArray(content)) {
-      const joined = content
+    let textContent: string | null = null;
+    if (typeof msg.content === "string" && msg.content.trim().length > 0) {
+      textContent = msg.content.trim();
+    } else if (Array.isArray(msg.content)) {
+      const joined = msg.content
         .map((part) => (typeof part?.text === "string" ? part.text : ""))
         .join("")
         .trim();
-      return joined.length > 0 ? joined : null;
+      textContent = joined.length > 0 ? joined : null;
     }
 
-    return null;
+    const toolCalls = Array.isArray(msg.tool_calls)
+      ? msg.tool_calls.filter(
+          (tc) => tc && tc.function && typeof tc.function.name === "string"
+        )
+      : [];
+
+    if (!textContent && toolCalls.length === 0) {
+      return null;
+    }
+
+    return {
+      content: textContent,
+      toolCalls,
+    };
   } catch (err: unknown) {
     console.warn(
       "[HAKKU 9router] Request failed:",
@@ -143,6 +191,13 @@ export async function callOpenAICompatibleChat(
   } finally {
     clearTimeout(timer);
   }
+}
+
+export async function callOpenAICompatibleChat(
+  options: OpenAICompatibleChatOptions
+): Promise<string | null> {
+  const result = await callOpenAICompatibleWithTools(options);
+  return result?.content ?? null;
 }
 
 export class OpenAICompatibleAIProvider implements AIProvider {

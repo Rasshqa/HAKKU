@@ -32,6 +32,8 @@ class ConsultationMessage {
   final List<String>? citedArticles;
   final String? suggestedAction;
   final List<AgentActionCard> actions;
+  final AgentPlan? agentPlan;
+  final List<AgentApprovalGate> approvalGates;
 
   ConsultationMessage({
     required this.role,
@@ -40,6 +42,8 @@ class ConsultationMessage {
     this.citedArticles,
     this.suggestedAction,
     this.actions = const [],
+    this.agentPlan,
+    this.approvalGates = const [],
   }) : timestamp = timestamp ?? DateTime.now();
 
   bool get isUser => role == ChatRole.user;
@@ -88,6 +92,8 @@ PANTANGAN:
     required String currentMessage,
     void Function(String status)? onStatusUpdate,
     void Function(List<AgentActionCard> actions)? onActionsReceived,
+    void Function(AgentPlan? plan, List<AgentApprovalGate> gates)?
+        onWorkflowReceived,
     CancelToken? cancelToken,
   }) async* {
     final apiKey = LocalStorage.getGeminiApiKey();
@@ -108,6 +114,13 @@ PANTANGAN:
       if (cloudResult != null && cloudResult.reply.trim().isNotEmpty) {
         if (cloudResult.actions.isNotEmpty) {
           onActionsReceived?.call(cloudResult.actions);
+        }
+        if (cloudResult.agentPlan != null ||
+            cloudResult.approvalGates.isNotEmpty) {
+          onWorkflowReceived?.call(
+            cloudResult.agentPlan,
+            cloudResult.approvalGates,
+          );
         }
         onStatusUpdate?.call('Menyusun jawaban hukum...');
         yield* _emitWordStream(cloudResult.reply.trim(),
@@ -182,8 +195,13 @@ PANTANGAN:
   }
 
   /// Panggilan ke HAKKU Cloud AI Backend (/api/consultation/chat -> 9router Eris-Kiro -> Gemini)
-  static Future<({String reply, List<AgentActionCard> actions})?>
-      _fetchFromHakkuCloud({
+  static Future<
+      ({
+        String reply,
+        List<AgentActionCard> actions,
+        AgentPlan? agentPlan,
+        List<AgentApprovalGate> approvalGates,
+      })?> _fetchFromHakkuCloud({
     required List<ConsultationMessage> history,
     required String currentMessage,
     CancelToken? cancelToken,
@@ -242,9 +260,72 @@ PANTANGAN:
             }
           }
         }
-        if (reply is String && reply.trim().isNotEmpty) {
-          return (reply: reply.trim(), actions: parsedActions);
+
+        AgentPlan? parsedPlan;
+        final rawPlan = payload['agentPlan'];
+        if (rawPlan is Map) {
+          parsedPlan = AgentPlan.fromJson(Map<String, dynamic>.from(rawPlan));
         }
+
+        final parsedGates = <AgentApprovalGate>[];
+        final rawGates = payload['approvalGates'];
+        if (rawGates is List) {
+          for (final item in rawGates) {
+            if (item is Map) {
+              parsedGates.add(
+                AgentApprovalGate.fromJson(Map<String, dynamic>.from(item)),
+              );
+            }
+          }
+        }
+
+        if (reply is String && reply.trim().isNotEmpty) {
+          return (
+            reply: reply.trim(),
+            actions: parsedActions,
+            agentPlan: parsedPlan,
+            approvalGates: parsedGates,
+          );
+        }
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Mengeksekusi keputusan Human-in-the-Loop (approve/reject) ke backend /api/agent/execute
+  static Future<Map<String, dynamic>?> executeApprovedAction({
+    required String gateId,
+    required String decision, // 'approve' | 'reject'
+    required String toolName,
+    required Map<String, dynamic> payload,
+  }) async {
+    final token = LocalStorage.getGoogleIdToken();
+    final dio = Dio(BaseOptions(
+      baseUrl: ApiEndpoints.baseUrl,
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 20),
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+      },
+    ));
+
+    try {
+      final response = await dio.post<Map<String, dynamic>>(
+        ApiEndpoints.agentExecute,
+        data: {
+          'gateId': gateId,
+          'decision': decision,
+          'toolName': toolName,
+          'payload': payload,
+        },
+      );
+      final data = response.data;
+      if (data != null && data['success'] == true && data['data'] is Map) {
+        return Map<String, dynamic>.from(data['data'] as Map);
       }
       return null;
     } catch (_) {

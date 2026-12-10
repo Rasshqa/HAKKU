@@ -18,7 +18,7 @@ import {
 } from "@/lib/ai-guard";
 import { getServerSessionUser } from "@/lib/auth/server";
 import { resolveActiveAIConfig } from "@/modules/ai/factory";
-import { callOpenAICompatibleChat } from "@/modules/ai/openai-compatible";
+import { OpenAIChatMessage } from "@/modules/ai/openai-compatible";
 import {
   scrubPiiForLlm,
   verifyCitationsAgainstCorpus,
@@ -31,10 +31,9 @@ import {
 } from "@/lib/security";
 import {
   AGENT_ACTIONS_PROMPT_INSTRUCTION,
-  executeAgentIntents,
-  extractActionIntentsFromReply,
   UserCaseBrief,
 } from "@/modules/ai/actions";
+import { runHakkiAgentOrchestrator } from "@/modules/ai/agent-orchestrator";
 import { getCaseRepository } from "@/modules/db/repository";
 
 const ChatRequestSchema = z.object({
@@ -231,107 +230,95 @@ KONTEKS PERKARA SAAT INI (DATA TERVERIFIKASI SISTEM):
 KORPUS PASAL RESMI TERVERIFIKASI (GUNAKAN SEBAGAI RUJUKAN UTAMA):
 ${verifiedArticlesBlock}${turnInstruction}`;
 
-    if (aiConfig.provider === "9router" && apiKey && apiKey !== "your_api_key_here") {
-      try {
-        const openAiMessages = [
-          { role: "system" as const, content: systemWithMode },
-          ...contextMessages.map((m, idx) => {
-            const isRecent = idx >= contextMessages.length - 2;
-            const compactContent = compressChatMessageForLlm(m.content, isRecent);
-            if (m.role === "assistant") {
-              return { role: "assistant" as const, content: compactContent };
-            }
-            const { scrubbed, redactedCount } = scrubPiiForLlm(compactContent);
-            piiRedactedCount += redactedCount;
-            return {
-              role: "user" as const,
-              content: wrapUserInputForPrompt("pesan_warga", scrubbed),
-            };
-          }),
-        ];
-
-        const reply = await callOpenAICompatibleChat({
-          baseUrl: aiConfig.baseUrl,
-          apiKey,
-          model,
-          messages: openAiMessages,
-          temperature: 0.3,
-          maxTokens: AI_BUDGET_LIMITS.maxOutputTokens.chat,
-        });
-
-        if (reply) {
-          aiReplyText = reply;
+    const openAiMessages: OpenAIChatMessage[] = [
+      { role: "system", content: systemWithMode },
+      ...contextMessages.map((m, idx) => {
+        const isRecent = idx >= contextMessages.length - 2;
+        const compactContent = compressChatMessageForLlm(m.content, isRecent);
+        if (m.role === "assistant") {
+          return { role: "assistant" as const, content: compactContent };
         }
-      } catch (err) {
-        console.warn("[HAKKU AI] Gagal memanggil 9router, mencoba fallback Gemini/lokal:", err);
-      }
-    }
+        const { scrubbed, redactedCount } = scrubPiiForLlm(compactContent);
+        piiRedactedCount += redactedCount;
+        return {
+          role: "user" as const,
+          content: wrapUserInputForPrompt("pesan_warga", scrubbed),
+        };
+      }),
+    ];
 
     const geminiKeyToUse =
       aiConfig.provider === "gemini" ? apiKey : aiConfig.geminiFallbackApiKey;
     const geminiModelToUse =
       aiConfig.provider === "gemini" ? model : aiConfig.geminiFallbackModelName;
 
-    if (!aiReplyText && geminiKeyToUse && geminiKeyToUse !== "your_api_key_here") {
-      try {
-        const ai = new GoogleGenAI({
-          apiKey: geminiKeyToUse,
-        });
-
-        const contents = contextMessages.map((m) => {
-          if (m.role === "assistant") {
-            return { role: "model", parts: [{ text: m.content }] };
-          }
-          const { scrubbed, redactedCount } = scrubPiiForLlm(m.content);
-          piiRedactedCount += redactedCount;
-          return {
-            role: "user",
-            parts: [{ text: wrapUserInputForPrompt("pesan_warga", scrubbed) }],
-          };
-        });
-
-        const geminiRes = await ai.models.generateContent({
-          model: geminiModelToUse,
-          contents,
-          config: {
-            systemInstruction: systemWithMode,
-            temperature: 0.3,
-            tools: [{ googleSearch: {} }],
-          },
-        });
-
-        if (geminiRes.text) {
-          aiReplyText = geminiRes.text;
-        }
-
-        const chunks = geminiRes.candidates?.[0]?.groundingMetadata?.groundingChunks;
-        if (Array.isArray(chunks)) {
-          for (const chunk of chunks) {
-            if (chunk?.web?.uri && chunk?.web?.title) {
-              groundingSources.push({
-                title: chunk.web.title,
-                uri: chunk.web.uri,
-              });
-            }
-          }
-        }
-      } catch (err) {
-        console.warn("[HAKKU AI] Gagal memanggil Gemini SDK, beralih ke generator lokal:", err);
-      }
-    }
-
-    if (!aiReplyText) {
-      aiReplyText = generateRuleBasedLegalReply(lastUserMessage, assessment, mode);
-    }
-
-    const { cleanReply, intents } = extractActionIntentsFromReply(aiReplyText);
-    const actions = executeAgentIntents(intents, {
+    const orchestratorResult = await runHakkiAgentOrchestrator({
+      provider: aiConfig.provider,
+      baseUrl: aiConfig.baseUrl,
+      apiKey,
+      model,
+      messages: openAiMessages,
+      maxOutputTokens: AI_BUDGET_LIMITS.maxOutputTokens.chat,
+      userId: user?.id,
       assessment,
       lastUserMessage,
       userCases,
+      fallbackGenerateReply: async () => {
+        if (geminiKeyToUse && geminiKeyToUse !== "your_api_key_here") {
+          try {
+            const ai = new GoogleGenAI({
+              apiKey: geminiKeyToUse,
+            });
+
+            const contents = contextMessages.map((m) => {
+              if (m.role === "assistant") {
+                return { role: "model", parts: [{ text: m.content }] };
+              }
+              const { scrubbed, redactedCount } = scrubPiiForLlm(m.content);
+              piiRedactedCount += redactedCount;
+              return {
+                role: "user",
+                parts: [{ text: wrapUserInputForPrompt("pesan_warga", scrubbed) }],
+              };
+            });
+
+            const geminiRes = await ai.models.generateContent({
+              model: geminiModelToUse,
+              contents,
+              config: {
+                systemInstruction: systemWithMode,
+                temperature: 0.3,
+                tools: [{ googleSearch: {} }],
+              },
+            });
+
+            const chunks = geminiRes.candidates?.[0]?.groundingMetadata?.groundingChunks;
+            if (Array.isArray(chunks)) {
+              for (const chunk of chunks) {
+                if (chunk?.web?.uri && chunk?.web?.title) {
+                  groundingSources.push({
+                    title: chunk.web.title,
+                    uri: chunk.web.uri,
+                  });
+                }
+              }
+            }
+
+            if (geminiRes.text) {
+              return geminiRes.text;
+            }
+          } catch (err) {
+            console.warn("[HAKKU AI] Gagal memanggil Gemini SDK, beralih ke generator lokal:", err);
+          }
+        }
+        return generateRuleBasedLegalReply(lastUserMessage, assessment, mode);
+      },
     });
 
-    aiReplyText = sanitizeResponse(cleanReply);
+    aiReplyText = sanitizeResponse(orchestratorResult.reply);
+    const actions = orchestratorResult.actions;
+    const agentPlan = orchestratorResult.plan;
+    const approvalGates = orchestratorResult.approvalGates;
 
     const citationCheck = verifyCitationsAgainstCorpus(aiReplyText);
     if (citationCheck.deprecatedWarnings.length > 0) {
@@ -348,11 +335,14 @@ ${verifiedArticlesBlock}${turnInstruction}`;
         reply: aiReplyText,
         assessment,
         actions,
+        agentPlan,
+        approvalGates,
         groundingSources,
         privacyMeta: {
           piiRedactedCount,
           modelUsed: apiKey && apiKey !== "your_api_key_here" ? model : "rule-engine",
           verifiedCorpusIds: citationCheck.matchedCorpusIds,
+          agentMode: agentPlan.mode,
         },
         turnInfo: {
           currentTurn: userTurns,

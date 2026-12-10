@@ -33,6 +33,7 @@ import {
 import { triggerConfetti } from "@/lib/confetti";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { AgentActionCards } from "@/components/consultation/AgentActionCards";
+import { AgentWorkflowPanel } from "@/components/consultation/AgentWorkflowPanel";
 
 const DEFAULT_TACTICAL_CHIPS = [
   "Bagaimana jika perusahaan menolak perundingan bipartit?",
@@ -293,6 +294,10 @@ export default function KonsultasiPage() {
             role: "assistant",
             content: json.data.reply,
             actions: Array.isArray(json.data.actions) ? json.data.actions : undefined,
+            agentPlan: json.data.agentPlan || undefined,
+            approvalGates: Array.isArray(json.data.approvalGates)
+              ? json.data.approvalGates
+              : undefined,
             timestamp: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
           };
           setMessages((current) => [...current, assistantMsg]);
@@ -654,6 +659,26 @@ export default function KonsultasiPage() {
                         isCaseSaved={isSaved}
                       />
                     )}
+                    {isAssistant &&
+                      (m.agentPlan || (m.approvalGates && m.approvalGates.length > 0)) && (
+                        <AgentWorkflowPanel
+                          plan={m.agentPlan}
+                          approvalGates={m.approvalGates}
+                          onGateResolved={(_, decision, result) => {
+                            if (
+                              decision === "approved" &&
+                              typeof result?.caseCode === "string"
+                            ) {
+                              setIsSaved(true);
+                              setSavedCaseCode(result.caseCode);
+                              triggerConfetti();
+                              showTimedToast(
+                                `Berkas ${result.caseCode} tersimpan ke Kasus Saya.`
+                              );
+                            }
+                          }}
+                        />
+                      )}
                     <div
                       className={`text-[10px] mt-1.5 flex items-center justify-end gap-1 ${
                         isAssistant ? "text-brand-muted" : "text-white/80"

@@ -2,6 +2,7 @@ import { CaseCategory, UrgencyLevel } from "../intake/types";
 import { VERIFIED_LEGAL_CORPUS } from "../legal/corpus";
 import { analyzeUserStory } from "../intake/analyzer";
 import type { AgentActionCard } from "./actions";
+import type { AgentApprovalGate, AgentPlan } from "./agent-orchestrator";
 
 export interface ChatMessage {
   id: string;
@@ -9,6 +10,8 @@ export interface ChatMessage {
   content: string;
   timestamp: string;
   actions?: AgentActionCard[];
+  agentPlan?: AgentPlan;
+  approvalGates?: AgentApprovalGate[];
 }
 
 export interface ConsultationAssessment {
@@ -28,6 +31,8 @@ export interface ConsultationResponse {
   reply: string;
   assessment: ConsultationAssessment;
   actions?: AgentActionCard[];
+  agentPlan?: AgentPlan;
+  approvalGates?: AgentApprovalGate[];
   turnInfo?: {
     currentTurn: number;
     maxTurns: number;

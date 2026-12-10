@@ -186,3 +186,169 @@ class AgentActionCard {
     return cards.take(2).toList();
   }
 }
+
+/// Satu tahapan dalam rencana dekomposisi tugas Agen Hakki
+class AgentPlanStep {
+  final String id;
+  final String title;
+  final String toolName;
+  final String category; // read_only | approval_gated
+  final String status; // completed | awaiting_approval | executed | rejected
+  final int? durationMs;
+  final String outputSummary;
+
+  const AgentPlanStep({
+    required this.id,
+    required this.title,
+    required this.toolName,
+    required this.category,
+    required this.status,
+    this.durationMs,
+    required this.outputSummary,
+  });
+
+  factory AgentPlanStep.fromJson(Map<String, dynamic> json) {
+    return AgentPlanStep(
+      id: (json['id'] ?? '').toString(),
+      title: (json['title'] ?? '').toString(),
+      toolName: (json['toolName'] ?? '').toString(),
+      category: (json['category'] ?? 'read_only').toString(),
+      status: (json['status'] ?? 'completed').toString(),
+      durationMs:
+          json['durationMs'] is num ? (json['durationMs'] as num).toInt() : null,
+      outputSummary: (json['outputSummary'] ?? '').toString(),
+    );
+  }
+}
+
+/// Rencana kerja terstruktur (Task Decomposition) dari Agen Hakki
+class AgentPlan {
+  final String goal;
+  final String mode;
+  final int totalSteps;
+  final int completedSteps;
+  final int pendingApprovalCount;
+  final List<AgentPlanStep> steps;
+
+  const AgentPlan({
+    required this.goal,
+    required this.mode,
+    required this.totalSteps,
+    required this.completedSteps,
+    required this.pendingApprovalCount,
+    required this.steps,
+  });
+
+  factory AgentPlan.fromJson(Map<String, dynamic> json) {
+    final rawSteps = json['steps'];
+    final steps = <AgentPlanStep>[];
+    if (rawSteps is List) {
+      for (final item in rawSteps) {
+        if (item is Map) {
+          steps.add(AgentPlanStep.fromJson(Map<String, dynamic>.from(item)));
+        }
+      }
+    }
+
+    return AgentPlan(
+      goal: (json['goal'] ?? '').toString(),
+      mode: (json['mode'] ?? 'hybrid_orchestrator').toString(),
+      totalSteps:
+          json['totalSteps'] is num ? (json['totalSteps'] as num).toInt() : steps.length,
+      completedSteps: json['completedSteps'] is num
+          ? (json['completedSteps'] as num).toInt()
+          : steps.where((s) => s.status == 'completed').length,
+      pendingApprovalCount: json['pendingApprovalCount'] is num
+          ? (json['pendingApprovalCount'] as num).toInt()
+          : steps.where((s) => s.status == 'awaiting_approval').length,
+      steps: steps,
+    );
+  }
+}
+
+/// Gerbang persetujuan Human-in-the-Loop (HITL) untuk aksi mutasi / formil / darurat
+class AgentApprovalGate {
+  final String id;
+  final String stepId;
+  final String toolName;
+  final String badge;
+  final String title;
+  final String summary;
+  final String riskLevel; // medium | high
+  final String impactDescription;
+  final List<AgentActionMetric> parameters;
+  final Map<String, dynamic> payload;
+  final String approveLabel;
+  final String rejectLabel;
+  final String status; // pending | approved | rejected
+  final String? webHref;
+  final String? mobileRoute;
+  final String? phone;
+  final int? reminderDays;
+  final String? reminderTitle;
+
+  const AgentApprovalGate({
+    required this.id,
+    required this.stepId,
+    required this.toolName,
+    required this.badge,
+    required this.title,
+    required this.summary,
+    required this.riskLevel,
+    required this.impactDescription,
+    this.parameters = const [],
+    this.payload = const {},
+    required this.approveLabel,
+    required this.rejectLabel,
+    this.status = 'pending',
+    this.webHref,
+    this.mobileRoute,
+    this.phone,
+    this.reminderDays,
+    this.reminderTitle,
+  });
+
+  factory AgentApprovalGate.fromJson(Map<String, dynamic> json) {
+    final rawParams = json['parameters'];
+    final params = <AgentActionMetric>[];
+    if (rawParams is List) {
+      for (final item in rawParams) {
+        if (item is Map) {
+          params.add(
+            AgentActionMetric.fromJson(Map<String, dynamic>.from(item)),
+          );
+        }
+      }
+    }
+
+    Map<String, dynamic> payload = {};
+    final rawPayload = json['payload'];
+    if (rawPayload is Map) {
+      payload = Map<String, dynamic>.from(rawPayload);
+    }
+
+    return AgentApprovalGate(
+      id: (json['id'] ?? 'gate_${DateTime.now().millisecondsSinceEpoch}')
+          .toString(),
+      stepId: (json['stepId'] ?? '').toString(),
+      toolName: (json['toolName'] ?? 'create_case_record').toString(),
+      badge: (json['badge'] ?? 'GERBANG PERSETUJUAN').toString(),
+      title: (json['title'] ?? '').toString(),
+      summary: (json['summary'] ?? '').toString(),
+      riskLevel: (json['riskLevel'] ?? 'medium').toString(),
+      impactDescription: (json['impactDescription'] ?? '').toString(),
+      parameters: params,
+      payload: payload,
+      approveLabel: (json['approveLabel'] ?? 'Setujui & Jalankan').toString(),
+      rejectLabel: (json['rejectLabel'] ?? 'Tolak').toString(),
+      status: (json['status'] ?? 'pending').toString(),
+      webHref: json['webHref']?.toString(),
+      mobileRoute: json['mobileRoute']?.toString(),
+      phone: json['phone']?.toString(),
+      reminderDays: json['reminderDays'] is num
+          ? (json['reminderDays'] as num).toInt()
+          : null,
+      reminderTitle: json['reminderTitle']?.toString(),
+    );
+  }
+}
