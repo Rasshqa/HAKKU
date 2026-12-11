@@ -1,0 +1,518 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Sora";
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("assets/fonts/captured-3dc379dc9b5dec12-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Sora";
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url("assets/fonts/captured-3dc379dc9b5dec12-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Sora";
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url("assets/fonts/captured-3dc379dc9b5dec12-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Sora";
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url("assets/fonts/captured-3dc379dc9b5dec12-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Sora";
+      font-style: normal;
+      font-weight: 800;
+      font-display: swap;
+      src: url("assets/fonts/captured-3dc379dc9b5dec12-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("assets/fonts/captured-558ca1a6aa3cb55e-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url("assets/fonts/captured-558ca1a6aa3cb55e-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url("assets/fonts/captured-558ca1a6aa3cb55e-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url("assets/fonts/captured-558ca1a6aa3cb55e-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-weight: 800;
+      font-display: swap;
+      src: url("assets/fonts/captured-558ca1a6aa3cb55e-s.p.woff2") format("woff2");
+    }
+
+    #f4-root {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      container-type: size;
+      font-family: "Sora", sans-serif;
+      color: #ffffff;
+    }
+
+    .f4-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 86% 52% at 50% 14%, #264b7e 0%, rgba(38, 75, 126, 0.35) 45%, rgba(27, 54, 93, 0) 72%),
+        #1b365d;
+    }
+
+    .f4-rings-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 240px;
+      pointer-events: none;
+    }
+
+    .f4-ring-outer {
+      position: relative;
+      width: 820px;
+      height: 820px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .f4-ring-inner {
+      width: 560px;
+      height: 560px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .f4-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 112px 68px 340px 68px;
+      box-sizing: border-box;
+    }
+
+    /* Upper section: Trust Cards */
+    .f4-cards {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .f4-card {
+      width: 100%;
+      box-sizing: border-box;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      border-radius: 16px;
+      padding: 32px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .f4-card-head {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .f4-card-icon {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .f4-card-title {
+      font-family: "Sora", sans-serif;
+      font-weight: 700;
+      font-size: 32px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .f4-mono-tag {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 600;
+      font-size: 21px;
+      line-height: 1.3;
+      letter-spacing: 0.03em;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 10px 18px;
+    }
+
+    .f4-pills {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 16px;
+    }
+
+    .f4-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Sora", sans-serif;
+      font-weight: 600;
+      font-size: 24px;
+      line-height: 1.2;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      border-radius: 100px;
+      padding: 12px 26px;
+      white-space: nowrap;
+    }
+
+    /* Middle section: Brand Lockup */
+    .f4-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .f4-badge {
+      width: 264px;
+      height: 264px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 5px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+
+    .f4-mascot {
+      width: 210px;
+      height: 210px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .f4-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+    }
+
+    .f4-favicon {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .f4-wordmark {
+      font-family: "Sora", sans-serif;
+      font-weight: 800;
+      font-size: 92px;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+    }
+
+    /* Lower section: URL Pill + Tagline + Footer */
+    .f4-cta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 26px;
+    }
+
+    .f4-url-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: #1b365d;
+      border-radius: 100px;
+      padding: 24px 68px;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      font-size: 54px;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .f4-tagline {
+      font-family: "Sora", sans-serif;
+      font-weight: 800;
+      font-size: 72px;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .f4-footer {
+      font-family: "Sora", sans-serif;
+      font-weight: 500;
+      font-size: 28px;
+      line-height: 1.3;
+      letter-spacing: 0.02em;
+      color: #e2e8f0;
+      text-align: center;
+    }
+  </style>
+
+  <div
+    id="f4-root"
+    data-composition-id="04-cta"
+    data-start="0"
+    data-duration="12.003"
+    data-width="1080"
+    data-height="1920"
+  >
+    <div
+      id="f4-bg"
+      class="clip f4-bg"
+      data-start="0"
+      data-duration="12.003"
+      data-track-index="0"
+    >
+      <div class="f4-rings-layer">
+        <div id="f4-ring-outer" class="f4-ring-outer">
+          <div id="f4-ring-inner" class="f4-ring-inner"></div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="f4-stage"
+      class="clip f4-stage"
+      data-start="0"
+      data-duration="12.003"
+      data-track-index="1"
+    >
+      <!-- 0.0 - 4.5s: Trust Cards -->
+      <div id="f4-cards" class="f4-cards">
+        <div id="f4-card-a" class="f4-card">
+          <div class="f4-card-head">
+            <div class="f4-card-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z"
+                  stroke="#FFFFFF"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M8.8 12.2L11 14.4L15.6 9.8"
+                  stroke="#FFFFFF"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <div class="f4-card-title">Privasi Aman · UU PDP No. 27/2022</div>
+          </div>
+          <div id="f4-card-a-tag" class="f4-mono-tag">[NIK &amp; NO HP DISAMARKAN OTOMATIS]</div>
+        </div>
+
+        <div id="f4-card-b" class="f4-card">
+          <div class="f4-card-head">
+            <div class="f4-card-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <rect
+                  x="3"
+                  y="4"
+                  width="14"
+                  height="11"
+                  rx="2"
+                  stroke="#FFFFFF"
+                  stroke-width="2"
+                />
+                <rect
+                  x="13"
+                  y="10"
+                  width="8"
+                  height="11"
+                  rx="1.8"
+                  fill="#1B365D"
+                  stroke="#FFFFFF"
+                  stroke-width="2"
+                />
+                <path
+                  d="M7 19H10"
+                  stroke="#FFFFFF"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <div class="f4-card-title">Sinkron Lintas Perangkat</div>
+          </div>
+          <div class="f4-pills">
+            <div id="f4-pill-web" class="f4-pill">Web</div>
+            <div id="f4-pill-android" class="f4-pill">Android (HAKKU.apk)</div>
+            <div id="f4-pill-ios" class="f4-pill">iOS</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4.5 - 8.0s: Center Brand Lockup -->
+      <div id="f4-brand" class="f4-brand">
+        <div id="f4-badge" class="f4-badge">
+          <img
+            id="f4-mascot"
+            class="f4-mascot"
+            src="assets/logo-29240a7d.svg"
+            alt="HAKKU Mascot"
+          />
+        </div>
+        <div id="f4-brand-row" class="f4-brand-row">
+          <img
+            id="f4-favicon"
+            class="f4-favicon"
+            src="assets/favicon.png"
+            alt="HAKKU Icon"
+          />
+          <div id="f4-wordmark" class="f4-wordmark">HAKKU</div>
+        </div>
+      </div>
+
+      <!-- 8.0 - 12.003s: URL Pill + Tagline + Footer -->
+      <div id="f4-cta" class="f4-cta">
+        <div id="f4-url-pill" class="f4-url-pill">hakku.biz.id</div>
+        <div id="f4-tagline" class="f4-tagline">Pahami Hakmu.</div>
+        <div id="f4-footer" class="f4-footer">Gratis untuk Warga Indonesia</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      // Subtle atmosphere rings settle in
+      tl.fromTo(
+        "#f4-ring-outer",
+        { opacity: 0, scale: 0.9 },
+        { opacity: 1, scale: 1, duration: 0.9, ease: "power3.out" },
+        0.0
+      );
+
+      // 0.3s: Card A (Privasi Aman · UU PDP No. 27/2022)
+      tl.fromTo(
+        "#f4-card-a",
+        { opacity: 0, y: 36 },
+        { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" },
+        0.3
+      );
+      tl.fromTo(
+        "#f4-card-a-tag",
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+        0.65
+      );
+
+      // 2.2s: Card B (Sinkron Lintas Perangkat) + 3 platform pills
+      tl.fromTo(
+        "#f4-card-b",
+        { opacity: 0, y: 36 },
+        { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" },
+        2.2
+      );
+      tl.fromTo(
+        ["#f4-pill-web", "#f4-pill-android", "#f4-pill-ios"],
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.42, stagger: 0.14, ease: "power3.out" },
+        2.55
+      );
+
+      // 4.5s: Center brand lockup scales in cleanly
+      tl.fromTo(
+        "#f4-badge",
+        { opacity: 0, scale: 0.78, y: 24 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.75, ease: "power3.out" },
+        4.5
+      );
+      tl.fromTo(
+        "#f4-brand-row",
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" },
+        5.0
+      );
+
+      // 8.0s: High-contrast white URL pill lands cleanly
+      tl.fromTo(
+        "#f4-url-pill",
+        { opacity: 0, y: 28, scale: 0.92 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: "power3.out" },
+        8.0
+      );
+
+      // 9.6s: Tagline + subtle footer credit (settles by 10.25s, holds calm to 12.003s)
+      tl.fromTo(
+        "#f4-tagline",
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" },
+        9.6
+      );
+      tl.fromTo(
+        "#f4-footer",
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+        9.75
+      );
+
+      window.__timelines["04-cta"] = tl;
+      tl.seek(0);
+    })();
+  </script>
+</template>

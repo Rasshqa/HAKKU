@@ -1,0 +1,455 @@
+{
+  "summary": {
+    "webAnimations": 9,
+    "cssDeclarations": 62,
+    "scrollTargets": 27,
+    "cdpAnimations": 28,
+    "canvases": 0
+  },
+  "namedAnimations": [
+    "speech-pop",
+    "hakki-torso-anim",
+    "hakki-tie-glow",
+    "hakki-head-anim",
+    "hakki-ear-twitch-l",
+    "hakki-ear-twitch-r",
+    "hakki-tuft-anim",
+    "hakki-paw-idle",
+    "slide-up-fade"
+  ],
+  "scrollTriggeredElements": 27,
+  "representativeAnimations": [
+    {
+      "type": "CSSAnimation",
+      "playState": "finished",
+      "animationName": "speech-pop",
+      "targetSelector": "div.mb-3.5.relative.max-w-xs",
+      "targetRect": {
+        "x": 1153,
+        "y": 129,
+        "width": 384,
+        "height": 102.5,
+        "top": 129,
+        "right": 1537,
+        "bottom": 231.5,
+        "left": 1153
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+          "composite": "auto",
+          "opacity": "0",
+          "transform": "scale(0.96) translateY(4px)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 1,
+          "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+          "composite": "auto",
+          "opacity": "1",
+          "transform": "scale(1) translateY(0px)",
+          "computedOffset": 1
+        }
+      ],
+      "timing": {
+        "duration": 200,
+        "delay": 0,
+        "iterations": 1,
+        "easing": "linear",
+        "direction": "normal"
+      }
+    },
+    {
+      "type": "CSSAnimation",
+      "playState": "running",
+      "animationName": "hakki-torso-anim",
+      "targetSelector": "g",
+      "targetRect": {
+        "x": 1287.572998046875,
+        "y": 365.11962890625,
+        "width": 114.85400390625,
+        "height": 74.5401611328125,
+        "top": 365.11962890625,
+        "right": 1402.427001953125,
+        "bottom": 439.6597900390625,
+        "left": 1287.572998046875
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "cubic-bezier(0.45, 0, 0.55, 1)",
+          "composite": "auto",
+          "transform": "translateY(0px) scale(1)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.5,
+          "easing": "cubic-bezier(0.45, 0, 0.55, 1)",
+          "composite": "auto",
+          "transform": "translateY(-1.4px) scale(1.015, 0.99)",
+          "computedOffset": 0.5
+        },
+        {
+          "offset": 1,
+          "easing": "cubic-bezier(0.45, 0, 0.55, 1)",
+          "composite": "auto",
+          "transform": "translateY(0px) scale(1)",
+          "computedOffset": 1
+        }
+      ],
+      "timing": {
+        "duration": 3400,
+        "delay": 0,
+        "iterations": null,
+        "easing": "linear",
+        "direction": "normal"
+      }
+    },
+    {
+      "type": "CSSAnimation",
+      "playState": "running",
+      "animationName": "hakki-tie-glow",
+      "targetSelector": "path",
+      "targetRect": {
+        "x": 1336.796142578125,
+        "y": 384.56488037109375,
+        "width": 16.40771484375,
+        "height": 37.27008056640625,
+        "top": 384.56488037109375,
+        "right": 1353.203857421875,
+        "bottom": 421.8349609375,
+        "left": 1336.796142578125
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "opacity": "0.92",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.5,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "opacity": "1",
+          "computedOffset": 0.5
+        },
+        {
+          "offset": 1,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "opacity": "0.92",
+          "computedOffset": 1
+        }
+      ],
+      "timing": {
+        "duration": 3000,
+        "delay": 0,
+        "iterations": null,
+        "easing": "linear",
+        "direction": "normal"
+      }
+    },
+    {
+      "type": "CSSAnimation",
+      "playState": "running",
+      "animationName": "hakki-head-anim",
+      "targetSelector": "g",
+      "targetRect": {
+        "x": 1266.1641845703125,
+        "y": 262.4285583496094,
+        "width": 158.030029296875,
+        "height": 118.31753540039062,
+        "top": 262.4285583496094,
+        "right": 1424.1942138671875,
+        "bottom": 380.74609375,
+        "left": 1266.1641845703125
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "cubic-bezier(0.45, 0, 0.55, 1)",
+          "composite": "auto",
+          "transform": "translateY(0px) rotate(0deg)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.5,
+          "easing": "cubic-bezier(0.45, 0, 0.55, 1)",
+          "composite": "auto",
+          "transform": "translateY(-2.5px) rotate(0.7deg)",
+          "computedOffset": 0.5
+        },
+        {
+          "offset": 1,
+          "easing": "cubic-bezier(0.45, 0, 0.55, 1)",
+          "composite": "auto",
+          "transform": "translateY(0px) rotate(0deg)",
+          "computedOffset": 1
+        }
+      ],
+      "timing": {
+        "duration": 3400,
+        "delay": 0,
+        "iterations": null,
+        "easing": "linear",
+        "direction": "normal"
+      }
+    },
+    {
+      "type": "CSSAnimation",
+      "playState": "running",
+      "animationName": "hakki-ear-twitch-l",
+      "targetSelector": "g",
+      "targetRect": {
+        "x": 1266.5616455078125,
+        "y": 262.4285583496094,
+        "width": 52.9189453125,
+        "height": 52.5369873046875,
+        "top": 262.4285583496094,
+        "right": 1319.4805908203125,
+        "bottom": 314.9655456542969,
+        "left": 1266.5616455078125
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "rotate(0deg)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.84,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "rotate(0deg)",
+          "computedOffset": 0.84
+        },
+        {
+          "offset": 0.88,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "rotate(-6deg)",
+          "computedOffset": 0.88
+        },
+        {
+          "offset": 0.92,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "rotate(2.5deg)",
+          "computedOffset": 0.92
+        },
+        {
+          "offset": 1,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "rotate(0deg)",
+          "computedOffset": 1
+        }
+      ],
+      "timing": {
+        "duration": 5200,
+        "delay": 0,
+        "iterations": null,
+        "easing": "linear",
+        "direction": "normal"
+      }
+    },
+    {
+      "type": "CSSAnimation",
+      "playState": "running",
+      "animationName": "hakki-ear-twitch-r",
+      "targetSelector": "g",
+      "targetRect": {
+        "x": 1371.2752685546875,
+        "y": 263.06744384765625,
+        "width": 52.9189453125,
+        "height": 52.537017822265625,
+        "top": 263.06744384765625,
+        "right": 1424.1942138671875,
+        "bottom": 315.6044616699219,
+        "left": 1371.2752685546875
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "rotate(0deg)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.78,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "rotate(0deg)",
+          "computedOffset": 0.78
+        },
+        {
+          "offset": 0.83,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "rotate(7deg)",
+          "computedOffset": 0.83
+        },
+        {
+          "offset": 0.87,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "rotate(-2.5deg)",
+          "computedOffset": 0.87
+        },
+        {
+          "offset": 1,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "rotate(0deg)",
+          "computedOffset": 1
+        }
+      ],
+      "timing": {
+        "duration": 5800,
+        "delay": 0,
+        "iterations": null,
+        "easing": "linear",
+        "direction": "normal"
+      }
+    },
+    {
+      "type": "CSSAnimation",
+      "playState": "running",
+      "animationName": "hakki-tuft-anim",
+      "targetSelector": "g",
+      "targetRect": {
+        "x": 1333.6090087890625,
+        "y": 275.7180480957031,
+        "width": 23.397216796875,
+        "height": 21.815948486328125,
+        "top": 275.7180480957031,
+        "right": 1357.0062255859375,
+        "bottom": 297.53399658203125,
+        "left": 1333.6090087890625
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "rotate(-2deg)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.5,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "rotate(4deg)",
+          "computedOffset": 0.5
+        },
+        {
+          "offset": 1,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "rotate(-2deg)",
+          "computedOffset": 1
+        }
+      ],
+      "timing": {
+        "duration": 3600,
+        "delay": 0,
+        "iterations": null,
+        "easing": "linear",
+        "direction": "normal"
+      }
+    },
+    {
+      "type": "CSSAnimation",
+      "playState": "running",
+      "animationName": "hakki-paw-idle",
+      "targetSelector": "g",
+      "targetRect": {
+        "x": 1386.9461669921875,
+        "y": 378.8271484375,
+        "width": 26.7022705078125,
+        "height": 24.94366455078125,
+        "top": 378.8271484375,
+        "right": 1413.6484375,
+        "bottom": 403.77081298828125,
+        "left": 1386.9461669921875
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "translateY(0px) rotate(0deg)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 0.5,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "translateY(-2px) rotate(-6deg)",
+          "computedOffset": 0.5
+        },
+        {
+          "offset": 1,
+          "easing": "ease-in-out",
+          "composite": "auto",
+          "transform": "translateY(0px) rotate(0deg)",
+          "computedOffset": 1
+        }
+      ],
+      "timing": {
+        "duration": 2800,
+        "delay": 0,
+        "iterations": null,
+        "easing": "linear",
+        "direction": "normal"
+      }
+    },
+    {
+      "type": "CSSAnimation",
+      "playState": "finished",
+      "animationName": "slide-up-fade",
+      "targetSelector": "div.fixed.bottom-4.left-4",
+      "targetRect": {
+        "x": 16,
+        "y": 960.375,
+        "width": 384,
+        "height": 103.625,
+        "top": 960.375,
+        "right": 400,
+        "bottom": 1064,
+        "left": 16
+      },
+      "keyframes": [
+        {
+          "offset": 0,
+          "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+          "composite": "auto",
+          "opacity": "0",
+          "transform": "translateY(8px)",
+          "computedOffset": 0
+        },
+        {
+          "offset": 1,
+          "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+          "composite": "auto",
+          "opacity": "1",
+          "transform": "translateY(0px)",
+          "computedOffset": 1
+        }
+      ],
+      "timing": {
+        "duration": 220,
+        "delay": 0,
+        "iterations": 1,
+        "easing": "linear",
+        "direction": "normal"
+      }
+    }
+  ]
+}

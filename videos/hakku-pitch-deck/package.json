@@ -1,0 +1,11 @@
+{
+  "name": "hakku-pitch-deck",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pitch Deck Interaktif HAKKU untuk Traspac Competition 2027 (Web/Mobile Apps)",
+  "scripts": {
+    "dev": "npx -y hyperframes present ./composition",
+    "studio": "npx -y hyperframes preview ./composition --background",
+    "check": "npx -y hyperframes check ./composition"
+  }
+}

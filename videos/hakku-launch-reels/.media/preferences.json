@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "preferences": {
+    "destination": {
+      "value": "reels-tiktok-shorts",
+      "confirmed_in": [
+        "hakku-launch-reels"
+      ],
+      "updated_at": "2026-12-09T08:20:49.024Z"
+    },
+    "aspect": {
+      "value": "1080x1920",
+      "confirmed_in": [
+        "hakku-launch-reels"
+      ],
+      "updated_at": "2026-12-09T08:20:49.090Z"
+    },
+    "language": {
+      "value": "id",
+      "confirmed_in": [
+        "hakku-launch-reels"
+      ],
+      "updated_at": "2026-12-09T08:20:49.147Z"
+    },
+    "flow": {
+      "value": "automation",
+      "confirmed_in": [
+        "hakku-launch-reels"
+      ],
+      "updated_at": "2026-12-09T08:20:49.208Z"
+    },
+    "storyboard": {
+      "value": "yes",
+      "confirmed_in": [
+        "hakku-launch-reels"
+      ],
+      "updated_at": "2026-12-09T08:20:49.258Z"
+    },
+    "style_preset.product-launch-video": {
+      "value": "blue-professional",
+      "confirmed_in": [
+        "hakku-launch-reels"
+      ],
+      "updated_at": "2026-12-09T08:48:32.201Z"
+    }
+  },
+  "sightings": {}
+}

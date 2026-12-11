@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "historyId": "0934238a-288f-4340-8eef-d761b0f7ec0f",
+  "currentRevision": "de7fad5b-5ea3-4870-8e70-9bd58c6abead",
+  "pendingChanges": false,
+  "files": {
+    "assets/fonts/Roboto-Black.ttf": {
+      "hash": "3872e9b39760a1b59ac1e192633dbb3b58e595b4d423930ac7ded525e9ae25e0",
+      "content": "/home/rasshqa/.cache/hyperframes/history/0934238a-288f-4340-8eef-d761b0f7ec0f/blobs/38/3872e9b39760a1b59ac1e192633dbb3b58e595b4d423930ac7ded525e9ae25e0"
+    },
+    "assets/fonts/Roboto-Bold.ttf": {
+      "hash": "7d0b991ee3e0be7af01ad7ea8cd2beea6c00a25e679a0226b6737f079aafff86",
+      "content": "/home/rasshqa/.cache/hyperframes/history/0934238a-288f-4340-8eef-d761b0f7ec0f/blobs/7d/7d0b991ee3e0be7af01ad7ea8cd2beea6c00a25e679a0226b6737f079aafff86"
+    },
+    "assets/fonts/Roboto-Medium.ttf": {
+      "hash": "f205cc511821ea56078a105557fcea6253129404d411c997e1866fbd006abb68",
+      "content": "/home/rasshqa/.cache/hyperframes/history/0934238a-288f-4340-8eef-d761b0f7ec0f/blobs/f2/f205cc511821ea56078a105557fcea6253129404d411c997e1866fbd006abb68"
+    },
+    "assets/fonts/Roboto-Regular.ttf": {
+      "hash": "79e851404657dac2106b3d22ad256d47824a9a5765458edb72c9102a45816d95",
+      "content": "/home/rasshqa/.cache/hyperframes/history/0934238a-288f-4340-8eef-d761b0f7ec0f/blobs/79/79e851404657dac2106b3d22ad256d47824a9a5765458edb72c9102a45816d95"
+    },
+    "assets/mascot.svg": {
+      "hash": "0574df448f337553c42d473141838d0cfeb2b79db9d1a4b787047065e26f2b0e",
+      "content": "/home/rasshqa/.cache/hyperframes/history/0934238a-288f-4340-8eef-d761b0f7ec0f/blobs/05/0574df448f337553c42d473141838d0cfeb2b79db9d1a4b787047065e26f2b0e"
+    },
+    "assets/screenshots/mobile-beranda.png": {
+      "hash": "b6f7aa25ee976929eff540312bbd8a359b02962e6eba3db16ee48f22cdd110a2",
+      "content": "/home/rasshqa/.cache/hyperframes/history/0934238a-288f-4340-8eef-d761b0f7ec0f/blobs/b6/b6f7aa25ee976929eff540312bbd8a359b02962e6eba3db16ee48f22cdd110a2"
+    },
+    "assets/screenshots/mobile-dokumen.png": {
+      "hash": "5ce69ec036ea57d1d3be0343107f63ef198617ae4a0092b24d603e1a5f7d9cd9",
+      "content": "/home/rasshqa/.cache/hyperframes/history/0934238a-288f-4340-8eef-d761b0f7ec0f/blobs/5c/5ce69ec036ea57d1d3be0343107f63ef198617ae4a0092b24d603e1a5f7d9cd9"
+    },
+    "assets/screenshots/mobile-kalkulator.png": {
+      "hash": "9297d5d722e46fa99894d581f05c0133f70ec7d6d726f27a8f7660e72226d973",
+      "content": "/home/rasshqa/.cache/hyperframes/history/0934238a-288f-4340-8eef-d761b0f7ec0f/blobs/92/9297d5d722e46fa99894d581f05c0133f70ec7d6d726f27a8f7660e72226d973"
+    },
+    "assets/screenshots/mobile-konsultasi.png": {
+      "hash": "269d895ffc122127a9fdea849294c6f419054f056b28aafacceb9d3df2692fd1",
+      "content": "/home/rasshqa/.cache/hyperframes/history/0934238a-288f-4340-8eef-d761b0f7ec0f/blobs/26/269d895ffc122127a9fdea849294c6f419054f056b28aafacceb9d3df2692fd1"
+    },
+    "assets/screenshots/web-beranda.png": {
+      "hash": "2f2b7800b39c219fbb0740773a89a62d23f976bc88364157ca8e12823b8e6049",
+      "content": "/home/rasshqa/.cache/hyperframes/history/0934238a-288f-4340-8eef-d761b0f7ec0f/blobs/2f/2f2b7800b39c219fbb0740773a89a62d23f976bc88364157ca8e12823b8e6049"
+    },
+    "assets/screenshots/web-dokumen.png": {
+      "hash": "dc6d288c5ba2a1537f4bbc71d68cbf8fa42c3de8a04a331997a980c9f19a3b42",
+      "content": "/home/rasshqa/.cache/hyperframes/history/0934238a-288f-4340-8eef-d761b0f7ec0f/blobs/dc/dc6d288c5ba2a1537f4bbc71d68cbf8fa42c3de8a04a331997a980c9f19a3b42"
+    },
+    "assets/screenshots/web-kalkulator.png": {
+      "hash": "4b894bbe785580918aa6a155056b0c33b0f1b4282a6e91bbb3d9c22abe8e17e7",
+      "content": "/home/rasshqa/.cache/hyperframes/history/0934238a-288f-4340-8eef-d761b0f7ec0f/blobs/4b/4b894bbe785580918aa6a155056b0c33b0f1b4282a6e91bbb3d9c22abe8e17e7"
+    },
+    "assets/screenshots/web-kontrak.png": {
+      "hash": "dd2e58a054587daad51231e3f2a984532a37ad0c590b5a3587af4c79dedc5502",
+      "content": "/home/rasshqa/.cache/hyperframes/history/0934238a-288f-4340-8eef-d761b0f7ec0f/blobs/dd/dd2e58a054587daad51231e3f2a984532a37ad0c590b5a3587af4c79dedc5502"
+    },
+    "index.html": {
+      "hash": "fdc5cc9777ce38dc345a37bff373b6b09f103246b629e647b12ccbef1aa1d48f",
+      "content": "/home/rasshqa/.cache/hyperframes/history/0934238a-288f-4340-8eef-d761b0f7ec0f/blobs/fd/fdc5cc9777ce38dc345a37bff373b6b09f103246b629e647b12ccbef1aa1d48f"
+    },
+    "assets/fonts/AdwaitaMono-Bold.ttf": {
+      "hash": "9963c9a54805dd29cd803aa5f816c9f7c74c7bdae015467a485ae729868d2325",
+      "content": "/home/rasshqa/.cache/hyperframes/history/0934238a-288f-4340-8eef-d761b0f7ec0f/blobs/99/9963c9a54805dd29cd803aa5f816c9f7c74c7bdae015467a485ae729868d2325"
+    },
+    "assets/fonts/AdwaitaMono-Regular.ttf": {
+      "hash": "ffc549b7fc28057d624086111f1ba0b1f752d2d7ff7c5363dfa064e4dca17d47",
+      "content": "/home/rasshqa/.cache/hyperframes/history/0934238a-288f-4340-8eef-d761b0f7ec0f/blobs/ff/ffc549b7fc28057d624086111f1ba0b1f752d2d7ff7c5363dfa064e4dca17d47"
+    }
+  },
+  "revisions": {
+    "de7fad5b-5ea3-4870-8e70-9bd58c6abead": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796932692752,
+      "endedAt": 1796932692753,
+      "files": {
+        "index.html": {
+          "before": "/home/rasshqa/.cache/hyperframes/history/0934238a-288f-4340-8eef-d761b0f7ec0f/blobs/18/182db3d0c585aec64ca61557f7e5994230b4065d5dcc7d43e43b351d85fc39e4",
+          "after": "/home/rasshqa/.cache/hyperframes/history/0934238a-288f-4340-8eef-d761b0f7ec0f/blobs/fd/fdc5cc9777ce38dc345a37bff373b6b09f103246b629e647b12ccbef1aa1d48f"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": "de7fad5b-5ea3-4870-8e70-9bd58c6abead",
+      "id": "c9a44c24-c6fa-490c-9854-8a4c461d0ea9"
+    },
+    "revisions": {
+      "de7fad5b-5ea3-4870-8e70-9bd58c6abead": [
+        {
+          "id": "c9a44c24-c6fa-490c-9854-8a4c461d0ea9",
+          "scope": "project",
+          "report": "/home/rasshqa/projects/HAKKU/videos/hakku-pitch-deck/composition/.hyperframes/artifacts/checks/c9a44c24-c6fa-490c-9854-8a4c461d0ea9.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1796932701117,
+          "contentHash": "41d4adf76f2a76a50b573eb14cdc4f9a8ffa7574ea8e58d2c26fe0281cb25301",
+          "revision": "de7fad5b-5ea3-4870-8e70-9bd58c6abead",
+          "inputFingerprint": "513563e8ec60d185eb719a80888985157426c12618093aa2a22f25ec1b8b8791",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "9bb2ed28-ab56-45e4-bee4-b1c2cfb3769d",
+        "scope": "project",
+        "report": "/home/rasshqa/projects/HAKKU/videos/hakku-pitch-deck/composition/.hyperframes/artifacts/checks/9bb2ed28-ab56-45e4-bee4-b1c2cfb3769d.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796931897369,
+        "contentHash": "fba61333fc6f505b389e2fd3173d61d8dba4df54fdefe60b88fe104955fc3d7a",
+        "revision": null,
+        "inputFingerprint": "a20d0a777d5f61a82e897c530ad91edad41ded67a4b461a413f19263b75d5405",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  }
+}

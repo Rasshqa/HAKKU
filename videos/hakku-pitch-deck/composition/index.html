@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HAKKU: Pendamping Hukum Digital Warga Indonesia</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "HakkuSans";
+        src: url("./assets/fonts/Roboto-Regular.ttf") format("truetype");
+        font-weight: 400;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "HakkuSans";
+        src: url("./assets/fonts/Roboto-Medium.ttf") format("truetype");
+        font-weight: 500;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "HakkuSans";
+        src: url("./assets/fonts/Roboto-Bold.ttf") format("truetype");
+        font-weight: 700;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "HakkuSans";
+        src: url("./assets/fonts/Roboto-Black.ttf") format("truetype");
+        font-weight: 900;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "HakkuMono";
+        src: url("./assets/fonts/AdwaitaMono-Regular.ttf") format("truetype");
+        font-weight: 400;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "HakkuMono";
+        src: url("./assets/fonts/AdwaitaMono-Bold.ttf") format("truetype");
+        font-weight: 700;
+        font-style: normal;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        margin: 0;
+        background: #0f172a;
+        font-family: "HakkuSans", sans-serif;
+        color: #0f172a;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .slide {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #ffffff;
+      }
+
+      .slide-dark {
+        background: #0f172a;
+        color: #ffffff;
+      }
+
+      .slide-navy {
+        background: #1b365d;
+        color: #ffffff;
+      }
+
+      .clip-full {
+        position: absolute;
+        inset: 0;
+        padding: 72px 96px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 24px;
+        border-radius: 999px;
+        font-family: "HakkuMono", monospace;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .pill-navy {
+        background: #e8eef5;
+        color: #1b365d;
+        border: 2px solid #cbd5e1;
+      }
+
+      .pill-dark {
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        border: 2px solid rgba(255, 255, 255, 0.28);
+      }
+
+      .pill-green {
+        background: #d1fae5;
+        color: #065f46;
+        border: 2px solid #6ee7b7;
+      }
+
+      .slide-num {
+        font-family: "HakkuMono", monospace;
+        font-size: 28px;
+        font-weight: 700;
+        color: #64748b;
+      }
+
+      .slide-dark .slide-num,
+      .slide-navy .slide-num {
+        color: #cbd5e1;
+      }
+
+      .headline {
+        font-size: 62px;
+        font-weight: 900;
+        line-height: 1.14;
+        letter-spacing: -0.02em;
+        color: #0f172a;
+        max-width: 1680px;
+      }
+
+      .slide-dark .headline,
+      .slide-navy .headline {
+        color: #ffffff;
+      }
+
+      .subline {
+        font-size: 40px;
+        font-weight: 400;
+        line-height: 1.36;
+        color: #475569;
+        margin-top: 16px;
+      }
+
+      .slide-dark .subline,
+      .slide-navy .subline {
+        color: #e2e8f0;
+      }
+
+      .card {
+        background: #f8fafc;
+        border: 2px solid #cbd5e1;
+        border-radius: 24px;
+        padding: 36px 40px;
+      }
+
+      .card-navy {
+        background: #1b365d;
+        border: 2px solid #2b4c7e;
+        border-radius: 24px;
+        padding: 36px 40px;
+        color: #ffffff;
+      }
+
+      .card-dark {
+        background: #1e293b;
+        border: 2px solid #334155;
+        border-radius: 24px;
+        padding: 36px 40px;
+        color: #ffffff;
+      }
+
+      .card-title {
+        font-size: 42px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: #0f172a;
+        margin-bottom: 14px;
+      }
+
+      .card-navy .card-title,
+      .card-dark .card-title {
+        color: #ffffff;
+      }
+
+      .card-body {
+        font-size: 38px;
+        font-weight: 400;
+        line-height: 1.36;
+        color: #334155;
+      }
+
+      .card-navy .card-body,
+      .card-dark .card-body {
+        color: #e2e8f0;
+      }
+
+      .mono-tag {
+        font-family: "HakkuMono", monospace;
+        font-size: 28px;
+        font-weight: 700;
+        color: #1b365d;
+        margin-bottom: 10px;
+      }
+
+      .card-navy .mono-tag,
+      .card-dark .mono-tag {
+        color: #93c5fd;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 32px;
+        width: 100%;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 36px;
+        width: 100%;
+      }
+
+      .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 28px;
+        width: 100%;
+      }
+
+      .shot-frame {
+        background: #f1f5f9;
+        border: 2px solid #cbd5e1;
+        border-radius: 22px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      .shot-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 12px;
+      }
+
+      .footer-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: "HakkuMono", monospace;
+        font-size: 28px;
+        color: #64748b;
+        border-top: 2px solid #e2e8f0;
+        padding-top: 20px;
+      }
+
+      .slide-dark .footer-bar,
+      .slide-navy .footer-bar {
+        color: #cbd5e1;
+        border-top-color: rgba(255, 255, 255, 0.2);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Single Source of Truth: Slideshow Manifest Island -->
+    <script type="application/hyperframes-slideshow+json">
+      {
+        "slides": [
+          {
+            "sceneId": "cover",
+            "notes": "Buka dengan perkenalan singkat: nama Rashqa Andrean Fitrah Sulaeman, pembuat HAKKU. Sampaikan satu kalimat inti: HAKKU membantu warga biasa memahami hak hukum, menghitung pesangon atau tuntutan, dan mencetak surat resmi secara gratis di Web, Android, dan iOS."
+          },
+          {
+            "sceneId": "problem",
+            "notes": "Ceritakan situasi nyata sehari-hari yang mendorong dibuatnya HAKKU. Tekan Next untuk memunculkan tiga kasus konkret: pekerja kena PHK tanpa pesangon, anak kos yang depositnya ditahan, dan korban penipuan online atau teror pinjol.",
+            "fragments": [11.0, 14.5, 18.0]
+          },
+          {
+            "sceneId": "solution",
+            "notes": "Tunjukkan aplikasi yang sudah aktif di www.hakku.biz.id serta versi Android dan iOS. Jelaskan bahwa satu akun Google langsung menyinkronkan semua kasus dan ceklis bukti antara laptop dan ponsel."
+          },
+          {
+            "sceneId": "agentic",
+            "notes": "Jelaskan logika kerja Agentic Hakki. Saat warga bercerita, sistem memecah permintaan jadi beberapa tahap, menjalankan tool baca dan hitung secara otomatis (kalkulator PP 35/2021, audit kontrak, kueri DB kasus), lalu menahan aksi sensitif seperti simpan kasus atau buat surat di Gerbang Persetujuan sampai pengguna menekan Setuju.",
+            "fragments": [34.0, 38.0, 42.0]
+          },
+          {
+            "sceneId": "ui-showcase",
+            "notes": "Tunjukkan tampilan antarmuka Web dan Mobile. Palet Deep Navy dengan teks putih menjaga keterbacaan di layar kecil, tata letak bebas overflow, dan pratinjau surat formil langsung mengikuti proporsi kertas A4 siap cetak PDF."
+          },
+          {
+            "sceneId": "database",
+            "notes": "Jelaskan sisi basis data: PostgreSQL di cloud memakai 4 tabel relasional (cases, case_intakes, case_evaluations, case_checklists) dengan kueri berparameter $1 agar aman dari SQL Injection. Di ponsel, Hive AES-256 menyimpan salinan terenkripsi supaya warga tetap bisa membuka berkas saat tanpa internet."
+          },
+          {
+            "sceneId": "security",
+            "notes": "Jelaskan pengamanan sesi dan data pribadi. Login langsung ke Google OAuth 2.0 dengan PKCE dan cookie HttpOnly HMAC-SHA256. Sebelum teks dikirim ke AI, PII Scrubber menyamarkan NIK, NPWP, email, nomor HP, dan rekening sesuai UU PDP No. 27/2022. Mobile dilindungi Android Keystore/iOS Keychain dan biometrik."
+          },
+          {
+            "sceneId": "performance",
+            "notes": "Jelaskan performa saat dipakai langsung: kalkulator, audit kontrak, dan tenggat berjalan lokal di bawah 5 milidetik. Layanan AI memakai 3 lapis cadangan (9router VPS, Gemini 2.5 Flash, lalu Rule Engine JDIH) sehingga tidak lumpuh saat satu penyedia gangguan. APK rilis dipisah per ABI jadi 23,3 MB."
+          },
+          {
+            "sceneId": "code-quality",
+            "notes": "Tunjukkan kedisiplinan kode dan kemudahan instalasi: 91 test Web dan 37 test Mobile berjalan otomatis di GitHub Actions tanpa error lint atau tipe. Developer cukup jalankan npm ci lalu npm run dev dalam satu menit, atau langsung pasang HAKKU.apk dan HAKKU.ipa dari halaman /unduh. Klik hotspot kanan bawah jika ingin membedah struktur folder dan ADR.",
+            "hotspots": [
+              {
+                "id": "hs-arch",
+                "label": "Lihat Struktur Kode & 4 ADR",
+                "target": "branch-architecture",
+                "region": { "x": 68, "y": 82, "w": 27, "h": 11 }
+              }
+            ]
+          },
+          {
+            "sceneId": "closing",
+            "notes": "Tutup presentasi dan ajak audiens mencoba langsung demo di www.hakku.biz.id, mengunduh aplikasi di www.hakku.biz.id/unduh, atau meninjau source code di github.com/Rasshqa/HAKKU."
+          }
+        ],
+        "slideSequences": [
+          {
+            "id": "branch-architecture",
+            "label": "Struktur Monorepo & 4 ADR",
+            "slides": [
+              {
+                "sceneId": "qa-code",
+                "notes": "Jelaskan pemisahan modul di HAKKU-WEB (src/modules dan Route Handlers), Clean Architecture di HAKKU-MOBILE (domain dan features), serta 4 catatan keputusan arsitektur di docs/adr/."
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
+    <!-- SLIDE 1: COVER (0 - 8s) -->
+    <div
+      data-composition-id="cover"
+      data-start="0"
+      data-duration="8"
+      data-label="01 Cover"
+      data-width="1920"
+      data-height="1080"
+      class="slide slide-navy"
+    >
+      <section class="clip clip-full" data-start="0" data-duration="8" data-track-index="1">
+        <div class="top-bar">
+          <span class="pill pill-dark">HAKKU · WEB, ANDROID &amp; iOS</span>
+          <span class="slide-num">01 / 10</span>
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 72px; flex: 1; padding: 24px 0;">
+          <div style="flex: 1.35;">
+            <div style="font-family: 'HakkuMono', monospace; font-size: 30px; font-weight: 700; color: #93c5fd; margin-bottom: 20px;">
+              PENDAMPING HUKUM DIGITAL GRATIS UNTUK WARGA INDONESIA
+            </div>
+            <h1 id="cover-title" class="headline" style="font-size: 74px;">
+              Warga biasa bisa pahami hak hukum, hitung tuntutan, dan cetak surat resmi sendiri.
+            </h1>
+            <p id="cover-sub" class="subline" style="margin-top: 28px; max-width: 1120px;">
+              Ceritakan masalah hukum pakai bahasa sehari-hari. Hakki memetakan pasal JDIH, menghitung hak pesangon, dan menyiapkan draf surat A4 siap pakai.
+            </p>
+          </div>
+
+          <div
+            id="cover-mascot"
+            style="width: 440px; height: 440px; background: #ffffff; border-radius: 40px; padding: 36px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 28px 60px rgba(0, 0, 0, 0.35); flex-shrink: 0;"
+          >
+            <img
+              src="./assets/mascot.svg"
+              alt="Hakki si Kancil"
+              style="width: 300px; height: 300px; object-fit: contain;"
+            />
+            <div
+              style="margin-top: 16px; background: #1b365d; color: #ffffff; font-family: 'HakkuMono', monospace; font-size: 28px; font-weight: 700; padding: 8px 28px; border-radius: 14px;"
+            >
+              HAKKI SI KANCIL
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Rashqa Andrean Fitrah Sulaeman</span>
+          <span>www.hakku.biz.id · github.com/Rasshqa/HAKKU</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- SLIDE 2: PROBLEM (8 - 20s, fragments: 11.0, 14.5, 18.0) -->
+    <div
+      data-composition-id="problem"
+      data-start="8"
+      data-duration="12"
+      data-label="02 Masalah di Lapangan"
+      data-width="1920"
+      data-height="1080"
+      class="slide"
+    >
+      <section class="clip clip-full" data-start="8" data-duration="12" data-track-index="1">
+        <div class="top-bar">
+          <span class="pill pill-navy">MASALAH DI LAPANGAN</span>
+          <span class="slide-num">02 / 10</span>
+        </div>
+
+        <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 44px;">
+          <h2 class="headline">
+            Banyak warga memilih pasrah saat dirugikan karena biaya konsultasi mahal dan bahasa hukum sulit dimengerti.
+          </h2>
+
+          <div class="grid-3">
+            <div id="prob-1" class="card">
+              <div class="mono-tag">01 · KERJA &amp; PHK</div>
+              <div class="card-title">Di-PHK tanpa pesangon</div>
+              <div class="card-body">
+                Pekerja bingung menghitung hak sesuai PP 35/2021 dan tidak tahu format surat undangan Bipartit.
+              </div>
+            </div>
+
+            <div id="prob-2" class="card">
+              <div class="mono-tag">02 · SEWA &amp; KOS</div>
+              <div class="card-title">Deposit ditahan sepihak</div>
+              <div class="card-body">
+                Penyewa sering baru sadar ada klausul merugikan setelah kontrak ditandatangani.
+              </div>
+            </div>
+
+            <div id="prob-3" class="card">
+              <div class="mono-tag">03 · TRANSAKSI DIGITAL</div>
+              <div class="card-title">Penipuan online &amp; teror pinjol</div>
+              <div class="card-body">
+                Bukti chat tercecer, batas waktu laporan terlewat, dan warga bingung harus melapor ke mana.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Masalah hukum sehari-hari butuh panduan awal yang cepat dan gratis</span>
+          <span>HAKKU</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- SLIDE 3: SOLUTION & CROSS-PLATFORM PARITY (20 - 30s) -->
+    <div
+      data-composition-id="solution"
+      data-start="20"
+      data-duration="10"
+      data-label="03 Produk Web & Mobile"
+      data-width="1920"
+      data-height="1080"
+      class="slide"
+    >
+      <section class="clip clip-full" data-start="20" data-duration="10" data-track-index="1">
+        <div class="top-bar">
+          <span class="pill pill-navy">WEB, ANDROID &amp; iOS</span>
+          <span class="slide-num">03 / 10</span>
+        </div>
+
+        <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 32px;">
+          <h2 class="headline">
+            Satu akun HAKKU menyinkronkan catatan kasus, bukti, dan draf surat di laptop maupun ponsel.
+          </h2>
+
+          <div style="display: grid; grid-template-columns: 1.65fr 0.75fr; gap: 36px; height: 590px;">
+            <div id="sol-web" class="shot-frame">
+              <img src="./assets/screenshots/web-beranda.png" alt="Beranda HAKKU Web" />
+            </div>
+            <div id="sol-mob" class="shot-frame" style="background: #1b365d; border-color: #1b365d;">
+              <img src="./assets/screenshots/mobile-beranda.png" alt="Beranda HAKKU Mobile" />
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Wawancara AI · Pendampingan · Kalkulator · 5 Surat A4 · Cek Kontrak · Matriks Bukti · LBH</span>
+          <span>www.hakku.biz.id</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- SLIDE 4: AGENTIC AI ARCHITECTURE (30 - 44s, fragments: 34.0, 38.0, 42.0) -->
+    <div
+      data-composition-id="agentic"
+      data-start="30"
+      data-duration="14"
+      data-label="04 Cara Kerja Agentic Hakki"
+      data-width="1920"
+      data-height="1080"
+      class="slide slide-dark"
+    >
+      <section class="clip clip-full" data-start="30" data-duration="14" data-track-index="1">
+        <div class="top-bar">
+          <span class="pill pill-dark">AGENTIC AI &amp; HUMAN-IN-THE-LOOP</span>
+          <span class="slide-num">04 / 10</span>
+        </div>
+
+        <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 40px;">
+          <h2 class="headline">
+            Hakki menjalankan 10 perangkat hukum langsung dari chat dan meminta izin sebelum mengubah data.
+          </h2>
+
+          <div class="grid-4">
+            <div id="ag-1" class="card-dark">
+              <div class="mono-tag">01 · RENCANA</div>
+              <div class="card-title">Pecah Tugas</div>
+              <div class="card-body">
+                Orkestrator memecah cerita pengguna menjadi langkah kerja yang urut dan jelas.
+              </div>
+            </div>
+
+            <div id="ag-2" class="card-dark">
+              <div class="mono-tag">02 · OTOMATIS</div>
+              <div class="card-title">5 Tool Baca &amp; Hitung</div>
+              <div class="card-body">
+                Cek kasus di database, hitung PP 35/2021, audit kontrak, hitung tenggat, dan cari LBH.
+              </div>
+            </div>
+
+            <div id="ag-3" class="card-dark">
+              <div class="mono-tag">03 · TERUKUR</div>
+              <div class="card-title">Jawaban Berbasis Hasil</div>
+              <div class="card-body">
+                Angka pesangon dan tanggal tenggat diambil dari hasil komputasi mesin, tanpa menebak.
+              </div>
+            </div>
+
+            <div id="ag-4" class="card-navy" style="border-color: #93c5fd;">
+              <div class="mono-tag">04 · KENDALI PENGGUNA</div>
+              <div class="card-title">Gerbang Persetujuan</div>
+              <div class="card-body">
+                Simpan kasus ke DB, buat surat A4, pasang pengingat, dan panggilan darurat menunggu klik Setuju.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>OpenAI Tool Calling + Hybrid Orchestrator · POST /api/agent/execute</span>
+          <span>Manusia tetap memegang keputusan akhir</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- SLIDE 5: USER INTERFACE SHOWCASE (44 - 54s) -->
+    <div
+      data-composition-id="ui-showcase"
+      data-start="44"
+      data-duration="10"
+      data-label="05 Tampilan & Surat A4"
+      data-width="1920"
+      data-height="1080"
+      class="slide"
+    >
+      <section class="clip clip-full" data-start="44" data-duration="10" data-track-index="1">
+        <div class="top-bar">
+          <span class="pill pill-navy">ANTARMUKA &amp; PENGALAMAN PENGGUNA</span>
+          <span class="slide-num">05 / 10</span>
+        </div>
+
+        <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 32px;">
+          <h2 class="headline">
+            Tampilan Deep Navy dibuat bersih, mudah dibaca di layar HP kecil, dan langsung siap cetak A4.
+          </h2>
+
+          <div style="display: grid; grid-template-columns: 1.45fr 0.72fr 0.72fr; gap: 28px; height: 590px;">
+            <div id="ui-1" class="shot-frame">
+              <img src="./assets/screenshots/web-dokumen.png" alt="Generator Surat Resmi Web" />
+            </div>
+            <div id="ui-2" class="shot-frame" style="background: #1b365d; border-color: #1b365d;">
+              <img src="./assets/screenshots/mobile-dokumen.png" alt="Pratinjau A4 Mobile" />
+            </div>
+            <div id="ui-3" class="shot-frame" style="background: #1b365d; border-color: #1b365d;">
+              <img src="./assets/screenshots/mobile-konsultasi.png" alt="Tanya Hakki Mobile" />
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Institutional Deep Navy (#1B365D) · Responsif 320px sampai 1440px · Tanpa teks menumpuk</span>
+          <span>5 Template Surat Resmi A4 PDF</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- SLIDE 6: DATABASE ARCHITECTURE (54 - 64s) -->
+    <div
+      data-composition-id="database"
+      data-start="54"
+      data-duration="10"
+      data-label="06 Basis Data & Sinkronisasi"
+      data-width="1920"
+      data-height="1080"
+      class="slide"
+    >
+      <section class="clip clip-full" data-start="54" data-duration="10" data-track-index="1">
+        <div class="top-bar">
+          <span class="pill pill-navy">BASIS DATA &amp; SINKRONISASI</span>
+          <span class="slide-num">06 / 10</span>
+        </div>
+
+        <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 40px;">
+          <h2 class="headline">
+            PostgreSQL memisahkan data tiap akun di cloud, sementara Hive AES-256 menjaganya tetap bisa dibuka offline di HP.
+          </h2>
+
+          <div class="grid-2">
+            <div id="db-1" class="card-navy">
+              <div class="mono-tag">CLOUD · POSTGRESQL (NEON)</div>
+              <div class="card-title">4 Tabel Relasional + Parameterized SQL</div>
+              <div class="card-body">
+                Tabel cases, case_intakes, case_evaluations, dan case_checklists memakai foreign key dan kueri $1 agar aman dari SQL Injection.
+              </div>
+            </div>
+
+            <div id="db-2" class="card">
+              <div class="mono-tag">MOBILE · HIVE AES-256</div>
+              <div class="card-title">Sinkron di Web dan Mobile</div>
+              <div class="card-body">
+                Setiap kueri menyaring user_id pemilik sesi. Di ponsel, berkas tersimpan terenkripsi supaya tetap terbuka saat sinyal hilang.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Pola CaseRepository · Migrasi Otomatis (npm run db:migrate)</span>
+          <span>Strict TLS · Isolasi Multi-Tenant</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- SLIDE 7: APPLICATION SECURITY (64 - 74s) -->
+    <div
+      data-composition-id="security"
+      data-start="64"
+      data-duration="10"
+      data-label="07 Keamanan & Privasi UU PDP"
+      data-width="1920"
+      data-height="1080"
+      class="slide slide-dark"
+    >
+      <section class="clip clip-full" data-start="64" data-duration="10" data-track-index="1">
+        <div class="top-bar">
+          <span class="pill pill-dark">KEAMANAN &amp; PRIVASI UU PDP</span>
+          <span class="slide-num">07 / 10</span>
+        </div>
+
+        <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 36px;">
+          <h2 class="headline">
+            OAuth PKCE, penyamaran data pribadi, dan cek kepemilikan berkas melindungi setiap sesi pengguna.
+          </h2>
+
+          <div class="grid-2">
+            <div id="sec-1" class="card-dark">
+              <div class="mono-tag">01 · SESI LOGIN</div>
+              <div class="card-title">Direct Google OAuth 2.0 + PKCE</div>
+              <div class="card-body">
+                Web memakai cookie HttpOnly bertanda tangan HMAC-SHA256, sedangkan Mobile mengirim Google ID Token terverifikasi.
+              </div>
+            </div>
+
+            <div id="sec-2" class="card-dark">
+              <div class="mono-tag">02 · PRIVASI UU PDP NO. 27/2022</div>
+              <div class="card-title">PII Scrubber Sebelum LLM</div>
+              <div class="card-body">
+                Sistem menyamarkan NIK 16 digit, NPWP, email, nomor HP, dan rekening sebelum pesan keluar ke model AI.
+              </div>
+            </div>
+
+            <div id="sec-3" class="card-dark">
+              <div class="mono-tag">03 · VALIDASI SERVER</div>
+              <div class="card-title">Zod, Rate Limiter, &amp; Cek IDOR</div>
+              <div class="card-body">
+                Setiap input divalidasi ketat, dibatasi lajunya, disaring dari prompt injection, dan dicocokkan dengan user_id pemiliknya.
+              </div>
+            </div>
+
+            <div id="sec-4" class="card-navy" style="border-color: #93c5fd;">
+              <div class="mono-tag">04 · PERANGKAT MOBILE</div>
+              <div class="card-title">Keystore / Keychain + Biometrik</div>
+              <div class="card-body">
+                Kunci enkripsi disimpan di pengaman perangkat, dilengkapi kunci sidik jari atau Face ID serta tombol Hapus Data Permanen.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Persetujuan Kebijakan Privasi Wajib Sebelum Masuk · Tanpa Secret di Kode</span>
+          <span>UU PDP No. 27 Tahun 2022</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- SLIDE 8: SYSTEM PERFORMANCE (74 - 84s) -->
+    <div
+      data-composition-id="performance"
+      data-start="74"
+      data-duration="10"
+      data-label="08 Performa & Ketahanan"
+      data-width="1920"
+      data-height="1080"
+      class="slide"
+    >
+      <section class="clip clip-full" data-start="74" data-duration="10" data-track-index="1">
+        <div class="top-bar">
+          <span class="pill pill-navy">PERFORMA &amp; KETAHANAN SISTEM</span>
+          <span class="slide-num">08 / 10</span>
+        </div>
+
+        <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 40px;">
+          <h2 class="headline">
+            Mesin hitung lokal dan jalur AI 3 lapis menjaga aplikasi tetap responsif sekaligus hemat kuota token.
+          </h2>
+
+          <div class="grid-3">
+            <div id="perf-1" class="card-navy">
+              <div class="mono-tag">KOMPUTASI LOKAL</div>
+              <div style="font-size: 84px; font-weight: 900; line-height: 1.05; margin: 12px 0;">&lt; 5 ms</div>
+              <div class="card-body">
+                Kalkulator PP 35/2021, pemeriksa kontrak, dan hitung tenggat selesai seketika tanpa menunggu server AI.
+              </div>
+            </div>
+
+            <div id="perf-2" class="card">
+              <div class="mono-tag">JALUR CADANGAN AI</div>
+              <div style="font-size: 84px; font-weight: 900; line-height: 1.05; color: #1b365d; margin: 12px 0;">3 Lapis</div>
+              <div class="card-body">
+                9router VPS (Eris-Kiro) beralih ke Gemini 2.5 Flash lalu Rule Engine JDIH bila satu jalur terganggu.
+              </div>
+            </div>
+
+            <div id="perf-3" class="card">
+              <div class="mono-tag">UKURAN APK RILIS</div>
+              <div style="font-size: 84px; font-weight: 900; line-height: 1.05; color: #1b365d; margin: 12px 0;">23,3 MB</div>
+              <div class="card-body">
+                Dipisah per ABI dengan pemangkasan ikon 99% dan batas riwayat 8 pesan untuk menghemat token.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Next.js 15 Production Build · Flutter Release AOT</span>
+          <span>Ringan di ponsel kelas menengah</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- SLIDE 9: CODE QUALITY & EASY SETUP (84 - 94s) -->
+    <div
+      data-composition-id="code-quality"
+      data-start="84"
+      data-duration="10"
+      data-label="09 Kualitas Kode & Instalasi"
+      data-width="1920"
+      data-height="1080"
+      class="slide"
+    >
+      <section class="clip clip-full" data-start="84" data-duration="10" data-track-index="1">
+        <div class="top-bar">
+          <span class="pill pill-green">KUALITAS KODE &amp; KEMUDAHAN INSTALASI</span>
+          <span class="slide-num">09 / 10</span>
+        </div>
+
+        <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 40px;">
+          <h2 class="headline">
+            128 pengujian otomatis lulus di CI, dan siapa pun bisa menjalankan proyek ini dalam satu menit.
+          </h2>
+
+          <div class="grid-3">
+            <div id="cq-1" class="card">
+              <div class="mono-tag">PENGUJIAN OTOMATIS</div>
+              <div class="card-title">128 Unit Test Lulus</div>
+              <div class="card-body">
+                91 test Web dan 37 test Mobile lolos bersama TypeScript strict, ESLint, dan Flutter Analyze di GitHub Actions.
+              </div>
+            </div>
+
+            <div id="cq-2" class="card">
+              <div class="mono-tag">INSTALASI CEPAT</div>
+              <div class="card-title">Siap Jalan dalam 1 Menit</div>
+              <div class="card-body">
+                Jalankan npm ci lalu npm run dev (tetap jalan tanpa API key), atau pasang langsung HAKKU.apk dan HAKKU.ipa dari /unduh.
+              </div>
+            </div>
+
+            <div id="cq-3" class="card-navy">
+              <div class="mono-tag">ARSITEKTUR RAPI</div>
+              <div class="card-title">Modular &amp; 4 Dokumen ADR</div>
+              <div class="card-body">
+                Logika domain dipisah dari UI, disertai README berbahasa Indonesia dan 4 catatan keputusan arsitektur di docs/adr/.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>GitHub Actions CI Quality Gate: Lulus di branch main</span>
+          <span>github.com/Rasshqa/HAKKU</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- SLIDE 10: CLOSING & LINKS (94 - 104s) -->
+    <div
+      data-composition-id="closing"
+      data-start="94"
+      data-duration="10"
+      data-label="10 Coba Langsung"
+      data-width="1920"
+      data-height="1080"
+      class="slide slide-navy"
+    >
+      <section class="clip clip-full" data-start="94" data-duration="10" data-track-index="1">
+        <div class="top-bar">
+          <span class="pill pill-dark">DEMO LANGSUNG &amp; TAUTAN RESMI</span>
+          <span class="slide-num">10 / 10</span>
+        </div>
+
+        <div style="flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 64px;">
+          <div style="flex: 1.35; display: flex; flex-direction: column; gap: 28px;">
+            <h2 class="headline" style="font-size: 68px;">
+              Coba HAKKU langsung di Web, Android, iOS, atau tinjau kodenya di GitHub.
+            </h2>
+
+            <div class="grid-2" style="gap: 24px; margin-top: 8px;">
+              <div id="link-1" class="card-dark" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.28);">
+                <div class="mono-tag">REPOSITORI GITHUB</div>
+                <div class="card-title" style="font-size: 36px; margin-bottom: 0;">github.com/Rasshqa/HAKKU</div>
+              </div>
+
+              <div id="link-2" class="card-dark" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.28);">
+                <div class="mono-tag">APLIKASI WEB</div>
+                <div class="card-title" style="font-size: 36px; margin-bottom: 0;">www.hakku.biz.id</div>
+              </div>
+
+              <div id="link-3" class="card-dark" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.28);">
+                <div class="mono-tag">UNDUH ANDROID &amp; iOS</div>
+                <div class="card-title" style="font-size: 36px; margin-bottom: 0;">www.hakku.biz.id/unduh</div>
+              </div>
+
+              <div id="link-4" class="card-dark" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.28);">
+                <div class="mono-tag">PEMBUAT</div>
+                <div class="card-title" style="font-size: 36px; margin-bottom: 0;">Rashqa A. F. Sulaeman</div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            style="width: 380px; height: 380px; background: #ffffff; border-radius: 36px; padding: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0;"
+          >
+            <img src="./assets/mascot.svg" alt="Hakki si Kancil" style="width: 250px; height: 250px; object-fit: contain;" />
+            <div style="margin-top: 12px; font-family: 'HakkuMono', monospace; font-size: 28px; font-weight: 700; color: #1b365d;">
+              PAHAMI HAKMU!
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Terima kasih telah menyimak presentasi HAKKU</span>
+          <span>IG: @rasshqa.tsx · GitHub: @rasshqa</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- APPENDIX: CODE STRUCTURE & ADRs (104 - 112s) -->
+    <div
+      data-composition-id="qa-code"
+      data-start="104"
+      data-duration="8"
+      data-label="Lampiran Arsitektur & 4 ADR"
+      data-width="1920"
+      data-height="1080"
+      class="slide slide-dark"
+    >
+      <section class="clip clip-full" data-start="104" data-duration="8" data-track-index="1">
+        <div class="top-bar">
+          <span class="pill pill-dark">ARSITEKTUR MONOREPO &amp; CATATAN KEPUTUSAN</span>
+          <span class="slide-num">ARSITEKTUR</span>
+        </div>
+
+        <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 36px;">
+          <h2 class="headline" style="font-size: 56px;">
+            Monorepo HAKKU memisahkan modul domain, tampilan UI, dan alasan teknis di balik setiap keputusan besar.
+          </h2>
+
+          <div class="grid-2">
+            <div class="card-dark">
+              <div class="mono-tag">STRUKTUR REPOSITORI</div>
+              <div class="card-body" style="font-family: 'HakkuMono', monospace; font-size: 32px; line-height: 1.55; display: flex; flex-direction: column; gap: 10px;">
+                <div>HAKKU-WEB/src/modules/ai/</div>
+                <div>HAKKU-WEB/src/app/api/agent/execute/</div>
+                <div>HAKKU-MOBILE/lib/domain/ai/</div>
+                <div>HAKKU-MOBILE/lib/features/</div>
+                <div>docs/adr/0001..0004.md</div>
+              </div>
+            </div>
+
+            <div class="card-navy" style="border-color: #93c5fd;">
+              <div class="mono-tag">4 CATATAN ARSITEKTUR (ADR)</div>
+              <div class="card-body" style="font-size: 34px; line-height: 1.48; display: flex; flex-direction: column; gap: 10px;">
+                <div>0001 · Agentic Hakki &amp; Human-in-the-Loop</div>
+                <div>0002 · Direct Google OAuth PKCE &amp; Multi-Tenant</div>
+                <div>0003 · Routing 9router, Fallback AI &amp; Hemat Token</div>
+                <div>0004 · Sinkronisasi Web/Mobile &amp; Hive AES-256</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>github.com/Rasshqa/HAKKU/tree/main/docs/adr</span>
+          <span>HAKKU Monorepo</span>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#cover-title", { opacity: 0.92, y: 12 }, { opacity: 1, y: 0, duration: 0.6 }, 0);
+        tl.fromTo("#cover-mascot", { opacity: 0.92, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.6 }, 0.1);
+        window.__timelines["cover"] = tl;
+      })();
+
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#prob-1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5 }, 10.4);
+        tl.fromTo("#prob-2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5 }, 13.9);
+        tl.fromTo("#prob-3", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5 }, 17.4);
+        window.__timelines["problem"] = tl;
+      })();
+
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#sol-web", { opacity: 0.92, y: 16 }, { opacity: 1, y: 0, duration: 0.6 }, 20.2);
+        tl.fromTo("#sol-mob", { opacity: 0.92, y: 16 }, { opacity: 1, y: 0, duration: 0.6 }, 20.5);
+        window.__timelines["solution"] = tl;
+      })();
+
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#ag-1", { opacity: 0.95, y: 12 }, { opacity: 1, y: 0, duration: 0.4 }, 30.3);
+        tl.fromTo("#ag-2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5 }, 33.4);
+        tl.fromTo("#ag-3", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5 }, 37.4);
+        tl.fromTo("#ag-4", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5 }, 41.4);
+        window.__timelines["agentic"] = tl;
+      })();
+
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#ui-1", { opacity: 0.92, y: 14 }, { opacity: 1, y: 0, duration: 0.5 }, 44.2);
+        tl.fromTo("#ui-2", { opacity: 0.92, y: 14 }, { opacity: 1, y: 0, duration: 0.5 }, 44.4);
+        tl.fromTo("#ui-3", { opacity: 0.92, y: 14 }, { opacity: 1, y: 0, duration: 0.5 }, 44.6);
+        window.__timelines["ui-showcase"] = tl;
+      })();
+
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#db-1", { opacity: 0.92, y: 14 }, { opacity: 1, y: 0, duration: 0.5 }, 54.2);
+        tl.fromTo("#db-2", { opacity: 0.92, y: 14 }, { opacity: 1, y: 0, duration: 0.5 }, 54.5);
+        window.__timelines["database"] = tl;
+      })();
+
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo(["#sec-1", "#sec-2", "#sec-3", "#sec-4"], { opacity: 0.92, y: 14 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.12 }, 64.2);
+        window.__timelines["security"] = tl;
+      })();
+
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo(["#perf-1", "#perf-2", "#perf-3"], { opacity: 0.92, y: 14 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.12 }, 74.2);
+        window.__timelines["performance"] = tl;
+      })();
+
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo(["#cq-1", "#cq-2", "#cq-3"], { opacity: 0.92, y: 14 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.12 }, 84.2);
+        window.__timelines["code-quality"] = tl;
+      })();
+
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo(["#link-1", "#link-2", "#link-3", "#link-4"], { opacity: 0.92, y: 12 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.1 }, 94.2);
+        window.__timelines["closing"] = tl;
+      })();
+    </script>
+  </body>
+</html>

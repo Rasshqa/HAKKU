@@ -1,0 +1,28 @@
+{
+  "provider": "heygen",
+  "speed": "1.0",
+  "lines": [
+    {
+      "id": "01",
+      "text": "Di-PHK tanpa pesangon atau deposit kos ditahan? Jangan pasrah cuma karena nggak ngerti pasal."
+    },
+    {
+      "id": "02",
+      "text": "Kenalin HAKKU — pendamping hukum AI gratis untuk warga Indonesia. Ceritain masalahmu pakai bahasa sehari-hari."
+    },
+    {
+      "id": "03",
+      "text": "Hakki nggak cuma jawab chat, tapi langsung hitung hakmu sesuai UU, bikin draf surat Somasi atau Bipartit siap cetak, cek kontrak, sampai pasang pengingat tenggat di HP-mu."
+    },
+    {
+      "id": "04",
+      "text": "Privasi aman sesuai UU PDP, sinkron di Web, Android, dan iOS. Coba gratis sekarang di hakku.biz.id. Pahami hakmu!"
+    }
+  ],
+  "bgm": {
+    "mode": "retrieve",
+    "query": "upbeat modern clean tech corporate inspiring",
+    "blob": "HAKKU bukan sekadar chatbot, tapi pendamping hukum AI gratis yang langsung menghitung hak, membuat draf surat A4, cek kontrak, dan pasang pengingat.",
+    "arc": "Hook → Reveal → Magic Moment (Agentic Hakki) → CTA"
+  }
+}

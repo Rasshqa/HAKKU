@@ -1,0 +1,459 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Sora";
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("assets/fonts/captured-3dc379dc9b5dec12-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Sora";
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url("assets/fonts/captured-3dc379dc9b5dec12-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Sora";
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url("assets/fonts/captured-3dc379dc9b5dec12-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Sora";
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url("assets/fonts/captured-3dc379dc9b5dec12-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Sora";
+      font-style: normal;
+      font-weight: 800;
+      font-display: swap;
+      src: url("assets/fonts/captured-3dc379dc9b5dec12-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("assets/fonts/captured-558ca1a6aa3cb55e-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url("assets/fonts/captured-558ca1a6aa3cb55e-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url("assets/fonts/captured-558ca1a6aa3cb55e-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url("assets/fonts/captured-558ca1a6aa3cb55e-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-weight: 800;
+      font-display: swap;
+      src: url("assets/fonts/captured-558ca1a6aa3cb55e-s.p.woff2") format("woff2");
+    }
+
+    #f1-root {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      font-family: "Sora", sans-serif;
+      box-sizing: border-box;
+    }
+
+    #f1-root * {
+      box-sizing: border-box;
+    }
+
+    .f1-bg-clip {
+      position: absolute;
+      inset: 0;
+      background-color: #0F172A;
+    }
+
+    .f1-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(147, 197, 253, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(147, 197, 253, 0.06) 1px, transparent 1px);
+      background-size: 72px 72px;
+    }
+
+    .f1-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        ellipse 80% 50% at 50% 30%,
+        rgba(27, 54, 93, 0.55) 0%,
+        rgba(15, 23, 42, 0) 70%
+      );
+    }
+
+    .f1-stage-clip {
+      position: absolute;
+      inset: 0;
+      padding: 200px 64px 360px 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .f1-cards-stack {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+      margin-top: 80px;
+    }
+
+    .f1-card {
+      width: 100%;
+      background-color: #162238;
+      border: 1.5px solid rgba(147, 197, 253, 0.24);
+      border-radius: 24px;
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .f1-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .f1-sender-group {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: nowrap;
+    }
+
+    .f1-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background-color: #1B365D;
+      border: 1.5px solid rgba(147, 197, 253, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .f1-sender-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .f1-sender-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .f1-sender-name {
+      font-family: "Sora", sans-serif;
+      font-size: 30px;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: -0.015em;
+      line-height: 1.1;
+    }
+
+    .f1-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      line-height: 1;
+      color: #FFFFFF;
+    }
+
+    .f1-badge-red {
+      background-color: #B91C1C;
+    }
+
+    .f1-badge-amber {
+      background-color: #C2410C;
+    }
+
+    .f1-timestamp {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 22px;
+      font-weight: 500;
+      color: #93C5FD;
+      flex-shrink: 0;
+    }
+
+    .f1-message {
+      font-family: "Sora", sans-serif;
+      font-size: 33px;
+      font-weight: 400;
+      line-height: 1.48;
+      color: #E2E8F0;
+      margin: 0;
+    }
+
+    .f1-statement-clip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 56px;
+    }
+
+    .f1-scrim {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        ellipse 90% 55% at 50% 50%,
+        rgba(15, 23, 42, 0.82) 0%,
+        rgba(15, 23, 42, 0.4) 60%,
+        rgba(15, 23, 42, 0) 100%
+      );
+    }
+
+    .f1-statement-box {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 100%;
+    }
+
+    .f1-stmt-line1 {
+      font-family: "Sora", sans-serif;
+      font-size: 86px;
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      margin: 0;
+    }
+
+    .f1-stmt-line2 {
+      font-family: "Sora", sans-serif;
+      font-size: 56px;
+      font-weight: 600;
+      color: #E2E8F0;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      margin: 22px 0 0 0;
+    }
+
+    .f1-stmt-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 38px;
+      padding: 22px 54px;
+      background-color: #1B365D;
+      border: 2.5px solid #FFFFFF;
+      border-radius: 100px;
+      font-family: "Sora", sans-serif;
+      font-size: 74px;
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: -0.01em;
+      line-height: 1.05;
+    }
+  </style>
+
+  <div
+    id="f1-root"
+    data-composition-id="01-hook"
+    data-start="0"
+    data-duration="7.878"
+    data-width="1080"
+    data-height="1920"
+  >
+    <div
+      id="f1-bg"
+      class="clip f1-bg-clip"
+      data-start="0"
+      data-duration="7.878"
+      data-track-index="0"
+    >
+      <div id="f1-grid" class="f1-grid"></div>
+      <div id="f1-glow" class="f1-glow"></div>
+    </div>
+
+    <div
+      id="f1-stage"
+      class="clip f1-stage-clip"
+      data-start="0"
+      data-duration="7.878"
+      data-track-index="1"
+    >
+      <div id="f1-cards-stack" class="f1-cards-stack">
+        <div id="f1-card-1" class="f1-card">
+          <div class="f1-card-header">
+            <div class="f1-sender-group">
+              <div class="f1-avatar">HR</div>
+              <div class="f1-sender-meta">
+                <div class="f1-sender-row">
+                  <span class="f1-sender-name">HRD Perusahaan</span>
+                  <span class="f1-badge f1-badge-red">PHK SEPIHAK</span>
+                </div>
+              </div>
+            </div>
+            <span class="f1-timestamp">09:14</span>
+          </div>
+          <p class="f1-message">
+            "Maaf, karena efisiensi perusahaan tidak dapat memberikan uang pesangon."
+          </p>
+        </div>
+
+        <div id="f1-card-2" class="f1-card">
+          <div class="f1-card-header">
+            <div class="f1-sender-group">
+              <div class="f1-avatar">PK</div>
+              <div class="f1-sender-meta">
+                <div class="f1-sender-row">
+                  <span class="f1-sender-name">Pemilik Kos</span>
+                  <span class="f1-badge f1-badge-amber">DEPOSIT DITAHAN</span>
+                </div>
+              </div>
+            </div>
+            <span class="f1-timestamp">14:32</span>
+          </div>
+          <p class="f1-message">
+            "Deposit Rp 2.500.000 tidak bisa dikembalikan dengan alasan kerusakan wajar."
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="f1-statement-layer"
+      class="clip f1-statement-clip"
+      data-start="0"
+      data-duration="7.878"
+      data-track-index="2"
+    >
+      <div id="f1-scrim" class="f1-scrim"></div>
+      <div id="f1-statement-box" class="f1-statement-box">
+        <div id="f1-stmt-line1" class="f1-stmt-line1">Jangan pasrah</div>
+        <div id="f1-stmt-line2" class="f1-stmt-line2">cuma karena nggak ngerti</div>
+        <div id="f1-stmt-pill" class="f1-stmt-pill">PASAL HUKUM.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const grid = document.getElementById("f1-grid");
+      const cardsStack = document.getElementById("f1-cards-stack");
+      const card1 = document.getElementById("f1-card-1");
+      const card2 = document.getElementById("f1-card-2");
+      const scrim = document.getElementById("f1-scrim");
+      const line1 = document.getElementById("f1-stmt-line1");
+      const line2 = document.getElementById("f1-stmt-line2");
+      const pill = document.getElementById("f1-stmt-pill");
+
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo(
+        grid,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.6, ease: "power3.out" },
+        0
+      );
+
+      tl.fromTo(
+        card1,
+        { y: 12, opacity: 1 },
+        { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" },
+        0
+      );
+
+      tl.fromTo(
+        card2,
+        { y: 56, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.65, ease: "power3.out" },
+        2.2
+      );
+
+      tl.fromTo(
+        cardsStack,
+        { opacity: 1, scale: 1, y: 0 },
+        { opacity: 0, scale: 0.94, y: -40, duration: 0.45, ease: "power3.out" },
+        4.1
+      );
+
+      tl.fromTo(
+        scrim,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.55, ease: "power3.out" },
+        4.2
+      );
+
+      tl.fromTo(
+        line1,
+        { y: 44, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" },
+        4.3
+      );
+
+      tl.fromTo(
+        line2,
+        { y: 36, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" },
+        4.48
+      );
+
+      tl.fromTo(
+        pill,
+        { y: 40, scale: 0.95, opacity: 0 },
+        { y: 0, scale: 1, opacity: 1, duration: 0.6, ease: "power3.out" },
+        4.68
+      );
+
+      tl.to({}, { duration: 0.01 }, 7.368);
+
+      window.__timelines["01-hook"] = tl;
+      tl.seek(0);
+    })();
+  </script>
+</template>

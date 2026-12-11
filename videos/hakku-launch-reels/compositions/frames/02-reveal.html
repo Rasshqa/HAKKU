@@ -1,0 +1,548 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Sora";
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("assets/fonts/captured-3dc379dc9b5dec12-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Sora";
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url("assets/fonts/captured-3dc379dc9b5dec12-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Sora";
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url("assets/fonts/captured-3dc379dc9b5dec12-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Sora";
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url("assets/fonts/captured-3dc379dc9b5dec12-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Sora";
+      font-style: normal;
+      font-weight: 800;
+      font-display: swap;
+      src: url("assets/fonts/captured-3dc379dc9b5dec12-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("assets/fonts/captured-558ca1a6aa3cb55e-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url("assets/fonts/captured-558ca1a6aa3cb55e-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url("assets/fonts/captured-558ca1a6aa3cb55e-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url("assets/fonts/captured-558ca1a6aa3cb55e-s.p.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-weight: 800;
+      font-display: swap;
+      src: url("assets/fonts/captured-558ca1a6aa3cb55e-s.p.woff2") format("woff2");
+    }
+
+    #f2-root {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      container-type: size;
+      font-family: "Sora", sans-serif;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #f2-root *,
+    #f2-root *::before,
+    #f2-root *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    .f2-bg {
+      position: absolute;
+      inset: 0;
+      background-color: #F8FAFC;
+    }
+
+    .f2-top-accent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 10px;
+      background-color: #1B365D;
+      transform-origin: left center;
+    }
+
+    .f2-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 152px 72px 340px 72px;
+    }
+
+    .f2-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .f2-logo-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      display: block;
+      object-fit: cover;
+      border: 1.5px solid rgba(27, 54, 93, 0.16);
+      background-color: #FFFFFF;
+    }
+
+    .f2-brand-name {
+      font-family: "Sora", sans-serif;
+      font-size: 68px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: #0F172A;
+    }
+
+    .f2-mascot-wrap {
+      margin-top: 52px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .f2-mascot-halo {
+      width: 316px;
+      height: 316px;
+      border-radius: 50%;
+      background-color: rgba(27, 54, 93, 0.04);
+      border: 1.5px solid rgba(27, 54, 93, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .f2-mascot-img {
+      width: 260px;
+      height: 260px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .f2-hakki-badge {
+      margin-top: -22px;
+      padding: 10px 30px;
+      border-radius: 100px;
+      background-color: #1B365D;
+      color: #FFFFFF;
+      font-family: "Sora", sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      line-height: 1;
+      text-transform: uppercase;
+      position: relative;
+      z-index: 2;
+    }
+
+    .f2-eyebrow {
+      margin-top: 44px;
+      padding: 16px 32px;
+      border-radius: 100px;
+      background-color: #E8EEF5;
+      border: 1.5px solid rgba(27, 54, 93, 0.18);
+      color: #1B365D;
+      font-family: "Sora", sans-serif;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      line-height: 1.2;
+      text-transform: uppercase;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .f2-input-card {
+      margin-top: 48px;
+      width: 100%;
+      max-width: 936px;
+      background-color: #FFFFFF;
+      border: 1.5px solid rgba(27, 54, 93, 0.2);
+      border-radius: 28px;
+      padding: 40px 44px 42px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .f2-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .f2-card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .f2-card-accent-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: #1B365D;
+      flex-shrink: 0;
+    }
+
+    .f2-card-title {
+      font-family: "Sora", sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0F172A;
+      line-height: 1.2;
+    }
+
+    .f2-card-tag {
+      padding: 8px 18px;
+      border-radius: 100px;
+      background-color: rgba(27, 54, 93, 0.08);
+      color: #1B365D;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .f2-textarea-box {
+      width: 100%;
+      min-height: 248px;
+      background-color: rgba(27, 54, 93, 0.04);
+      border: 1.5px solid rgba(27, 54, 93, 0.16);
+      border-radius: 18px;
+      padding: 30px 32px;
+      display: flex;
+      align-items: flex-start;
+    }
+
+    .f2-typed-wrap {
+      font-family: "Sora", sans-serif;
+      font-size: 34px;
+      font-weight: 500;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+      color: #0F172A;
+      word-break: break-word;
+    }
+
+    .f2-caret {
+      display: inline-block;
+      width: 4px;
+      height: 38px;
+      background-color: #1B365D;
+      border-radius: 2px;
+      margin-left: 5px;
+      vertical-align: -5px;
+    }
+
+    .f2-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-top: 4px;
+    }
+
+    .f2-meta-hint {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 19px;
+      font-weight: 500;
+      color: #64748B;
+      letter-spacing: 0.02em;
+    }
+
+    .f2-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 22px 42px;
+      border-radius: 100px;
+      background-color: #1B365D;
+      color: #FFFFFF;
+      font-family: "Sora", sans-serif;
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1;
+      border: none;
+      white-space: nowrap;
+    }
+
+    .f2-cta-arrow {
+      display: inline-block;
+      font-weight: 700;
+    }
+  </style>
+
+  <div
+    id="f2-root"
+    data-composition-id="02-reveal"
+    data-start="0"
+    data-duration="8.736"
+    data-width="1080"
+    data-height="1920"
+  >
+    <div class="clip f2-bg" data-start="0" data-duration="8.736" data-track-index="0">
+      <div id="f2-top-accent" class="f2-top-accent"></div>
+    </div>
+
+    <div class="clip f2-stage" data-start="0" data-duration="8.736" data-track-index="1">
+      <div id="f2-header" class="f2-header">
+        <img
+          class="f2-logo-icon"
+          src="assets/favicon.png"
+          alt="HAKKU"
+        />
+        <span class="f2-brand-name">HAKKU</span>
+      </div>
+
+      <div class="f2-mascot-wrap">
+        <div id="f2-mascot-halo" class="f2-mascot-halo">
+          <img
+            id="f2-mascot-img"
+            class="f2-mascot-img"
+            src="assets/logo-29240a7d.svg"
+            alt="Hakki si Kancil"
+          />
+        </div>
+        <div id="f2-hakki-badge" class="f2-hakki-badge">HAKKI</div>
+      </div>
+
+      <div id="f2-eyebrow" class="f2-eyebrow">
+        PENDAMPING HUKUM AI GRATIS &middot; WARGA INDONESIA
+      </div>
+
+      <div id="f2-input-card" class="f2-input-card">
+        <div id="f2-card-header" class="f2-card-header">
+          <div class="f2-card-title-group">
+            <span class="f2-card-accent-dot"></span>
+            <h2 class="f2-card-title">Ceritakan Masalahmu</h2>
+          </div>
+          <span class="f2-card-tag">Bahasa Sehari-hari</span>
+        </div>
+
+        <div class="f2-textarea-box">
+          <p class="f2-typed-wrap">
+            <span id="f2-typed-text"></span><span id="f2-caret" class="f2-caret"></span>
+          </p>
+        </div>
+
+        <div id="f2-card-footer" class="f2-card-footer">
+          <span class="f2-meta-hint">Gratis &middot; Anonim &middot; 24/7</span>
+          <div id="f2-cta-btn" class="f2-cta-btn">
+            <span>Tanya Hakki</span>
+            <span id="f2-cta-arrow" class="f2-cta-arrow">&rarr;</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.getElementById("f2-root");
+      if (!root) return;
+
+      const topAccent = root.querySelector("#f2-top-accent");
+      const header = root.querySelector("#f2-header");
+      const mascotHalo = root.querySelector("#f2-mascot-halo");
+      const mascotImg = root.querySelector("#f2-mascot-img");
+      const hakkiBadge = root.querySelector("#f2-hakki-badge");
+      const eyebrow = root.querySelector("#f2-eyebrow");
+      const inputCard = root.querySelector("#f2-input-card");
+      const cardHeader = root.querySelector("#f2-card-header");
+      const cardFooter = root.querySelector("#f2-card-footer");
+      const typedEl = root.querySelector("#f2-typed-text");
+      const caretEl = root.querySelector("#f2-caret");
+      const ctaBtn = root.querySelector("#f2-cta-btn");
+      const ctaArrow = root.querySelector("#f2-cta-arrow");
+
+      const fullText =
+        "Kerja tetap 4 tahun gaji 6 juta, di-PHK efisiensi tanpa pesangon...";
+      const typeState = { idx: 0 };
+
+      if (typedEl) {
+        typedEl.textContent = "";
+      }
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.0s - 2.8s: Top accent line, HAKKU header lockup, Hakki si Kancil mascot + HAKKI pill
+      tl.fromTo(
+        topAccent,
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.7, ease: "power3.out" },
+        0.0
+      );
+
+      tl.fromTo(
+        header,
+        { opacity: 0, y: 28 },
+        { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" },
+        0.15
+      );
+
+      tl.fromTo(
+        mascotHalo,
+        { opacity: 0, scale: 0.84 },
+        { opacity: 1, scale: 1, duration: 0.85, ease: "power3.out" },
+        0.55
+      );
+
+      tl.fromTo(
+        mascotImg,
+        { opacity: 0, scale: 0.76, y: 20 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.9, ease: "power3.out" },
+        0.7
+      );
+
+      tl.fromTo(
+        hakkiBadge,
+        { opacity: 0, scale: 0.82, y: 16 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.65, ease: "power3.out" },
+        1.25
+      );
+
+      // 2.8s - 4.8s: Eyebrow pill + crisp white phone-style input card
+      tl.fromTo(
+        eyebrow,
+        { opacity: 0, y: 22 },
+        { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" },
+        2.8
+      );
+
+      tl.fromTo(
+        inputCard,
+        { opacity: 0, y: 56 },
+        { opacity: 1, y: 0, duration: 0.85, ease: "power3.out" },
+        3.25
+      );
+
+      tl.fromTo(
+        [cardHeader, cardFooter],
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.55, stagger: 0.1, ease: "power3.out" },
+        3.75
+      );
+
+      // Caret initial visibility & pre-type blink
+      tl.fromTo(
+        caretEl,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.12, ease: "none" },
+        4.25
+      );
+      tl.to(caretEl, { opacity: 0, duration: 0.01, ease: "none" }, 4.52);
+      tl.to(caretEl, { opacity: 1, duration: 0.01, ease: "none" }, 4.75);
+
+      // 4.8s - 7.45s: Deterministic seek-safe typewriter animation
+      tl.fromTo(
+        typeState,
+        { idx: 0 },
+        {
+          idx: fullText.length,
+          duration: 2.65,
+          ease: "none",
+          onUpdate: function () {
+            if (typedEl) {
+              typedEl.textContent = fullText.slice(0, Math.round(typeState.idx));
+            }
+          },
+        },
+        4.8
+      );
+
+      // Post-type deterministic caret blinks
+      tl.to(caretEl, { opacity: 0, duration: 0.01, ease: "none" }, 7.62);
+      tl.to(caretEl, { opacity: 1, duration: 0.01, ease: "none" }, 7.95);
+      tl.to(caretEl, { opacity: 0, duration: 0.01, ease: "none" }, 8.28);
+      tl.to(caretEl, { opacity: 1, duration: 0.01, ease: "none" }, 8.6);
+
+      // 7.7s: Tactile press on "Tanya Hakki ->" button
+      tl.fromTo(
+        ctaBtn,
+        { scale: 1 },
+        { scale: 0.96, duration: 0.12, ease: "power3.out" },
+        7.7
+      );
+      tl.to(
+        ctaBtn,
+        { scale: 1, duration: 0.24, ease: "power3.out" },
+        7.82
+      );
+      tl.fromTo(
+        ctaArrow,
+        { x: 0 },
+        { x: 6, duration: 0.14, ease: "power3.out" },
+        7.7
+      );
+      tl.to(
+        ctaArrow,
+        { x: 0, duration: 0.24, ease: "power3.out" },
+        7.84
+      );
+
+      // Hold cleanly until 8.736s
+      tl.set({}, {}, 8.736);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["02-reveal"] = tl;
+      tl.seek(0);
+    })();
+  </script>
+</template>

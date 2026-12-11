@@ -1,0 +1,688 @@
+{
+  "total_duration_s": 41.999,
+  "width": 1080,
+  "height": 1920,
+  "groups": [
+    {
+      "id": "caption-group-0",
+      "frame": 1,
+      "start": 0.08,
+      "end": 2.208,
+      "text": "Di-PHK tanpa pesangon atau",
+      "words": [
+        {
+          "id": "caption-word-0-0",
+          "text": "Di-PHK",
+          "start": 0.08,
+          "end": 0.635
+        },
+        {
+          "id": "caption-word-0-1",
+          "text": "tanpa",
+          "start": 0.635,
+          "end": 1.098
+        },
+        {
+          "id": "caption-word-0-2",
+          "text": "pesangon",
+          "start": 1.098,
+          "end": 1.838
+        },
+        {
+          "id": "caption-word-0-3",
+          "text": "atau",
+          "start": 1.838,
+          "end": 2.208
+        }
+      ]
+    },
+    {
+      "id": "caption-group-1",
+      "frame": 1,
+      "start": 2.208,
+      "end": 3.782,
+      "text": "deposit kos ditahan?",
+      "words": [
+        {
+          "id": "caption-word-1-0",
+          "text": "deposit",
+          "start": 2.208,
+          "end": 2.856
+        },
+        {
+          "id": "caption-word-1-1",
+          "text": "kos",
+          "start": 2.856,
+          "end": 3.134
+        },
+        {
+          "id": "caption-word-1-2",
+          "text": "ditahan?",
+          "start": 3.134,
+          "end": 3.782
+        }
+      ]
+    },
+    {
+      "id": "caption-group-2",
+      "frame": 1,
+      "start": 3.782,
+      "end": 5.817,
+      "text": "Jangan pasrah cuma karena",
+      "words": [
+        {
+          "id": "caption-word-2-0",
+          "text": "Jangan",
+          "start": 3.782,
+          "end": 4.337
+        },
+        {
+          "id": "caption-word-2-1",
+          "text": "pasrah",
+          "start": 4.337,
+          "end": 4.892
+        },
+        {
+          "id": "caption-word-2-2",
+          "text": "cuma",
+          "start": 4.892,
+          "end": 5.262
+        },
+        {
+          "id": "caption-word-2-3",
+          "text": "karena",
+          "start": 5.262,
+          "end": 5.817
+        }
+      ]
+    },
+    {
+      "id": "caption-group-3",
+      "frame": 1,
+      "start": 5.817,
+      "end": 7.418,
+      "text": "nggak ngerti pasal.",
+      "words": [
+        {
+          "id": "caption-word-3-0",
+          "text": "nggak",
+          "start": 5.817,
+          "end": 6.28
+        },
+        {
+          "id": "caption-word-3-1",
+          "text": "ngerti",
+          "start": 6.28,
+          "end": 6.835
+        },
+        {
+          "id": "caption-word-3-2",
+          "text": "pasal.",
+          "start": 6.835,
+          "end": 7.298
+        }
+      ]
+    },
+    {
+      "id": "caption-group-4",
+      "frame": 2,
+      "start": 7.458,
+      "end": 8.661,
+      "text": "Kenalin HAKKU",
+      "words": [
+        {
+          "id": "caption-word-4-0",
+          "text": "Kenalin",
+          "start": 7.458,
+          "end": 8.09
+        },
+        {
+          "id": "caption-word-4-1",
+          "text": "HAKKU",
+          "start": 8.09,
+          "end": 8.541
+        }
+      ]
+    },
+    {
+      "id": "caption-group-5",
+      "frame": 2,
+      "start": 8.722,
+      "end": 10.798,
+      "text": "pendamping hukum AI gratis",
+      "words": [
+        {
+          "id": "caption-word-5-0",
+          "text": "pendamping",
+          "start": 8.722,
+          "end": 9.625
+        },
+        {
+          "id": "caption-word-5-1",
+          "text": "hukum",
+          "start": 9.625,
+          "end": 10.076
+        },
+        {
+          "id": "caption-word-5-2",
+          "text": "AI",
+          "start": 10.076,
+          "end": 10.256
+        },
+        {
+          "id": "caption-word-5-3",
+          "text": "gratis",
+          "start": 10.256,
+          "end": 10.798
+        }
+      ]
+    },
+    {
+      "id": "caption-group-6",
+      "frame": 2,
+      "start": 10.798,
+      "end": 12.513,
+      "text": "untuk warga Indonesia.",
+      "words": [
+        {
+          "id": "caption-word-6-0",
+          "text": "untuk",
+          "start": 10.798,
+          "end": 11.249
+        },
+        {
+          "id": "caption-word-6-1",
+          "text": "warga",
+          "start": 11.249,
+          "end": 11.701
+        },
+        {
+          "id": "caption-word-6-2",
+          "text": "Indonesia.",
+          "start": 11.701,
+          "end": 12.513
+        }
+      ]
+    },
+    {
+      "id": "caption-group-7",
+      "frame": 2,
+      "start": 12.513,
+      "end": 15.041,
+      "text": "Ceritain masalahmu pakai bahasa",
+      "words": [
+        {
+          "id": "caption-word-7-0",
+          "text": "Ceritain",
+          "start": 12.513,
+          "end": 13.236
+        },
+        {
+          "id": "caption-word-7-1",
+          "text": "masalahmu",
+          "start": 13.236,
+          "end": 14.048
+        },
+        {
+          "id": "caption-word-7-2",
+          "text": "pakai",
+          "start": 14.048,
+          "end": 14.499
+        },
+        {
+          "id": "caption-word-7-3",
+          "text": "bahasa",
+          "start": 14.499,
+          "end": 15.041
+        }
+      ]
+    },
+    {
+      "id": "caption-group-8",
+      "frame": 2,
+      "start": 15.041,
+      "end": 16.154,
+      "text": "sehari-hari.",
+      "words": [
+        {
+          "id": "caption-word-8-0",
+          "text": "sehari-hari.",
+          "start": 15.041,
+          "end": 16.034
+        }
+      ]
+    },
+    {
+      "id": "caption-group-9",
+      "frame": 3,
+      "start": 16.194,
+      "end": 17.566,
+      "text": "Hakki nggak cuma",
+      "words": [
+        {
+          "id": "caption-word-9-0",
+          "text": "Hakki",
+          "start": 16.194,
+          "end": 16.684
+        },
+        {
+          "id": "caption-word-9-1",
+          "text": "nggak",
+          "start": 16.684,
+          "end": 17.174
+        },
+        {
+          "id": "caption-word-9-2",
+          "text": "cuma",
+          "start": 17.174,
+          "end": 17.566
+        }
+      ]
+    },
+    {
+      "id": "caption-group-10",
+      "frame": 3,
+      "start": 17.566,
+      "end": 18.448,
+      "text": "jawab chat,",
+      "words": [
+        {
+          "id": "caption-word-10-0",
+          "text": "jawab",
+          "start": 17.566,
+          "end": 18.056
+        },
+        {
+          "id": "caption-word-10-1",
+          "text": "chat,",
+          "start": 18.056,
+          "end": 18.448
+        }
+      ]
+    },
+    {
+      "id": "caption-group-11",
+      "frame": 3,
+      "start": 18.448,
+      "end": 20.703,
+      "text": "tapi langsung hitung hakmu",
+      "words": [
+        {
+          "id": "caption-word-11-0",
+          "text": "tapi",
+          "start": 18.448,
+          "end": 18.84
+        },
+        {
+          "id": "caption-word-11-1",
+          "text": "langsung",
+          "start": 18.84,
+          "end": 19.624
+        },
+        {
+          "id": "caption-word-11-2",
+          "text": "hitung",
+          "start": 19.624,
+          "end": 20.213
+        },
+        {
+          "id": "caption-word-11-3",
+          "text": "hakmu",
+          "start": 20.213,
+          "end": 20.703
+        }
+      ]
+    },
+    {
+      "id": "caption-group-12",
+      "frame": 3,
+      "start": 20.703,
+      "end": 21.487,
+      "text": "sesuai UU,",
+      "words": [
+        {
+          "id": "caption-word-12-0",
+          "text": "sesuai",
+          "start": 20.703,
+          "end": 21.291
+        },
+        {
+          "id": "caption-word-12-1",
+          "text": "UU,",
+          "start": 21.291,
+          "end": 21.487
+        }
+      ]
+    },
+    {
+      "id": "caption-group-13",
+      "frame": 3,
+      "start": 21.487,
+      "end": 22.859,
+      "text": "bikin draf surat",
+      "words": [
+        {
+          "id": "caption-word-13-0",
+          "text": "bikin",
+          "start": 21.487,
+          "end": 21.977
+        },
+        {
+          "id": "caption-word-13-1",
+          "text": "draf",
+          "start": 21.977,
+          "end": 22.369
+        },
+        {
+          "id": "caption-word-13-2",
+          "text": "surat",
+          "start": 22.369,
+          "end": 22.859
+        }
+      ]
+    },
+    {
+      "id": "caption-group-14",
+      "frame": 3,
+      "start": 22.859,
+      "end": 24.623,
+      "text": "Somasi atau Bipartit",
+      "words": [
+        {
+          "id": "caption-word-14-0",
+          "text": "Somasi",
+          "start": 22.859,
+          "end": 23.447
+        },
+        {
+          "id": "caption-word-14-1",
+          "text": "atau",
+          "start": 23.447,
+          "end": 23.839
+        },
+        {
+          "id": "caption-word-14-2",
+          "text": "Bipartit",
+          "start": 23.839,
+          "end": 24.623
+        }
+      ]
+    },
+    {
+      "id": "caption-group-15",
+      "frame": 3,
+      "start": 24.623,
+      "end": 25.505,
+      "text": "siap cetak,",
+      "words": [
+        {
+          "id": "caption-word-15-0",
+          "text": "siap",
+          "start": 24.623,
+          "end": 25.015
+        },
+        {
+          "id": "caption-word-15-1",
+          "text": "cetak,",
+          "start": 25.015,
+          "end": 25.505
+        }
+      ]
+    },
+    {
+      "id": "caption-group-16",
+      "frame": 3,
+      "start": 25.505,
+      "end": 26.485,
+      "text": "cek kontrak,",
+      "words": [
+        {
+          "id": "caption-word-16-0",
+          "text": "cek",
+          "start": 25.505,
+          "end": 25.799
+        },
+        {
+          "id": "caption-word-16-1",
+          "text": "kontrak,",
+          "start": 25.799,
+          "end": 26.485
+        }
+      ]
+    },
+    {
+      "id": "caption-group-17",
+      "frame": 3,
+      "start": 26.485,
+      "end": 29.23,
+      "text": "sampai pasang pengingat tenggat",
+      "words": [
+        {
+          "id": "caption-word-17-0",
+          "text": "sampai",
+          "start": 26.485,
+          "end": 27.074
+        },
+        {
+          "id": "caption-word-17-1",
+          "text": "pasang",
+          "start": 27.074,
+          "end": 27.662
+        },
+        {
+          "id": "caption-word-17-2",
+          "text": "pengingat",
+          "start": 27.662,
+          "end": 28.544
+        },
+        {
+          "id": "caption-word-17-3",
+          "text": "tenggat",
+          "start": 28.544,
+          "end": 29.23
+        }
+      ]
+    },
+    {
+      "id": "caption-group-18",
+      "frame": 3,
+      "start": 29.23,
+      "end": 30.036,
+      "text": "di HP-mu.",
+      "words": [
+        {
+          "id": "caption-word-18-0",
+          "text": "di",
+          "start": 29.23,
+          "end": 29.426
+        },
+        {
+          "id": "caption-word-18-1",
+          "text": "HP-mu.",
+          "start": 29.426,
+          "end": 29.916
+        }
+      ]
+    },
+    {
+      "id": "caption-group-19",
+      "frame": 4,
+      "start": 30.076,
+      "end": 32.576,
+      "text": "Privasi aman sesuai UU",
+      "words": [
+        {
+          "id": "caption-word-19-0",
+          "text": "Privasi",
+          "start": 30.076,
+          "end": 30.997
+        },
+        {
+          "id": "caption-word-19-1",
+          "text": "aman",
+          "start": 30.997,
+          "end": 31.523
+        },
+        {
+          "id": "caption-word-19-2",
+          "text": "sesuai",
+          "start": 31.523,
+          "end": 32.313
+        },
+        {
+          "id": "caption-word-19-3",
+          "text": "UU",
+          "start": 32.313,
+          "end": 32.576
+        }
+      ]
+    },
+    {
+      "id": "caption-group-20",
+      "frame": 4,
+      "start": 32.576,
+      "end": 32.971,
+      "text": "PDP,",
+      "words": [
+        {
+          "id": "caption-word-20-0",
+          "text": "PDP,",
+          "start": 32.576,
+          "end": 32.971
+        }
+      ]
+    },
+    {
+      "id": "caption-group-21",
+      "frame": 4,
+      "start": 32.971,
+      "end": 34.55,
+      "text": "sinkron di Web,",
+      "words": [
+        {
+          "id": "caption-word-21-0",
+          "text": "sinkron",
+          "start": 32.971,
+          "end": 33.892
+        },
+        {
+          "id": "caption-word-21-1",
+          "text": "di",
+          "start": 33.892,
+          "end": 34.155
+        },
+        {
+          "id": "caption-word-21-2",
+          "text": "Web,",
+          "start": 34.155,
+          "end": 34.55
+        }
+      ]
+    },
+    {
+      "id": "caption-group-22",
+      "frame": 4,
+      "start": 34.55,
+      "end": 35.471,
+      "text": "Android,",
+      "words": [
+        {
+          "id": "caption-word-22-0",
+          "text": "Android,",
+          "start": 34.55,
+          "end": 35.471
+        }
+      ]
+    },
+    {
+      "id": "caption-group-23",
+      "frame": 4,
+      "start": 35.471,
+      "end": 36.261,
+      "text": "dan iOS.",
+      "words": [
+        {
+          "id": "caption-word-23-0",
+          "text": "dan",
+          "start": 35.471,
+          "end": 35.866
+        },
+        {
+          "id": "caption-word-23-1",
+          "text": "iOS.",
+          "start": 35.866,
+          "end": 36.261
+        }
+      ]
+    },
+    {
+      "id": "caption-group-24",
+      "frame": 4,
+      "start": 36.261,
+      "end": 38.892,
+      "text": "Coba gratis sekarang di",
+      "words": [
+        {
+          "id": "caption-word-24-0",
+          "text": "Coba",
+          "start": 36.261,
+          "end": 36.787
+        },
+        {
+          "id": "caption-word-24-1",
+          "text": "gratis",
+          "start": 36.787,
+          "end": 37.577
+        },
+        {
+          "id": "caption-word-24-2",
+          "text": "sekarang",
+          "start": 37.577,
+          "end": 38.629
+        },
+        {
+          "id": "caption-word-24-3",
+          "text": "di",
+          "start": 38.629,
+          "end": 38.892
+        }
+      ]
+    },
+    {
+      "id": "caption-group-25",
+      "frame": 4,
+      "start": 38.892,
+      "end": 40.472,
+      "text": "hakku.biz.id.",
+      "words": [
+        {
+          "id": "caption-word-25-0",
+          "text": "hakku.biz.id.",
+          "start": 38.892,
+          "end": 40.472
+        }
+      ]
+    },
+    {
+      "id": "caption-group-26",
+      "frame": 4,
+      "start": 40.472,
+      "end": 42.039,
+      "text": "Pahami hakmu!",
+      "words": [
+        {
+          "id": "caption-word-26-0",
+          "text": "Pahami",
+          "start": 40.472,
+          "end": 41.261
+        },
+        {
+          "id": "caption-word-26-1",
+          "text": "hakmu!",
+          "start": 41.261,
+          "end": 41.919
+        }
+      ]
+    }
+  ]
+}

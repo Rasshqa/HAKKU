@@ -1,0 +1,86 @@
+[span] HAKKU
+[a] Pendampingan
+[a] Wawancara
+[span] Perangkat
+[a] Perkara Berjalan
+[a] Kasus Saya
+[span] Unduh App
+[span] Darurat
+[span] Masuk
+[span] Unduh App
+[span] Menu
+[h1] Solusi Hukum Cerdas.
+[span] Pahami Hakmu.
+[p] Ceritakan masalah hukum Anda. Dapatkan dasar pasal JDIH, hitungan hak, dan draf surat resmi gratis.
+[span] JDIH Resmi
+[span] UU PDP No. 27/2022
+[span] Gratis untuk Warga
+[span] HAKKI SI KANCIL
+[p] Halo! Saya Hakki, pendamping hukum pintar Anda. Ceritakan duduk perkaranya, kita bedah bersama.
+[span] HAKKI
+[span] Klik Hakki untuk tips hukum
+[span] Ceritakan Duduk Perkara Anda
+[span] karakter
+[span] Diproses secara privat sesuai prinsip perlindungan data pribadi.
+[span] Wawancara AI Paralegal
+[span] Mulai Pendampingan
+[span] Pilih Skenario Perkara Umum (Klik untuk Mengisi Otomatis)
+[span] KASUS
+[span] Ketenagakerjaan & PHK
+[span] PP No. 35/2021 · UU 13/2003
+[span] KASUS
+[span] Penipuan Transaksi Digital
+[span] UU ITE No. 1/2024 · Pasal 378 KUHP
+[span] KASUS
+[span] Sengketa Sewa & Kontrak
+[span] Pasal 1238 & 1365 KUHPerdata
+[span] KASUS
+[span] Intimidasi Pinjaman Online
+[span] POJK 10/2022 · UU PDP 27/2022
+[h2] Ekosistem Instrumen Hukum HAKKU
+[p] LOGIKA LEBIH TAJAM · BUKTI LEBIH TERSTRUKTUR
+[span] HAKKU CORE
+[span] 01 / 05
+[h3] INSTRUMEN HUKUM PRESISI UNTUK SETIAP WARGA.
+[p] Jangan menghadapi sengketa kerja, penipuan, atau wanprestasi tanpa persiapan berkas. Susun strategi berbasis undang-undang dalam hitungan menit.
+[span] MULAI TELAAH KASUS SEKARANG
+[span] 02 / 05
+[h3] Buat Surat Resmi
+[p] Buat surat teguran, ajakan musyawarah, atau laporan siap cetak A4.
+[span] BUAT DRAF SURAT
+[span] 03 / 05
+[h3] Cek Isi Kontrak
+[p] Temukan aturan yang merugikan pada kontrak kerja atau sewa.
+[span] PERIKSA KONTRAK
+[span] 04 / 05
+[h3] Hitung Pesangon PHK
+[p] Hitung hak uang pesangon dan kompensasi kontrak sesuai aturan pemerintah.
+[span] HITUNG KOMPENSASI
+[span] 05 / 05
+[h3] Cek Kelengkapan Bukti
+[p] Susun bukti dan urutan kejadian sebelum melapor.
+[span] AUDIT ALAT BUKTI
+[p] Platform pendampingan hukum warga berbasis regulasi positif Republik Indonesia. Membantu memetakan hak normatif, mengaudit kelengkapan bukti, dan menyiapkan dokumen hukum secara terstruktur.
+[p] PENDAMPING HUKUM WARGA
+[h3] Perangkat Hukum
+[a] Ruang Wawancara Kasus
+[a] Draf Surat Somasi & Bipartit
+[a] Kalkulator Pesangon PP 35/2021
+[a] Matriks Alat Bukti (Pasal 184 KUHAP)
+[h3] Alur & Berkas
+[a] Mulai Pendampingan
+[a] Arsip & Pencarian Perkara
+[a] Tenggat & Daluwarsa Hukum
+[a] Direktori LBH & Posbankum
+[a] Akun & Ruang Kerja
+[h3] Transparansi
+[a] Unduh Aplikasi (Android & iOS)
+[a] Tentang HAKKU
+[a] Kebijakan Privasi (UU PDP)
+[a] Korpus Hukum JDIH
+[p] © 2026 Rashqa Andrean Fitrah Sulaeman · HAKKU
+[span] @rasshqa.tsx
+[p] Batasan Layanan HAKKU
+[p] HAKKU membantu memahami aturan dan menyiapkan berkas,
+[strong] bukan kantor pengacara
+[p] dan tidak mewakili di pengadilan.

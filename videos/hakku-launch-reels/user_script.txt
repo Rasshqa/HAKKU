@@ -1,0 +1,15 @@
+00:00 – 00:05 (Hook)
+Visual: Potongan cepat layar HP (chat HRD nolak pesangon / deposit kos ditahan).
+VO: "Di-PHK tanpa pesangon atau deposit kos ditahan? Jangan pasrah cuma karena nggak ngerti pasal."
+
+00:05 – 00:12 (Reveal)
+Visual: Buka aplikasi HAKKU, Hakki si Kancil menyapa, user ketik masalah singkat.
+VO: "Kenalin HAKKU — pendamping hukum AI gratis untuk warga Indonesia. Ceritain masalahmu pakai bahasa sehari-hari."
+
+00:12 – 00:22 (Magic Moment — Agentic Hakki)
+Visual: Cepat & dinamis — kartu pesangon muncul di chat → klik buka Kalkulator terisi otomatis → klik buat Surat Somasi A4 PDF → klik Pasang Pengingat.
+VO: "Hakki nggak cuma jawab chat, tapi langsung hitung hakmu sesuai UU, bikin draf surat Somasi atau Bipartit siap cetak, cek kontrak, sampai pasang pengingat tenggat di HP-mu."
+
+00:22 – 00:30 (CTA)
+Visual: Logo HAKKU + hakku.biz.id + tampilan halaman unduh aplikasi.
+VO: "Privasi aman sesuai UU PDP, sinkron di Web, Android, dan iOS. Coba gratis sekarang di hakku.biz.id. Pahami hakmu!"

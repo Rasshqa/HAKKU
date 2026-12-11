@@ -1,0 +1,2331 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 4,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "caption_track_kind_missing",
+        "severity": "warning",
+        "message": "<div id=\"el-captions\"> looks like captions but is not marked as such, so the timeline cannot group it on the caption track.",
+        "selector": "#el-captions",
+        "dataAttributes": {},
+        "sourceFile": "/home/rasshqa/projects/HAKKU/videos/hakku-launch-reels/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add data-track-kind=\"captions\" to <div id=\"el-captions\">."
+      },
+      {
+        "code": "studio_missing_editable_id",
+        "severity": "warning",
+        "message": "<div class=\"f2-bg\" data-start=\"0\" data-track-index=\"0\"> has no id, so Studio cannot use a stable edit target for its timeline and canvas controls.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/rasshqa/projects/HAKKU/videos/hakku-launch-reels/compositions/frames/02-reveal.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add a stable, human-readable id such as id=\"hero-title\" or id=\"scene-1-card\" to every timeline-visible element you want agents or Studio to edit."
+      },
+      {
+        "code": "studio_missing_editable_id",
+        "severity": "warning",
+        "message": "<div class=\"f2-stage\" data-start=\"0\" data-track-index=\"1\"> has no id, so Studio cannot use a stable edit target for its timeline and canvas controls.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/rasshqa/projects/HAKKU/videos/hakku-launch-reels/compositions/frames/02-reveal.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add a stable, human-readable id such as id=\"hero-title\" or id=\"scene-1-card\" to every timeline-visible element you want agents or Studio to edit."
+      },
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 344 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/rasshqa/projects/HAKKU/videos/hakku-launch-reels/compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      }
+    ],
+    "filesScanned": 6
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 30,
+    "infoCount": 1,
+    "findings": [
+      {
+        "selector": "#f1-card-1 > div:nth-of-type(1) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/01-hook.html",
+        "bbox": {
+          "x": 892.98,
+          "y": 330.5,
+          "width": 66.02,
+          "height": 29
+        },
+        "time": 2.333,
+        "rect": {
+          "left": 892.98,
+          "top": 330.5,
+          "right": 959,
+          "bottom": 359.5,
+          "width": 66.02,
+          "height": 29
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "09:14",
+        "message": "<span> \"09:14\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 2.333,
+        "lastSeen": 2.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          2.333
+        ]
+      },
+      {
+        "selector": "#f1-card-2 > div:nth-of-type(1) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/01-hook.html",
+        "bbox": {
+          "x": 892.98,
+          "y": 642.86,
+          "width": 66.02,
+          "height": 29
+        },
+        "time": 2.333,
+        "rect": {
+          "left": 892.98,
+          "top": 642.86,
+          "right": 959,
+          "bottom": 671.86,
+          "width": 66.02,
+          "height": 29
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "14:32",
+        "message": "<span> \"14:32\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 2.333,
+        "lastSeen": 2.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          2.333
+        ]
+      },
+      {
+        "selector": "#f1-card-2 > p:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/01-hook.html",
+        "bbox": {
+          "x": 121,
+          "y": 708.36,
+          "width": 789.89,
+          "height": 90.83
+        },
+        "time": 2.333,
+        "rect": {
+          "left": 121,
+          "top": 708.36,
+          "right": 910.89,
+          "bottom": 799.19,
+          "width": 789.89,
+          "height": 90.83
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "\"Deposit Rp 2.500.000 tidak bisa dikembalikan de",
+        "message": "<p> \"\"Deposit Rp 2.500.000 tidak bisa dikembalikan de\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 2.333,
+        "lastSeen": 2.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          2.333
+        ]
+      },
+      {
+        "selector": "#caption-stage",
+        "dataAttributes": {},
+        "sourceFile": "compositions/captions.html",
+        "bbox": {
+          "x": 268.46,
+          "y": 1726.71,
+          "width": 541.87,
+          "height": 60.78
+        },
+        "time": 2.333,
+        "rect": {
+          "left": 268.46,
+          "top": 1726.71,
+          "right": 810.33,
+          "bottom": 1787.49,
+          "width": 541.87,
+          "height": 60.78
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "deposit kos ditahan?",
+        "message": "<div> \"deposit kos ditahan?\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 2.333,
+        "lastSeen": 39.666,
+        "occurrences": 9,
+        "heldMs": 0,
+        "times": [
+          2.333,
+          7,
+          11.666,
+          16.333,
+          21,
+          25.666,
+          30.333,
+          34.999,
+          39.666
+        ]
+      },
+      {
+        "selector": "#f1-stmt-line2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/01-hook.html",
+        "bbox": {
+          "x": 178.13,
+          "y": 721.45,
+          "width": 723.75,
+          "height": 70
+        },
+        "time": 7,
+        "rect": {
+          "left": 178.13,
+          "top": 721.45,
+          "right": 901.88,
+          "bottom": 791.45,
+          "width": 723.75,
+          "height": 70
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "cuma karena nggak ngerti",
+        "message": "<div> \"cuma karena nggak ngerti\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 7,
+        "lastSeen": 7,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          7
+        ]
+      },
+      {
+        "selector": "#f1-stmt-pill",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/01-hook.html",
+        "bbox": {
+          "x": 249.39,
+          "y": 845.45,
+          "width": 581.2,
+          "height": 93
+        },
+        "time": 7,
+        "rect": {
+          "left": 249.39,
+          "top": 845.45,
+          "right": 830.59,
+          "bottom": 938.45,
+          "width": 581.2,
+          "height": 93
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "PASAL HUKUM.",
+        "message": "<div> \"PASAL HUKUM.\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 7,
+        "lastSeen": 7,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          7
+        ]
+      },
+      {
+        "selector": "span.f2-brand-name",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/02-reveal.html",
+        "bbox": {
+          "x": 456.94,
+          "y": 143,
+          "width": 254.12,
+          "height": 86
+        },
+        "time": 11.666,
+        "rect": {
+          "left": 456.94,
+          "top": 143,
+          "right": 711.06,
+          "bottom": 229,
+          "width": 254.12,
+          "height": 86
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "HAKKU",
+        "message": "<span> \"HAKKU\" is outside the safe area: TikTok (top edge), Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 11.666,
+        "lastSeen": 11.666,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          11.666
+        ]
+      },
+      {
+        "selector": "#f2-eyebrow",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/02-reveal.html",
+        "bbox": {
+          "x": 185.47,
+          "y": 668,
+          "width": 709.05,
+          "height": 29
+        },
+        "time": 11.666,
+        "rect": {
+          "left": 185.47,
+          "top": 668,
+          "right": 894.52,
+          "bottom": 697,
+          "width": 709.05,
+          "height": 29
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "PENDAMPING HUKUM AI GRATIS · WARGA INDONESIA",
+        "message": "<div> \"PENDAMPING HUKUM AI GRATIS · WARGA INDONESIA\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 11.666,
+        "lastSeen": 11.666,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          11.666
+        ]
+      },
+      {
+        "selector": "span.f2-card-tag",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/02-reveal.html",
+        "bbox": {
+          "x": 757.8,
+          "y": 811.28,
+          "width": 187.2,
+          "height": 21
+        },
+        "time": 11.666,
+        "rect": {
+          "left": 757.8,
+          "top": 811.28,
+          "right": 945,
+          "bottom": 832.28,
+          "width": 187.2,
+          "height": 21
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Bahasa Sehari-hari",
+        "message": "<span> \"Bahasa Sehari-hari\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 11.666,
+        "lastSeen": 11.666,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          11.666
+        ]
+      },
+      {
+        "selector": "span.f2-meta-hint",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/02-reveal.html",
+        "bbox": {
+          "x": 117,
+          "y": 1172.05,
+          "width": 259.17,
+          "height": 25
+        },
+        "time": 11.666,
+        "rect": {
+          "left": 117,
+          "top": 1172.05,
+          "right": 376.17,
+          "bottom": 1197.05,
+          "width": 259.17,
+          "height": 25
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Gratis · Anonim · 24/7",
+        "message": "<span> \"Gratis · Anonim · 24/7\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 11.666,
+        "lastSeen": 11.666,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          11.666
+        ]
+      },
+      {
+        "selector": "#f2-cta-btn > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/02-reveal.html",
+        "bbox": {
+          "x": 717.97,
+          "y": 1167.05,
+          "width": 164.3,
+          "height": 34
+        },
+        "time": 11.666,
+        "rect": {
+          "left": 717.97,
+          "top": 1167.05,
+          "right": 882.27,
+          "bottom": 1201.05,
+          "width": 164.3,
+          "height": 34
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Tanya Hakki",
+        "message": "<span> \"Tanya Hakki\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 11.666,
+        "lastSeen": 11.666,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          11.666
+        ]
+      },
+      {
+        "selector": "#f2-cta-arrow",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/02-reveal.html",
+        "bbox": {
+          "x": 894.27,
+          "y": 1167.05,
+          "width": 26.73,
+          "height": 34
+        },
+        "time": 11.666,
+        "rect": {
+          "left": 894.27,
+          "top": 1167.05,
+          "right": 921,
+          "bottom": 1201.05,
+          "width": 26.73,
+          "height": 34
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "→",
+        "message": "<span> \"→\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 11.666,
+        "lastSeen": 11.666,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          11.666
+        ]
+      },
+      {
+        "selector": "div.f3-header-pill > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 557.39,
+          "y": 191.5,
+          "width": 344.61,
+          "height": 21
+        },
+        "time": 16.333,
+        "rect": {
+          "left": 557.39,
+          "top": 191.5,
+          "right": 902,
+          "bottom": 212.5,
+          "width": 344.61,
+          "height": 21
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "HAKKI · BUKAN SEKADAR CHATBOT",
+        "message": "<span> \"HAKKI · BUKAN SEKADAR CHATBOT\" is outside the safe area: TikTok (top edge), Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 16.333,
+        "lastSeen": 25.666,
+        "occurrences": 3,
+        "heldMs": 0,
+        "times": [
+          16.333,
+          21,
+          25.666
+        ]
+      },
+      {
+        "selector": "#f3-card-1 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 816.59,
+          "y": 340.91,
+          "width": 86.41,
+          "height": 20
+        },
+        "time": 16.333,
+        "rect": {
+          "left": 816.59,
+          "top": 340.91,
+          "right": 903,
+          "bottom": 360.91,
+          "width": 86.41,
+          "height": 20
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "SESUAI UU",
+        "message": "<span> \"SESUAI UU\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 16.333,
+        "lastSeen": 16.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          16.333
+        ]
+      },
+      {
+        "selector": "div.f3-breakdown-list > div:nth-of-type(1) > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 793.39,
+          "y": 782.53,
+          "width": 105.61,
+          "height": 29
+        },
+        "time": 16.333,
+        "rect": {
+          "left": 793.39,
+          "top": 782.53,
+          "right": 899,
+          "bottom": 811.53,
+          "width": 105.61,
+          "height": 29
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "5 × Upah",
+        "message": "<span> \"5 × Upah\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 16.333,
+        "lastSeen": 16.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          16.333
+        ]
+      },
+      {
+        "selector": "div.f3-breakdown-list > div:nth-of-type(2) > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 793.39,
+          "y": 863.53,
+          "width": 105.61,
+          "height": 29
+        },
+        "time": 16.333,
+        "rect": {
+          "left": 793.39,
+          "top": 863.53,
+          "right": 899,
+          "bottom": 892.53,
+          "width": 105.61,
+          "height": 29
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "2 × Upah",
+        "message": "<span> \"2 × Upah\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 16.333,
+        "lastSeen": 16.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          16.333
+        ]
+      },
+      {
+        "selector": "#f3-btn-1 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 404.77,
+          "y": 1455.91,
+          "width": 270.46,
+          "height": 33
+        },
+        "time": 16.333,
+        "rect": {
+          "left": 404.77,
+          "top": 1455.91,
+          "right": 675.23,
+          "bottom": 1488.91,
+          "width": 270.46,
+          "height": 33
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Buka di Kalkulator →",
+        "message": "<span> \"Buka di Kalkulator →\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 16.333,
+        "lastSeen": 16.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          16.333
+        ]
+      },
+      {
+        "selector": "#f3-card-2 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 672.59,
+          "y": 334,
+          "width": 230.41,
+          "height": 20
+        },
+        "time": 21,
+        "rect": {
+          "left": 672.59,
+          "top": 334,
+          "right": 903,
+          "bottom": 354,
+          "width": 230.41,
+          "height": 20
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "FORMAT A4 SIAP CETAK PDF",
+        "message": "<span> \"FORMAT A4 SIAP CETAK PDF\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 21,
+        "lastSeen": 21,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          21
+        ]
+      },
+      {
+        "selector": "span.f3-a4-sig-name",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 706.19,
+          "y": 855.77,
+          "width": 133.61,
+          "height": 21
+        },
+        "time": 21,
+        "rect": {
+          "left": 706.19,
+          "top": 855.77,
+          "right": 839.8,
+          "bottom": 876.77,
+          "width": 133.61,
+          "height": 21
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "( Nama Pekerja )",
+        "message": "<span> \"( Nama Pekerja )\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 21,
+        "lastSeen": 21,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          21
+        ]
+      },
+      {
+        "selector": "#f3-btn-2 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 399.89,
+          "y": 1449,
+          "width": 280.22,
+          "height": 33
+        },
+        "time": 21,
+        "rect": {
+          "left": 399.89,
+          "top": 1449,
+          "right": 680.11,
+          "bottom": 1482,
+          "width": 280.22,
+          "height": 33
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Buka & Cetak Surat →",
+        "message": "<span> \"Buka & Cetak Surat →\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 21,
+        "lastSeen": 21,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          21
+        ]
+      },
+      {
+        "selector": "span.f3-compliance-pct",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 631.8,
+          "y": 767.81,
+          "width": 259.2,
+          "height": 31
+        },
+        "time": 25.666,
+        "rect": {
+          "left": 631.8,
+          "top": 767.81,
+          "right": 891,
+          "bottom": 798.81,
+          "width": 259.2,
+          "height": 31
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "38% · Perlu Revisi",
+        "message": "<span> \"38% · Perlu Revisi\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 25.666,
+        "lastSeen": 25.666,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          25.666
+        ]
+      },
+      {
+        "selector": "div.f3-notif-title",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 246,
+          "y": 189.17,
+          "width": 346.78,
+          "height": 26
+        },
+        "time": 30.333,
+        "rect": {
+          "left": 246,
+          "top": 189.17,
+          "right": 592.78,
+          "bottom": 215.17,
+          "width": 346.78,
+          "height": 26
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Pengingat Dijadwalkan · HAKKU",
+        "message": "<div> \"Pengingat Dijadwalkan · HAKKU\" is outside the safe area: TikTok (top edge), Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 30.333,
+        "lastSeen": 30.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          30.333
+        ]
+      },
+      {
+        "selector": "div.f3-notif-time",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 865.98,
+          "y": 191.67,
+          "width": 48.02,
+          "height": 21
+        },
+        "time": 30.333,
+        "rect": {
+          "left": 865.98,
+          "top": 191.67,
+          "right": 914,
+          "bottom": 212.67,
+          "width": 48.02,
+          "height": 21
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Aktif",
+        "message": "<div> \"Aktif\" is outside the safe area: TikTok (top edge), Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 30.333,
+        "lastSeen": 30.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          30.333
+        ]
+      },
+      {
+        "selector": "div.f3-notif-body",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 246,
+          "y": 221.17,
+          "width": 424.66,
+          "height": 24
+        },
+        "time": 30.333,
+        "rect": {
+          "left": 246,
+          "top": 221.17,
+          "right": 670.66,
+          "bottom": 245.17,
+          "width": 424.66,
+          "height": 24
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Batas waktu Bipartit 30 hari aktif di HP Anda",
+        "message": "<div> \"Batas waktu Bipartit 30 hari aktif di HP Anda\" is outside the safe area: TikTok (top edge), Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 30.333,
+        "lastSeen": 30.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          30.333
+        ]
+      },
+      {
+        "selector": "#f3-card-4 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 778.19,
+          "y": 334,
+          "width": 124.81,
+          "height": 20
+        },
+        "time": 30.333,
+        "rect": {
+          "left": 778.19,
+          "top": 334,
+          "right": 903,
+          "bottom": 354,
+          "width": 124.81,
+          "height": 20
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "UU NO. 2/2004",
+        "message": "<span> \"UU NO. 2/2004\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 30.333,
+        "lastSeen": 30.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          30.333
+        ]
+      },
+      {
+        "selector": "#f3-btn-4 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 421.52,
+          "y": 1449,
+          "width": 236.95,
+          "height": 33
+        },
+        "time": 30.333,
+        "rect": {
+          "left": 421.52,
+          "top": 1449,
+          "right": 658.47,
+          "bottom": 1482,
+          "width": 236.95,
+          "height": 33
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Pasang Pengingat",
+        "message": "<span> \"Pasang Pengingat\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 30.333,
+        "lastSeen": 30.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          30.333
+        ]
+      },
+      {
+        "selector": "#f4-card-a > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/04-cta.html",
+        "bbox": {
+          "x": 157,
+          "y": 144,
+          "width": 549.59,
+          "height": 40
+        },
+        "time": 34.999,
+        "rect": {
+          "left": 157,
+          "top": 144,
+          "right": 706.59,
+          "bottom": 184,
+          "width": 549.59,
+          "height": 40
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Privasi Aman · UU PDP No. 27/2022",
+        "message": "<div> \"Privasi Aman · UU PDP No. 27/2022\" is outside the safe area: TikTok (top edge), Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 34.999,
+        "lastSeen": 39.666,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          34.999,
+          39.666
+        ]
+      },
+      {
+        "selector": "#f4-card-a-tag",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/04-cta.html",
+        "bbox": {
+          "x": 124,
+          "y": 212.39,
+          "width": 436.59,
+          "height": 27
+        },
+        "time": 34.999,
+        "rect": {
+          "left": 124,
+          "top": 212.39,
+          "right": 560.59,
+          "bottom": 239.39,
+          "width": 436.59,
+          "height": 27
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "[NIK & NO HP DISAMARKAN OTOMATIS]",
+        "message": "<div> \"[NIK & NO HP DISAMARKAN OTOMATIS]\" is outside the safe area: TikTok (top edge), Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 34.999,
+        "lastSeen": 39.666,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          34.999,
+          39.666
+        ]
+      },
+      {
+        "selector": "#f4-url-pill",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/04-cta.html",
+        "bbox": {
+          "x": 352.08,
+          "y": 1323.03,
+          "width": 375.84,
+          "height": 71
+        },
+        "time": 39.666,
+        "rect": {
+          "left": 352.08,
+          "top": 1323.03,
+          "right": 727.92,
+          "bottom": 1394.03,
+          "width": 375.84,
+          "height": 71
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "hakku.biz.id",
+        "message": "<div> \"hakku.biz.id\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 39.666,
+        "lastSeen": 39.666,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          39.666
+        ]
+      },
+      {
+        "selector": "#f4-tagline",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/04-cta.html",
+        "bbox": {
+          "x": 262.58,
+          "y": 1450.54,
+          "width": 554.84,
+          "height": 91
+        },
+        "time": 39.666,
+        "rect": {
+          "left": 262.58,
+          "top": 1450.54,
+          "right": 817.42,
+          "bottom": 1541.54,
+          "width": 554.84,
+          "height": 91
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Pahami Hakmu.",
+        "message": "<div> \"Pahami Hakmu.\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 39.666,
+        "lastSeen": 39.666,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          39.666
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 16.333,
+        "selector": "#f3-card-1",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 112,
+          "top": 293.91,
+          "right": 968,
+          "bottom": 1560.91,
+          "width": 856,
+          "height": 1267
+        },
+        "containerSelector": "div.f3-stage",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 112,
+          "top": 287,
+          "right": 968,
+          "bottom": 1554,
+          "width": 856,
+          "height": 1267
+        },
+        "overflow": {
+          "bottom": 6.91
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 112,
+          "y": 293.91,
+          "width": 856,
+          "height": 1267
+        },
+        "firstSeen": 16.333,
+        "lastSeen": 16.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          16.333
+        ]
+      }
+    ],
+    "duration": 41.999,
+    "samples": [
+      2.333,
+      7,
+      11.666,
+      16.333,
+      21,
+      25.666,
+      30.333,
+      34.999,
+      39.666
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 31,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 13,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.8:1; WCAG AA requires 3:1.",
+        "text": "deposit",
+        "fg": "rgb(255,255,255)",
+        "bg": "rgb(147,197,253)",
+        "ratio": 1.8,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(105,105,105)",
+        "large": true,
+        "selector": "#caption-word-1-0",
+        "dataAttributes": {},
+        "sourceFile": "compositions/captions.html",
+        "bbox": {
+          "x": 259.86474609375,
+          "y": 1731.6888427734375,
+          "width": 201.9111328125,
+          "height": 52.6068115234375
+        },
+        "time": 2.333,
+        "times": [
+          2.333
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.8:1; WCAG AA requires 3:1.",
+        "text": "warga",
+        "fg": "rgb(255,255,255)",
+        "bg": "rgb(147,197,253)",
+        "ratio": 1.8,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(105,105,105)",
+        "large": true,
+        "selector": "#caption-word-6-1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/captions.html",
+        "bbox": {
+          "x": 403.234375,
+          "y": 1731.59375,
+          "width": 164.234375,
+          "height": 52.796875
+        },
+        "time": 11.666,
+        "times": [
+          11.666
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 3.43:1; WCAG AA requires 4.5:1.",
+        "text": "FORMAT A4 SIAP CETAK PDF",
+        "fg": "rgb(5,150,105)",
+        "bg": "rgb(235,247,243)",
+        "ratio": 3.43,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(4,128,90)",
+        "large": false,
+        "selector": "div > div:nth-of-type(3) > div > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 651.59375,
+          "y": 323,
+          "width": 272.40625,
+          "height": 42
+        },
+        "time": 21,
+        "times": [
+          21
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.8:1; WCAG AA requires 3:1.",
+        "text": "sesuai",
+        "fg": "rgb(255,255,255)",
+        "bg": "rgb(147,197,253)",
+        "ratio": 1.8,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(105,105,105)",
+        "large": true,
+        "selector": "#caption-word-12-0",
+        "dataAttributes": {},
+        "sourceFile": "compositions/captions.html",
+        "bbox": {
+          "x": 397.109375,
+          "y": 1731.59375,
+          "width": 168.453125,
+          "height": 52.796875
+        },
+        "time": 21,
+        "times": [
+          21
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.4:1; WCAG AA requires 4.5:1.",
+        "text": "Aktif",
+        "fg": "rgb(5,150,105)",
+        "bg": "rgb(85,109,143)",
+        "ratio": 1.4,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(222,241,235)",
+        "large": false,
+        "selector": "div > div:nth-of-type(3) > div > div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 865.984375,
+          "y": 191.671875,
+          "width": 48.015625,
+          "height": 21
+        },
+        "time": 30.333,
+        "times": [
+          30.333
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.08:1; WCAG AA requires 4.5:1.",
+        "text": "Batas waktu Bipartit 30 hari aktif di HP Anda",
+        "fg": "rgb(51,65,85)",
+        "bg": "rgb(88,113,149)",
+        "ratio": 2.08,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(243,244,245)",
+        "large": false,
+        "selector": "div > div:nth-of-type(3) > div > div:nth-of-type(2) > div > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 246,
+          "y": 221.171875,
+          "width": 668,
+          "height": 25.640625
+        },
+        "time": 30.333,
+        "times": [
+          30.333
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.32:1; WCAG AA requires 4.5:1.",
+        "text": "TENGGAT HUKUM",
+        "fg": "rgb(27,54,93)",
+        "bg": "rgb(85,110,145)",
+        "ratio": 2.32,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(237,239,242)",
+        "large": false,
+        "selector": "div > div:nth-of-type(3) > div > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 156,
+          "y": 323.5,
+          "width": 216.46875,
+          "height": 41
+        },
+        "time": 30.333,
+        "times": [
+          30.333
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.39:1; WCAG AA requires 4.5:1.",
+        "text": "UU NO. 2/2004",
+        "fg": "rgb(5,150,105)",
+        "bg": "rgb(84,110,144)",
+        "ratio": 1.39,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(224,242,236)",
+        "large": false,
+        "selector": "div > div:nth-of-type(3) > div > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 757.1875,
+          "y": 323,
+          "width": 166.8125,
+          "height": 42
+        },
+        "time": 30.333,
+        "times": [
+          30.333
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.22:1; WCAG AA requires 3:1.",
+        "text": "30",
+        "fg": "rgb(27,54,93)",
+        "bg": "rgb(83,107,140)",
+        "ratio": 2.22,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(185,194,205)",
+        "large": true,
+        "selector": "div > div:nth-of-type(3) > div > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 191,
+          "y": 554.875,
+          "width": 72.96875,
+          "height": 64
+        },
+        "time": 30.333,
+        "times": [
+          30.333
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.44:1; WCAG AA requires 3:1.",
+        "text": "Hari Kerja Maksimal",
+        "fg": "rgb(71,85,105)",
+        "bg": "rgb(86,109,144)",
+        "ratio": 1.44,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(191,196,203)",
+        "large": true,
+        "selector": "div > div:nth-of-type(3) > div > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 281.96875,
+          "y": 585.875,
+          "width": 243.125,
+          "height": 30
+        },
+        "time": 30.333,
+        "times": [
+          30.333
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.9:1; WCAG AA requires 4.5:1.",
+        "text": "Perundingan bipartit wajib diselesaikan dalam 30 h",
+        "fg": "rgb(51,65,85)",
+        "bg": "rgb(84,107,140)",
+        "ratio": 1.9,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(233,234,236)",
+        "large": false,
+        "selector": "div > div:nth-of-type(3) > div > div:nth-of-type(2) > div > div:nth-of-type(4) > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 191,
+          "y": 638.875,
+          "width": 698,
+          "height": 66
+        },
+        "time": 30.333,
+        "times": [
+          30.333
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.8:1; WCAG AA requires 3:1.",
+        "text": "Privasi",
+        "fg": "rgb(255,255,255)",
+        "bg": "rgb(147,197,253)",
+        "ratio": 1.8,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(105,105,105)",
+        "large": true,
+        "selector": "#caption-word-19-0",
+        "dataAttributes": {},
+        "sourceFile": "compositions/captions.html",
+        "bbox": {
+          "x": 224.328125,
+          "y": 1731.59375,
+          "width": 175.796875,
+          "height": 52.796875
+        },
+        "time": 30.333,
+        "times": [
+          30.333
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1.8:1; WCAG AA requires 3:1.",
+        "text": "hakku.biz.id.",
+        "fg": "rgb(255,255,255)",
+        "bg": "rgb(147,197,253)",
+        "ratio": 1.8,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(105,105,105)",
+        "large": true,
+        "selector": "#caption-word-25-0",
+        "dataAttributes": {},
+        "sourceFile": "compositions/captions.html",
+        "bbox": {
+          "x": 382.703125,
+          "y": 1731.59375,
+          "width": 314.578125,
+          "height": 52.796875
+        },
+        "time": 39.666,
+        "times": [
+          39.666
+        ]
+      }
+    ],
+    "enabled": true,
+    "samples": [
+      2.333,
+      11.666,
+      21,
+      30.333,
+      39.666
+    ],
+    "checked": 61,
+    "passed": 48
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 7,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 6 text elements stay under it for 0.5 s or more, the smallest \"PHK SEPIHAK\" at 18 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "PHK SEPIHAK",
+        "selector": "span.f1-badge.f1-badge-red",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/01-hook.html",
+        "bbox": {
+          "x": 474.09,
+          "y": 345,
+          "width": 128.71,
+          "height": 23
+        },
+        "time": 0,
+        "times": [
+          0,
+          0,
+          0,
+          2.375,
+          2.375,
+          2.375
+        ],
+        "fontPx": 18,
+        "floorPx": 28,
+        "seconds": 4.25,
+        "elements": [
+          {
+            "selector": "span.f1-badge.f1-badge-red",
+            "text": "PHK SEPIHAK",
+            "fontPx": 18,
+            "time": 0,
+            "seconds": 4.25
+          },
+          {
+            "selector": "span.f1-badge.f1-badge-amber",
+            "text": "DEPOSIT DITAHAN",
+            "fontPx": 18,
+            "time": 2.375,
+            "seconds": 1.875
+          },
+          {
+            "selector": "#f1-card-1 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "HR",
+            "fontPx": 20,
+            "time": 0,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#f1-card-2 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "PK",
+            "fontPx": 20,
+            "time": 2.375,
+            "seconds": 1.875
+          },
+          {
+            "selector": "#f1-card-1 > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "09:14",
+            "fontPx": 22,
+            "time": 0,
+            "seconds": 4.25
+          },
+          {
+            "selector": "#f1-card-2 > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "14:32",
+            "fontPx": 22,
+            "time": 2.375,
+            "seconds": 1.875
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"\"Deposit Rp 2.500.000 tidak bisa dikembalikan dengan alas...\" (10 words) is on screen 1.87 s (±0.01 s), under its 2.63 s floor: hold it about 0.5 s + 0.3 s a word (3.50 s here) before it leaves or changes; see references/motion.md.",
+        "text": "\"Deposit Rp 2.500.000 tidak bisa dikembalikan dengan alasan kerusakan wajar.\"",
+        "selector": "#f1-card-2 > p:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/01-hook.html",
+        "bbox": {
+          "x": 121,
+          "y": 696.78,
+          "width": 789.89,
+          "height": 90.83000000000004
+        },
+        "time": 2.336,
+        "words": 10,
+        "seconds": 1.867,
+        "floorSeconds": 2.625,
+        "measured": [
+          {
+            "time": 2,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 2.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 2.25,
+            "opacity": 0.19,
+            "heightPx": 91
+          },
+          {
+            "time": 2.375,
+            "opacity": 0.69,
+            "heightPx": 91
+          },
+          {
+            "time": 2.5,
+            "opacity": 0.92,
+            "heightPx": 91
+          },
+          {
+            "time": 2.625,
+            "opacity": 0.98,
+            "heightPx": 91
+          },
+          {
+            "time": 2.75,
+            "opacity": 1,
+            "heightPx": 91
+          },
+          {
+            "time": 3.75,
+            "opacity": 1,
+            "heightPx": 91
+          },
+          {
+            "time": 3.875,
+            "opacity": 1,
+            "heightPx": 91
+          },
+          {
+            "time": 4,
+            "opacity": 1,
+            "heightPx": 91
+          },
+          {
+            "time": 4.125,
+            "opacity": 1,
+            "heightPx": 91
+          },
+          {
+            "time": 4.25,
+            "opacity": 0.25,
+            "heightPx": 87
+          },
+          {
+            "time": 4.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 4.5,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 5 text elements stay under it for 0.5 s or more, the smallest \"Bahasa Sehari-hari\" at 16 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Bahasa Sehari-hari",
+        "selector": "span.f2-card-tag",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/02-reveal.html",
+        "bbox": {
+          "x": 757.8,
+          "y": 817.65,
+          "width": 187.2,
+          "height": 21
+        },
+        "time": 11.25,
+        "times": [
+          8.75,
+          10.375,
+          11.25,
+          11.375,
+          11.375
+        ],
+        "fontPx": 16,
+        "floorPx": 28,
+        "seconds": 5,
+        "elements": [
+          {
+            "selector": "span.f2-card-tag",
+            "text": "Bahasa Sehari-hari",
+            "fontPx": 16,
+            "time": 11.25,
+            "seconds": 5
+          },
+          {
+            "selector": "span.f2-meta-hint",
+            "text": "Gratis · Anonim · 24/7",
+            "fontPx": 19,
+            "time": 11.375,
+            "seconds": 4.875
+          },
+          {
+            "selector": "#f2-hakki-badge",
+            "text": "HAKKI",
+            "fontPx": 20.05,
+            "time": 8.75,
+            "seconds": 7.5
+          },
+          {
+            "selector": "#f2-eyebrow",
+            "text": "PENDAMPING HUKUM AI GRATIS · WARGA INDONESIA",
+            "fontPx": 23,
+            "time": 10.375,
+            "seconds": 5.875
+          },
+          {
+            "selector": "#f2-cta-btn > span:nth-of-type(1)",
+            "text": "Tanya Hakki",
+            "fontPx": 26.4,
+            "time": 11.375,
+            "seconds": 4.875
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 42 text elements stay under it for 0.5 s or more, the smallest \"SESUAI UU\" at 15 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "SESUAI UU",
+        "selector": "#f3-card-1 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 816.59,
+          "y": 347.53,
+          "width": 86.41,
+          "height": 20
+        },
+        "time": 16.25,
+        "times": [
+          16.25,
+          16.25,
+          16.25,
+          16.25,
+          16.25,
+          16.25,
+          16.25,
+          16.25,
+          16.25,
+          16.25,
+          20.625,
+          20.625,
+          20.625,
+          20.625,
+          20.625,
+          20.625,
+          20.625,
+          20.625,
+          20.625,
+          20.625,
+          20.625,
+          20.625,
+          24.374,
+          24.374,
+          24.374,
+          24.374,
+          24.374,
+          24.374,
+          24.374,
+          24.374,
+          26.999,
+          26.999,
+          26.999,
+          26.999,
+          26.999,
+          26.999,
+          26.999,
+          26.999,
+          26.999,
+          28.249,
+          28.249,
+          28.249
+        ],
+        "fontPx": 15,
+        "floorPx": 28,
+        "seconds": 4.125,
+        "elements": [
+          {
+            "selector": "#f3-card-1 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "SESUAI UU",
+            "fontPx": 15,
+            "time": 16.25,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#f3-card-2 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "FORMAT A4 SIAP CETAK PDF",
+            "fontPx": 15,
+            "time": 20.625,
+            "seconds": 3.624
+          },
+          {
+            "selector": "div.f3-a4-ref",
+            "text": "Lampiran: 1 Berkas · A4",
+            "fontPx": 15,
+            "time": 20.625,
+            "seconds": 3.624
+          },
+          {
+            "selector": "#f3-card-4 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "UU NO. 2/2004",
+            "fontPx": 15,
+            "time": 26.999,
+            "seconds": 3.375
+          },
+          {
+            "selector": "div.f3-a4-meta > div:nth-of-type(1)",
+            "text": "Permohonan Perundingan Bipartit & Hak PHK",
+            "fontPx": 16,
+            "time": 20.625,
+            "seconds": 3.624
+          },
+          {
+            "selector": "div.f3-a4-meta > div:nth-of-type(1) > strong:nth-of-type(1)",
+            "text": "Perihal:",
+            "fontPx": 16,
+            "time": 20.625,
+            "seconds": 3.624
+          },
+          {
+            "selector": "div.f3-a4-meta > div:nth-of-type(2)",
+            "text": "Pimpinan / HRD Perusahaan",
+            "fontPx": 16,
+            "time": 20.625,
+            "seconds": 3.624
+          },
+          {
+            "selector": "div.f3-a4-meta > div:nth-of-type(2) > strong:nth-of-type(1)",
+            "text": "Kepada Yth:",
+            "fontPx": 16,
+            "time": 20.625,
+            "seconds": 3.624
+          },
+          {
+            "selector": "span.f3-a4-sig-label",
+            "text": "Hormat saya,",
+            "fontPx": 16,
+            "time": 20.625,
+            "seconds": 3.624
+          },
+          {
+            "selector": "span.f3-a4-sig-name",
+            "text": "( Nama Pekerja )",
+            "fontPx": 16,
+            "time": 20.625,
+            "seconds": 3.624
+          },
+          {
+            "selector": "span.f3-audit-chip.f3-audit-chip-danger",
+            "text": "2 Risiko Tinggi",
+            "fontPx": 16,
+            "time": 24.374,
+            "seconds": 2.375
+          },
+          {
+            "selector": "div.f3-audit-chips > span:nth-of-type(2)",
+            "text": "1 Perlu Klarifikasi",
+            "fontPx": 16,
+            "time": 24.374,
+            "seconds": 2.375
+          },
+          {
+            "selector": "span.f3-audit-chip.f3-audit-chip-ok",
+            "text": "5 Sesuai UU",
+            "fontPx": 16,
+            "time": 24.374,
+            "seconds": 2.375
+          },
+          {
+            "selector": "div.f3-notif-time",
+            "text": "Aktif",
+            "fontPx": 16,
+            "time": 28.249,
+            "seconds": 2.125
+          },
+          {
+            "selector": "div.f3-header-pill > span:nth-of-type(2)",
+            "text": "HAKKI · BUKAN SEKADAR CHATBOT",
+            "fontPx": 17,
+            "time": 16.25,
+            "seconds": 11.999
+          },
+          {
+            "selector": "#f3-card-1 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "KALKULATOR PP 35/2021",
+            "fontPx": 17,
+            "time": 16.25,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#f3-card-2 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "DRAF SURAT FORMIL",
+            "fontPx": 17,
+            "time": 20.625,
+            "seconds": 3.624
+          },
+          {
+            "selector": "#f3-card-3 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "PEMERIKSA KONTRAK",
+            "fontPx": 17,
+            "time": 24.374,
+            "seconds": 2.375
+          },
+          {
+            "selector": "div.f3-clause-tag",
+            "text": "TEMUAN KLAUSUL KRITIS · PKWT",
+            "fontPx": 17,
+            "time": 24.374,
+            "seconds": 2.375
+          },
+          {
+            "selector": "#f3-card-4 > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "TENGGAT HUKUM",
+            "fontPx": 17,
+            "time": 26.999,
+            "seconds": 3.375
+          },
+          {
+            "selector": "div.f3-metric-eyebrow",
+            "text": "TOTAL ESTIMASI HAK PEKERJA",
+            "fontPx": 18,
+            "time": 16.25,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.f3-a4-body",
+            "text": "Dengan hormat, merujuk ketentuan UU No. 13/2003 jo. PP No. 35/2021, bersama ini saya mengajukan permohonan perundingan bipartit terkait penyelesaian hak pesangon PHK.",
+            "fontPx": 19,
+            "time": 20.625,
+            "seconds": 3.624
+          },
+          {
+            "selector": "div.f3-notif-body",
+            "text": "Batas waktu Bipartit 30 hari aktif di HP Anda",
+            "fontPx": 19,
+            "time": 28.249,
+            "seconds": 2.125
+          },
+          {
+            "selector": "div.f3-submetric-pill",
+            "text": "Masa Kerja: 4 Tahun · PKWTT",
+            "fontPx": 20,
+            "time": 16.25,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.f3-milestone-row > div:nth-of-type(1)",
+            "text": "H-14",
+            "fontPx": 20,
+            "time": 26.999,
+            "seconds": 3.375
+          },
+          {
+            "selector": "div.f3-milestone-row > div:nth-of-type(2)",
+            "text": "H-7",
+            "fontPx": 20,
+            "time": 26.999,
+            "seconds": 3.375
+          },
+          {
+            "selector": "div.f3-milestone-row > div:nth-of-type(3)",
+            "text": "H-3",
+            "fontPx": 20,
+            "time": 26.999,
+            "seconds": 3.375
+          },
+          {
+            "selector": "div.f3-milestone-row > div:nth-of-type(4)",
+            "text": "H-1",
+            "fontPx": 20,
+            "time": 26.999,
+            "seconds": 3.375
+          },
+          {
+            "selector": "div.f3-alert-pill > span:nth-of-type(2)",
+            "text": "2 Risiko Tinggi · Batal Demi Hukum",
+            "fontPx": 21,
+            "time": 24.374,
+            "seconds": 2.375
+          },
+          {
+            "selector": "span.f3-compliance-label",
+            "text": "Skor Kepatuhan Kontrak",
+            "fontPx": 21,
+            "time": 24.374,
+            "seconds": 2.375
+          },
+          {
+            "selector": "div.f3-notif-title",
+            "text": "Pengingat Dijadwalkan · HAKKU",
+            "fontPx": 21,
+            "time": 28.249,
+            "seconds": 2.125
+          },
+          {
+            "selector": "div.f3-breakdown-list > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Uang Pesangon (UP)",
+            "fontPx": 22,
+            "time": 16.25,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.f3-breakdown-list > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "5 × Upah",
+            "fontPx": 22,
+            "time": 16.25,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.f3-breakdown-list > div:nth-of-type(2) > span:nth-of-type(1)",
+            "text": "Uang Penghargaan Masa Kerja",
+            "fontPx": 22,
+            "time": 16.25,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.f3-breakdown-list > div:nth-of-type(2) > span:nth-of-type(2)",
+            "text": "2 × Upah",
+            "fontPx": 22,
+            "time": 16.25,
+            "seconds": 4.125
+          },
+          {
+            "selector": "div.f3-a4-heading",
+            "text": "SURAT PERMOHONAN PERUNDINGAN BIPARTIT / SOMASI",
+            "fontPx": 22,
+            "time": 20.625,
+            "seconds": 3.624
+          },
+          {
+            "selector": "div.f3-deadline-desc",
+            "text": "Perundingan bipartit wajib diselesaikan dalam 30 hari kerja sejak tanggal dimulainya perundingan.",
+            "fontPx": 22,
+            "time": 26.999,
+            "seconds": 3.375
+          },
+          {
+            "selector": "span.f3-compliance-pct",
+            "text": "38% · Perlu Revisi",
+            "fontPx": 24,
+            "time": 24.374,
+            "seconds": 2.375
+          },
+          {
+            "selector": "span.f3-deadline-unit",
+            "text": "Hari Kerja Maksimal",
+            "fontPx": 24,
+            "time": 26.999,
+            "seconds": 3.375
+          },
+          {
+            "selector": "#f3-btn-2 > span:nth-of-type(1)",
+            "text": "Buka & Cetak Surat →",
+            "fontPx": 24.99,
+            "time": 20.625,
+            "seconds": 3.624
+          },
+          {
+            "selector": "#f3-btn-1 > span:nth-of-type(1)",
+            "text": "Buka di Kalkulator →",
+            "fontPx": 25.06,
+            "time": 16.25,
+            "seconds": 4.125
+          },
+          {
+            "selector": "#f3-btn-4 > span:nth-of-type(1)",
+            "text": "Pasang Pengingat",
+            "fontPx": 25.06,
+            "time": 26.999,
+            "seconds": 3.375
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Dengan hormat, merujuk ketentuan UU No. 13/2003 jo. PP No...\" (25 words) is on screen 3.57 s (±0.01 s), under its 6.00 s floor: hold it about 0.5 s + 0.3 s a word (8.00 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Dengan hormat, merujuk ketentuan UU No. 13/2003 jo. PP No. 35/2021, bersama ini saya mengajukan permohonan perundingan bipartit terkait penyelesaian hak pesangon PHK.",
+        "selector": "div.f3-a4-body",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 221,
+          "y": 600.44,
+          "width": 621.09,
+          "height": 84.77999999999997
+        },
+        "time": 20.57,
+        "words": 25,
+        "seconds": 3.569,
+        "floorSeconds": 6,
+        "measured": [
+          {
+            "time": 20.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 20.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 20.5,
+            "opacity": 0.24,
+            "heightPx": 85
+          },
+          {
+            "time": 20.625,
+            "opacity": 0.68,
+            "heightPx": 85
+          },
+          {
+            "time": 20.75,
+            "opacity": 0.93,
+            "heightPx": 85
+          },
+          {
+            "time": 20.875,
+            "opacity": 0.99,
+            "heightPx": 85
+          },
+          {
+            "time": 21,
+            "opacity": 1,
+            "heightPx": 85
+          },
+          {
+            "time": 23.749,
+            "opacity": 1,
+            "heightPx": 85
+          },
+          {
+            "time": 23.874,
+            "opacity": 1,
+            "heightPx": 85
+          },
+          {
+            "time": 23.999,
+            "opacity": 1,
+            "heightPx": 85
+          },
+          {
+            "time": 24.124,
+            "opacity": 0.69,
+            "heightPx": 85
+          },
+          {
+            "time": 24.249,
+            "opacity": 0.11,
+            "heightPx": 85
+          },
+          {
+            "time": 24.374,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 24.499,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"“Masa percobaan pada PKWT melanggar Pasal 58 UU 13/2003”\" (10 words) is on screen 2.36 s (±0.01 s), under its 2.63 s floor: hold it about 0.5 s + 0.3 s a word (3.50 s here) before it leaves or changes; see references/motion.md.",
+        "text": "“Masa percobaan pada PKWT melanggar Pasal 58 UU 13/2003”",
+        "selector": "div.f3-clause-quote",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/03-magic-moment.html",
+        "bbox": {
+          "x": 194,
+          "y": 624.94,
+          "width": 661,
+          "height": 74.19000000000005
+        },
+        "time": 24.374,
+        "words": 10,
+        "seconds": 2.359,
+        "floorSeconds": 2.625,
+        "measured": [
+          {
+            "time": 23.999,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 24.124,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 24.249,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 24.374,
+            "opacity": 0.56,
+            "heightPx": 74
+          },
+          {
+            "time": 24.499,
+            "opacity": 0.84,
+            "heightPx": 74
+          },
+          {
+            "time": 24.624,
+            "opacity": 0.98,
+            "heightPx": 74
+          },
+          {
+            "time": 24.749,
+            "opacity": 1,
+            "heightPx": 74
+          },
+          {
+            "time": 26.249,
+            "opacity": 1,
+            "heightPx": 74
+          },
+          {
+            "time": 26.374,
+            "opacity": 1,
+            "heightPx": 74
+          },
+          {
+            "time": 26.499,
+            "opacity": 1,
+            "heightPx": 74
+          },
+          {
+            "time": 26.624,
+            "opacity": 1,
+            "heightPx": 74
+          },
+          {
+            "time": 26.749,
+            "opacity": 0.47,
+            "heightPx": 74
+          },
+          {
+            "time": 26.874,
+            "opacity": 0.06,
+            "heightPx": 74
+          },
+          {
+            "time": 26.999,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 4 text elements stay under it for 0.5 s or more, the smallest \"[NIK & NO HP DISAMARKAN OTOMATIS]\" at 21 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "[NIK & NO HP DISAMARKAN OTOMATIS]",
+        "selector": "#f4-card-a-tag",
+        "dataAttributes": {},
+        "sourceFile": "compositions/frames/04-cta.html",
+        "bbox": {
+          "x": 124,
+          "y": 217.87,
+          "width": 436.59,
+          "height": 27
+        },
+        "time": 30.749,
+        "times": [
+          30.749,
+          32.749,
+          32.874,
+          32.999
+        ],
+        "fontPx": 21,
+        "floorPx": 28,
+        "seconds": 11.25,
+        "elements": [
+          {
+            "selector": "#f4-card-a-tag",
+            "text": "[NIK & NO HP DISAMARKAN OTOMATIS]",
+            "fontPx": 21,
+            "time": 30.749,
+            "seconds": 11.25
+          },
+          {
+            "selector": "#f4-pill-web",
+            "text": "Web",
+            "fontPx": 24,
+            "time": 32.749,
+            "seconds": 9.25
+          },
+          {
+            "selector": "#f4-pill-android",
+            "text": "Android (HAKKU.apk)",
+            "fontPx": 24,
+            "time": 32.874,
+            "seconds": 9.125
+          },
+          {
+            "selector": "#f4-pill-ios",
+            "text": "iOS",
+            "fontPx": 24,
+            "time": 32.999,
+            "seconds": 9
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 336
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}
