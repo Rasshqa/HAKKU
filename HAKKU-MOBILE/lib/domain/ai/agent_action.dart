@@ -144,10 +144,12 @@ class AgentActionCard {
       return cards;
     }
 
-    if (lower.contains('phk') ||
-        lower.contains('pesangon') ||
-        lower.contains('pkwt') ||
-        lower.contains('gaji')) {
+    final asksSeveranceCalc = RegExp(
+      r'(hitung(kan)?\s+(pesangon|kompensasi)|kalkulator\s+(phk|pesangon)|simulasi\s+pesangon)',
+      caseSensitive: false,
+    ).hasMatch(lower);
+
+    if (asksSeveranceCalc) {
       cards.add(
         const AgentActionCard(
           id: 'offline_calc',
@@ -163,11 +165,12 @@ class AgentActionCard {
       );
     }
 
-    if (lower.contains('somasi') ||
-        lower.contains('bipartit') ||
-        lower.contains('surat') ||
-        lower.contains('deposit') ||
-        lower.contains('kos')) {
+    final asksDocumentDraft = RegExp(
+      r'(buat(kan)?|siapkan|susun|draf(t)?|template|cetak)\s+.*(surat|somasi|bipartit|pengaduan)',
+      caseSensitive: false,
+    ).hasMatch(lower);
+
+    if (asksDocumentDraft) {
       cards.add(
         const AgentActionCard(
           id: 'offline_doc',

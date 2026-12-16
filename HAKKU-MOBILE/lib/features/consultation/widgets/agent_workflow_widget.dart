@@ -128,8 +128,11 @@ class _AgentWorkflowWidgetState extends State<AgentWorkflowWidget> {
   @override
   Widget build(BuildContext context) {
     final plan = widget.plan;
-    final hasPlan = plan != null && plan.steps.isNotEmpty;
+    final hasRealToolSteps = plan != null &&
+        plan.steps.any((s) => s.toolName != 'legal_intake_analyzer');
     final hasGates = widget.approvalGates.isNotEmpty;
+    final hasPlan =
+        plan != null && (hasRealToolSteps || hasGates) && plan.steps.isNotEmpty;
 
     if (!hasPlan && !hasGates) return const SizedBox.shrink();
 

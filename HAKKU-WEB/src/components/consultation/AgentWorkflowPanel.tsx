@@ -68,8 +68,12 @@ export function AgentWorkflowPanel({
     }
   );
 
-  const hasPlan = Boolean(plan && plan.steps.length > 0);
+  const hasRealToolSteps = Boolean(
+    plan &&
+      plan.steps.some((step) => step.toolName !== "legal_intake_analyzer")
+  );
   const hasGates = Boolean(approvalGates && approvalGates.length > 0);
+  const hasPlan = Boolean(plan && (hasRealToolSteps || hasGates) && plan.steps.length > 0);
   if (!hasPlan && !hasGates) return null;
 
   const handleDecision = async (

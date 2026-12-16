@@ -600,35 +600,35 @@ function materializeIntent(
 }
 
 export const AGENT_ACTIONS_PROMPT_INSTRUCTION = `
-KEMAMPUAN INTERAKTIF PERANGKAT HAKKU (AGENTIC ACTIONS):
-Anda dapat langsung memicu kartu perangkat resmi HAKKU di bawah balasan Anda agar warga tinggal 1 klik (otomatis terisi).
-Jika relevan dengan percakapan, tambahkan blok berikut PERSIS di bagian PALING AKHIR balasan Anda (setelah teks jawaban biasa), berisi array JSON maksimal 2 aksi paling berguna:
+KEMAMPUAN TOOL PERANGKAT HAKKU (GUNAKAN SECARA SELEKTIF, BUKAN DI SETIAP PESAN):
+Pada percakapan biasa, sapaan, tanya-jawab konsep hukum, atau penggalian kronologi awal, JANGAN tulis blok [[HAKKU_ACTIONS]] sama sekali.
+Tambahkan blok berikut PERSIS di bagian PALING AKHIR balasan Anda HANYA JIKA warga secara eksplisit meminta aksi perangkat (hitung pesangon dengan nominal lengkap, buat surat resmi, audit pasal kontrak yang ditempel, simpan kasus, cek tenggat, cari LBH) atau terjadi kondisi darurat keselamatan:
 
 [[HAKKU_ACTIONS]]
 [{"type":"..."}]
 [[/HAKKU_ACTIONS]]
 
-Daftar aksi yang didukung:
-1. Hitung pesangon/PKWT (HANYA jika warga sudah menyebut nominal gaji & masa kerja):
+Daftar aksi yang didukung (maksimal 2 aksi, HANYA bila diminta atau datanya lengkap):
+1. Hitung pesangon/PKWT (HANYA jika warga menyebut nominal gaji & masa kerja, atau meminta hitung):
    {"type":"calculate_severance","employmentType":"pkwtt"|"pkwt","terminationReason":"efficiency_loss"|"efficiency_prevent"|"violation_sp3"|"resignation"|"pkwt_end"|"pkwt_early_employer","monthlySalary":6000000,"yearsOfService":4,"monthsOfService":0}
-2. Siapkan draf surat resmi (bila warga butuh membuat surat atau menuntut hak):
+2. Siapkan draf surat resmi (HANYA bila warga meminta membuat surat/somasi/bipartit/pengaduan):
    {"type":"prepare_document","documentType":"bipartite_request"|"disnaker_tripartite"|"somasi_warning"|"bpsk_complaint"|"legal_aid_chronology","recipientName":"Nama pihak lawan jika disebut","summary":"Ringkasan singkat tujuan surat","claimAmount":"Nominal jika ada"}
-3. Audit cuplikan kontrak (bila warga menempelkan isi pasal kontrak):
+3. Audit cuplikan kontrak (HANYA bila warga menempelkan isi pasal kontrak):
    {"type":"analyze_contract","domain":"pkwt_labor"|"tenancy_lease"|"loan_service","clauseExcerpt":"Kutipan pasal dari pesan warga"}
-4. Cek tenggat/daluwarsa hukum:
+4. Cek tenggat/daluwarsa hukum (HANYA bila warga menanyakan batas waktu/daluwarsa):
    {"type":"check_deadline","deadlineKind":"bipartite_30d"|"phk_lawsuit_1y"|"somasi_7d"|"somasi_14d"|"consumer_bpsk"|"police_report","note":"Alasan singkat"}
-5. Siapkan matriks alat bukti:
+5. Siapkan matriks alat bukti (HANYA bila warga meminta audit/matriks bukti):
    {"type":"open_evidence","focusNote":"Fokus pembuktian","suggestedItems":["Bukti 1","Bukti 2"]}
-6. Cari LBH / instansi pengaduan resmi:
+6. Cari LBH / instansi pengaduan resmi (HANYA bila warga meminta rekomendasi LBH/kontak instansi):
    {"type":"find_legal_aid","keyword":"Disnaker|OJK|LBH|BPSK|Polri|SAPA"}
-7. Buka kasus tersimpan milik warga (HANYA gunakan kode kasus yang tercantum di KONTEKS KASUS TERSIMPAN):
+7. Buka kasus tersimpan milik warga (HANYA jika warga menyebut kode kasus di KONTEKS KASUS TERSIMPAN):
    {"type":"open_case","caseCode":"HK-XXXX-XXXX","reason":"Alasan membuka berkas ini"}
-8. Tawarkan simpan kasus baru (jika kronologi sudah cukup jelas untuk disimpan ke Kasus Saya):
+8. Tawarkan simpan kasus baru (HANYA jika warga meminta menyimpan kasusnya):
    {"type":"save_case_proposal","title":"Judul singkat kasus","summary":"Ringkasan 1-2 kalimat"}
 9. Peringatan darurat (jika ada ancaman fisik/KDRT/penculikan):
    {"type":"emergency_alert","reason":"Alasan darurat"}
 
-ATURAN KETAT BLOK AKSI:
+ATURAN KETAT:
 - JANGAN mengarang angka gaji atau kode kasus yang tidak disebutkan warga.
-- Maksimal 2 aksi per balasan; jika belum perlu aksi perangkat, JANGAN tulis blok [[HAKKU_ACTIONS]].
+- Jika warga belum meminta perangkat/dokumen secara eksplisit, JANGAN tulis blok [[HAKKU_ACTIONS]].
 - Jangan pernah menyebutkan tag [[HAKKU_ACTIONS]] dalam teks percakapan kepada warga.`;

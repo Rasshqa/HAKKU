@@ -53,21 +53,21 @@ export default function HomePage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!story.trim()) {
-      setErrorMsg("Mohon ceritakan persoalan Anda agar sistem dapat memandu.");
+      setErrorMsg("Mohon ceritakan persoalan Anda agar konsultan hukum AI dapat memandu.");
       return;
     }
     setErrorMsg("");
     if (typeof window !== "undefined") {
       sessionStorage.setItem("hakku_initial_story", story.trim());
     }
-    router.push("/pendampingan");
+    router.push("/konsultasi");
   };
 
-  const handleConsultAI = () => {
+  const handleGuidedForm = () => {
     if (story.trim() && typeof window !== "undefined") {
       sessionStorage.setItem("hakku_initial_story", story.trim());
     }
-    router.push("/konsultasi");
+    router.push("/pendampingan");
   };
 
   const handleSelectExample = (sampleText: string) => {
@@ -163,17 +163,18 @@ export default function HomePage() {
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                   <button
                     type="button"
-                    onClick={handleConsultAI}
+                    onClick={handleGuidedForm}
                     className="inline-flex items-center justify-center gap-2 px-5 py-3 text-xs font-bold text-[#1B365D] bg-white hover:bg-slate-50 border border-slate-300 rounded-xl transition-colors min-touch-target whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <MessageSquare className="w-4 h-4" />
-                    <span>Wawancara AI Paralegal</span>
+                    <FileText className="w-4 h-4" />
+                    <span>Formulir Terpandu</span>
                   </button>
                   <button
                     type="submit"
                     className="aether-btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 text-xs font-bold rounded-xl min-touch-target whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <span>Mulai Pendampingan</span>
+                    <MessageSquare className="w-4 h-4 text-white" />
+                    <span>Mulai Konsultasi AI</span>
                     <ArrowRight className="w-4 h-4 text-white" />
                   </button>
                 </div>
@@ -245,12 +246,12 @@ export default function HomePage() {
 
             <div className="flex items-center justify-between pt-4 border-t border-white/20">
               <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-white">
-                MULAI TELAAH KASUS SEKARANG
+                MULAI KONSULTASI HUKUM AI
               </span>
               <Link
-                href="/pendampingan"
+                href="/konsultasi"
                 className="min-touch-target w-11 h-11 rounded-xl bg-white text-[#1B365D] flex items-center justify-center hover:bg-slate-100 transition-colors"
-                aria-label="Mulai Pendampingan"
+                aria-label="Mulai Konsultasi AI"
               >
                 <ArrowRight className="w-5 h-5" />
               </Link>

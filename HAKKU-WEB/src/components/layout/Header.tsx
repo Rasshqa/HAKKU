@@ -13,13 +13,12 @@ interface NavLink {
 }
 
 const MAIN_LINKS: NavLink[] = [
-  { href: "/pendampingan", label: "Pendampingan" },
-  { href: "/konsultasi", label: "Wawancara" },
-  { href: "/ongoing", label: "Perkara Berjalan" },
+  { href: "/konsultasi", label: "Konsultasi AI" },
   { href: "/kasus", label: "Kasus Saya" },
 ];
 
 const TOOL_LINKS: NavLink[] = [
+  { href: "/pendampingan", label: "Formulir Terpandu" },
   { href: "/kontrak", label: "Cek Kontrak" },
   { href: "/kalkulator", label: "Kalkulator PHK" },
   { href: "/dokumen", label: "Draf Surat Resmi" },
@@ -112,7 +111,7 @@ function HeaderInner() {
           className="hidden lg:flex items-center gap-6 text-sm font-medium"
           aria-label="Navigasi Utama"
         >
-          {MAIN_LINKS.slice(0, 2).map((link) => {
+          {MAIN_LINKS.slice(0, 1).map((link) => {
             const isActive = pathname === link.href;
             return (
               <Link
@@ -170,7 +169,7 @@ function HeaderInner() {
             )}
           </div>
 
-          {MAIN_LINKS.slice(2).map((link) => {
+          {MAIN_LINKS.slice(1).map((link) => {
             const isActive = pathname === link.href;
             return (
               <Link

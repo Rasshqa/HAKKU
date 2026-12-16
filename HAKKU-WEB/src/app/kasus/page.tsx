@@ -120,11 +120,11 @@ export default function KasusIndexPage() {
           </div>
 
           <Link
-            href="/pendampingan"
+            href="/konsultasi"
             className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-[#1B365D] hover:bg-[#13294B] rounded-lg transition-colors shrink-0 shadow-xs"
           >
             <Plus className="w-4 h-4" />
-            <span>Buat Berkas Perkara Baru</span>
+            <span>Mulai Konsultasi Baru</span>
           </Link>
         </div>
 

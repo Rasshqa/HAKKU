@@ -20,31 +20,74 @@ class ConsultationScreen extends StatefulWidget {
   State<ConsultationScreen> createState() => _ConsultationScreenState();
 }
 
+/// Penyimpanan sesi aktif di memori proses aplikasi (bertahan saat berpindah halaman,
+/// otomatis hilang hanya saat aplikasi ditutup penuh).
+class _ActiveMobileConsultationStore {
+  static String? sessionId;
+  static List<ConsultationMessage>? messages;
+  static bool isSessionSaved = false;
+  static bool hasAutoSaved = false;
+
+  static void clear() {
+    sessionId = null;
+    messages = null;
+    isSessionSaved = false;
+    hasAutoSaved = false;
+  }
+}
+
 class _ConsultationScreenState extends State<ConsultationScreen> {
+  static const int _autoSaveUserTurnsThreshold = 3;
+
   final _msgController = TextEditingController();
   final _scrollController = ScrollController();
   late String _sessionId;
   bool _isSessionSaved = false;
-  final List<ConsultationMessage> _messages = [
-    ConsultationMessage(
-      role: ChatRole.assistant,
-      content:
-          'Halo, saya Hakki. Ceritakan masalah hukum Anda, saya bantu cek dasar pasal JDIH dan langkah penyelesaiannya.',
-    ),
-  ];
+  bool _hasAutoSaved = false;
+  final List<ConsultationMessage> _messages = [];
 
   bool _isGenerating = false;
   String _currentThinkingStatus = '';
   CancelToken? _cancelToken;
   StreamSubscription<String>? _streamSub;
 
+  List<ConsultationMessage> _defaultWelcomeMessages() => [
+        ConsultationMessage(
+          role: ChatRole.assistant,
+          content:
+              'Halo, saya Hakki. Ceritakan masalah hukum Anda, saya bantu cek dasar pasal JDIH dan langkah penyelesaiannya.',
+        ),
+      ];
+
+  void _syncActiveSessionStore() {
+    _ActiveMobileConsultationStore.sessionId = _sessionId;
+    _ActiveMobileConsultationStore.messages = List<ConsultationMessage>.from(_messages);
+    _ActiveMobileConsultationStore.isSessionSaved = _isSessionSaved;
+    _ActiveMobileConsultationStore.hasAutoSaved = _hasAutoSaved;
+  }
+
   @override
   void initState() {
     super.initState();
-    // Selalu mulai sesi baru saat aplikasi dibuka ulang
-    _sessionId = 'sess_${DateTime.now().millisecondsSinceEpoch}';
-    if (widget.initialMessage != null &&
-        widget.initialMessage!.trim().isNotEmpty) {
+    final hasIncomingInitial = widget.initialMessage != null &&
+        widget.initialMessage!.trim().isNotEmpty;
+
+    if (!hasIncomingInitial &&
+        _ActiveMobileConsultationStore.sessionId != null &&
+        _ActiveMobileConsultationStore.messages != null &&
+        _ActiveMobileConsultationStore.messages!.isNotEmpty) {
+      // Pulihkan sesi aktif saat berpindah antar halaman dalam aplikasi
+      _sessionId = _ActiveMobileConsultationStore.sessionId!;
+      _isSessionSaved = _ActiveMobileConsultationStore.isSessionSaved;
+      _hasAutoSaved = _ActiveMobileConsultationStore.hasAutoSaved;
+      _messages.addAll(_ActiveMobileConsultationStore.messages!);
+    } else {
+      _sessionId = 'sess_${DateTime.now().millisecondsSinceEpoch}';
+      _messages.addAll(_defaultWelcomeMessages());
+      _syncActiveSessionStore();
+    }
+
+    if (hasIncomingInitial) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _sendMessage(widget.initialMessage!.trim());
       });
@@ -54,34 +97,33 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
   void _startNewSession() {
     _cancelToken?.cancel();
     _streamSub?.cancel();
+    _ActiveMobileConsultationStore.clear();
     setState(() {
       _sessionId = 'sess_${DateTime.now().millisecondsSinceEpoch}';
       _isSessionSaved = false;
+      _hasAutoSaved = false;
       _isGenerating = false;
       _currentThinkingStatus = '';
       _messages
         ..clear()
-        ..add(
-          ConsultationMessage(
-            role: ChatRole.assistant,
-            content:
-                'Halo, saya Hakki. Ceritakan masalah hukum Anda, saya bantu cek dasar pasal JDIH dan langkah penyelesaiannya.',
-          ),
-        );
+        ..addAll(_defaultWelcomeMessages());
     });
+    _syncActiveSessionStore();
   }
 
-  Future<void> _saveCurrentSession() async {
+  Future<void> _saveCurrentSession({bool silent = false}) async {
     final userMessages =
         _messages.where((m) => m.role == ChatRole.user).toList();
     if (userMessages.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          duration: Duration(seconds: 3),
-          showCloseIcon: true,
-          content: Text('Mulai percakapan dulu sebelum menyimpan sesi.'),
-        ),
-      );
+      if (!silent && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            duration: Duration(seconds: 3),
+            showCloseIcon: true,
+            content: Text('Mulai percakapan dulu sebelum menyimpan sesi.'),
+          ),
+        );
+      }
       return;
     }
 
@@ -105,15 +147,37 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
     });
 
     if (!mounted) return;
-    HapticFeedback.mediumImpact();
+    if (!silent) {
+      HapticFeedback.mediumImpact();
+    }
     setState(() => _isSessionSaved = true);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        duration: Duration(seconds: 3),
-        showCloseIcon: true,
-        content: Text('Sesi wawancara tersimpan. Buka kapan saja di Riwayat.'),
-      ),
-    );
+    _syncActiveSessionStore();
+    if (!silent) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          duration: Duration(seconds: 3),
+          showCloseIcon: true,
+          content: Text('Sesi wawancara tersimpan. Buka kapan saja di Riwayat.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _maybeAutoSaveLongSession() async {
+    final userTurns = _messages.where((m) => m.role == ChatRole.user).length;
+    if (userTurns < _autoSaveUserTurnsThreshold) return;
+    final isFirstAutoSave = !_hasAutoSaved;
+    _hasAutoSaved = true;
+    await _saveCurrentSession(silent: true);
+    if (isFirstAutoSave && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          duration: Duration(seconds: 3),
+          showCloseIcon: true,
+          content: Text('Percakapan panjang otomatis tersimpan ke Riwayat.'),
+        ),
+      );
+    }
   }
 
   void _loadSavedSession(Map<String, dynamic> session) {
@@ -143,10 +207,14 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
     setState(() {
       _sessionId = (session['id'] ?? _sessionId).toString();
       _isSessionSaved = true;
+      _hasAutoSaved =
+          rawMsgs.where((m) => m.role == ChatRole.user).length >=
+              _autoSaveUserTurnsThreshold;
       _messages
         ..clear()
         ..addAll(rawMsgs);
     });
+    _syncActiveSessionStore();
     _scrollToBottom();
   }
 
@@ -306,6 +374,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
       _isGenerating = true;
       _currentThinkingStatus = 'Menganalisis duduk perkara...';
     });
+    _syncActiveSessionStore();
     _scrollToBottom();
 
     _cancelToken = CancelToken();
@@ -368,6 +437,21 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
             });
           }
         },
+        onSessionLimitExceeded: (notice) {
+          if (!mounted) return;
+          _saveCurrentSession(silent: true);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              duration: const Duration(seconds: 5),
+              showCloseIcon: true,
+              content: Text(notice),
+              action: SnackBarAction(
+                label: 'Sesi Baru',
+                onPressed: _startNewSession,
+              ),
+            ),
+          );
+        },
         cancelToken: _cancelToken,
       );
 
@@ -406,6 +490,8 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
             _isGenerating = false;
             _currentThinkingStatus = '';
           });
+          _syncActiveSessionStore();
+          _maybeAutoSaveLongSession();
           _scrollToBottom();
         },
       );
@@ -488,7 +574,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
               color: HakkuColors.primary,
             ),
             tooltip: 'Simpan Sesi Wawancara',
-            onPressed: _saveCurrentSession,
+            onPressed: () => _saveCurrentSession(),
           ),
           IconButton(
             icon: const Icon(Icons.history, color: HakkuColors.primary),

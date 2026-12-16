@@ -40,7 +40,7 @@ export default function UnduhAplikasiPage() {
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-mono font-bold text-[#93C5FD]">
               <Smartphone className="w-3.5 h-3.5" />
-              <span>VERSI 1.0.0 · ANDROID &amp; iOS</span>
+              <span>VERSI 1.1.0 · ANDROID &amp; iOS</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               Pasang Aplikasi Resmi HAKKU
@@ -201,7 +201,7 @@ export default function UnduhAplikasiPage() {
             </span>
           </div>
           <Link
-            href="/pendampingan"
+            href="/konsultasi"
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#E8EEF5] text-[#1B365D] text-xs font-bold hover:bg-slate-200 transition-colors shrink-0"
           >
             <span>Mulai di Web</span>

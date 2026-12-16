@@ -15,6 +15,8 @@ import {
   compressChatMessageForLlm,
   detectLowEffortSpam,
   enforceGlobalAiQuota,
+  getCachedAiResponse,
+  setCachedAiResponse,
 } from "@/lib/ai-guard";
 import { getServerSessionUser } from "@/lib/auth/server";
 import { resolveActiveAIConfig } from "@/modules/ai/factory";
@@ -137,19 +139,24 @@ export async function POST(request: NextRequest) {
 
     const assessment = buildConsultationAssessment(userMessages, lastUserMessage);
 
-    // Ambil ringkasan ringan maks 3 kasus aktif milik user (read-only, tanpa PII mentah)
+    // Ambil ringkasan ringan maks 3 kasus aktif milik user dengan batas waktu ketat 1.5s agar DB tidak menjadi bottleneck chat
     let userCases: UserCaseBrief[] = [];
     if (user?.id) {
       try {
         const repo = getCaseRepository();
-        const records = await repo.listCases({ userId: user.id, limit: 3 });
-        userCases = records.map((r) => ({
-          caseCode: r.caseCode,
-          title: r.title,
-          category: r.category,
-          categoryLabel: r.categoryLabel,
-          status: r.status,
-        }));
+        const records = await Promise.race([
+          repo.listCases({ userId: user.id, limit: 3 }),
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
+        ]);
+        if (Array.isArray(records)) {
+          userCases = records.map((r) => ({
+            caseCode: r.caseCode,
+            title: r.title,
+            category: r.category,
+            categoryLabel: r.categoryLabel,
+            status: r.status,
+          }));
+        }
       } catch {
         userCases = [];
       }
@@ -165,7 +172,7 @@ export async function POST(request: NextRequest) {
         success: true,
         data: {
           reply:
-            "Sesi wawancara hukum untuk perkara ini telah mencapai batas maksimal (15 sesi tanya-jawab). Semua poin fakta penting dan analisis hukum Anda telah dipetakan di panel berkas perkara. Silakan gunakan tombol Simpan Perkara atau Cetak Draf Dokumen untuk melangkah ke tindakan nyata.",
+            "Batas maksimal 15 sesi tanya-jawab untuk percakapan ini telah tercapai di server. Seluruh riwayat obrolan Anda tetap aman dan otomatis tersimpan ke Riwayat Sesi. Silakan mulai Sesi Baru atau simpan berkas ke Kasus Saya untuk melanjutkan.",
           assessment,
           groundingSources: [],
           turnInfo: {
@@ -173,13 +180,32 @@ export async function POST(request: NextRequest) {
             maxTurns: MAX_CONSULTATION_TURNS,
             remainingTurns: 0,
             isLimitReached: true,
+            limitExceeded: true,
           },
         },
       });
     }
 
-    // Context sliding window: only send latest messages to Gemini SDK to drastically reduce token costs
+    // Context sliding window: only send latest messages to LLM to drastically reduce token costs
     const contextMessages = allMessages.slice(-MAX_CONTEXT_MESSAGES);
+
+    // Deduplikasi respons untuk pesan identik (mis. double-click / retry cepat) dengan TTL 3 menit
+    const chatCacheKeyInput = JSON.stringify({
+      uid: user?.id || "anon",
+      mode,
+      msgs: contextMessages.map((m) => [m.role, m.content.trim().toLowerCase()]),
+    });
+    const cachedChatPayload = getCachedAiResponse<Record<string, unknown>>(
+      "consultation-chat",
+      chatCacheKeyInput
+    );
+    if (cachedChatPayload) {
+      return NextResponse.json({
+        success: true,
+        cached: true,
+        data: cachedChatPayload,
+      });
+    }
 
     const aiConfig = resolveActiveAIConfig();
     const apiKey = aiConfig.apiKey;
@@ -190,7 +216,7 @@ export async function POST(request: NextRequest) {
     let piiRedactedCount = 0;
 
     const turnInstruction = isFinalTurn
-      ? "\nPERINGATAN SISTEM: Ini adalah giliran tanya-jawab terakhir dalam sesi ini. Buat rangkuman akhir yang utuh (posisi hukum, daftar bukti yang harus dibawa, hitungan hak bila ada, dan langkah nyata Bipartit/Somasi/Pelaporan) serta arahkan warga ke perangkat HAKKU yang sesuai."
+      ? "\nPERINGATAN SISTEM: Ini adalah giliran tanya-jawab terakhir dalam sesi ini. Buat rangkuman akhir yang utuh (posisi hukum, daftar bukti yang harus dibawa, hitungan hak bila ada, dan langkah nyata Bipartit/Somasi/Pelaporan)."
       : "";
 
     const verifiedArticlesBlock = assessment.articlesCited
@@ -211,13 +237,10 @@ export async function POST(request: NextRequest) {
             .join("\n")}`
         : "";
 
-    const systemWithMode = `${SYSTEM_CONSULTATION_PROMPT}
-${AGENT_ACTIONS_PROMPT_INSTRUCTION}
-
-KONTEKS PERKARA SAAT INI (DATA TERVERIFIKASI SISTEM):
+    const sharedContextBlock = `KONTEKS PERKARA SAAT INI (DATA TERVERIFIKASI SISTEM):
 - MODE: ${
       mode === "interview"
-        ? "WAWANCARA INTAKE HUKUM (Gali kronologi, pihak lawan, nominal kerugian, bukti, dan tuntutan secara runtut)"
+        ? "WAWANCARA KONSULTASI HUKUM (Gali kronologi, pihak lawan, nominal kerugian, bukti, dan tuntutan secara runtut di dalam obrolan)"
         : "DISKUSI & STRATEGI PENYELESAIAN HUKUM (Jawab pertanyaan warga secara tajam, bedah opsi strategi, contoh kalimat negosiasi, dan mitigasi risiko)"
     }
 - RANAH HUKUM TERDETEKSI: ${assessment.categoryLabel} (${assessment.category})
@@ -230,21 +253,28 @@ KONTEKS PERKARA SAAT INI (DATA TERVERIFIKASI SISTEM):
 KORPUS PASAL RESMI TERVERIFIKASI (GUNAKAN SEBAGAI RUJUKAN UTAMA):
 ${verifiedArticlesBlock}${turnInstruction}`;
 
+    // Pisahkan protokol: Native tool calling (9router) TIDAK memuat instruksi blok [[HAKKU_ACTIONS]] (hemat ~450 token & cegah konflik protokol)
+    const systemPromptNative = `${SYSTEM_CONSULTATION_PROMPT}\n\n${sharedContextBlock}`;
+    const systemPromptFallback = `${SYSTEM_CONSULTATION_PROMPT}\n${AGENT_ACTIONS_PROMPT_INSTRUCTION}\n\n${sharedContextBlock}`;
+
+    // Scrub PII sekali saja agar akurat dan tidak double-count saat fallback ke Gemini
+    const preparedMessages = contextMessages.map((m, idx) => {
+      const isRecent = idx >= contextMessages.length - 2;
+      const compactContent = compressChatMessageForLlm(m.content, isRecent);
+      if (m.role === "assistant") {
+        return { role: "assistant" as const, content: compactContent };
+      }
+      const { scrubbed, redactedCount } = scrubPiiForLlm(compactContent);
+      piiRedactedCount += redactedCount;
+      return {
+        role: "user" as const,
+        content: wrapUserInputForPrompt("pesan_warga", scrubbed),
+      };
+    });
+
     const openAiMessages: OpenAIChatMessage[] = [
-      { role: "system", content: systemWithMode },
-      ...contextMessages.map((m, idx) => {
-        const isRecent = idx >= contextMessages.length - 2;
-        const compactContent = compressChatMessageForLlm(m.content, isRecent);
-        if (m.role === "assistant") {
-          return { role: "assistant" as const, content: compactContent };
-        }
-        const { scrubbed, redactedCount } = scrubPiiForLlm(compactContent);
-        piiRedactedCount += redactedCount;
-        return {
-          role: "user" as const,
-          content: wrapUserInputForPrompt("pesan_warga", scrubbed),
-        };
-      }),
+      { role: "system", content: systemPromptNative },
+      ...preparedMessages,
     ];
 
     const geminiKeyToUse =
@@ -270,39 +300,19 @@ ${verifiedArticlesBlock}${turnInstruction}`;
               apiKey: geminiKeyToUse,
             });
 
-            const contents = contextMessages.map((m) => {
-              if (m.role === "assistant") {
-                return { role: "model", parts: [{ text: m.content }] };
-              }
-              const { scrubbed, redactedCount } = scrubPiiForLlm(m.content);
-              piiRedactedCount += redactedCount;
-              return {
-                role: "user",
-                parts: [{ text: wrapUserInputForPrompt("pesan_warga", scrubbed) }],
-              };
-            });
+            const contents = preparedMessages.map((m) => ({
+              role: m.role === "assistant" ? "model" : "user",
+              parts: [{ text: m.content }],
+            }));
 
             const geminiRes = await ai.models.generateContent({
               model: geminiModelToUse,
               contents,
               config: {
-                systemInstruction: systemWithMode,
+                systemInstruction: systemPromptFallback,
                 temperature: 0.3,
-                tools: [{ googleSearch: {} }],
               },
             });
-
-            const chunks = geminiRes.candidates?.[0]?.groundingMetadata?.groundingChunks;
-            if (Array.isArray(chunks)) {
-              for (const chunk of chunks) {
-                if (chunk?.web?.uri && chunk?.web?.title) {
-                  groundingSources.push({
-                    title: chunk.web.title,
-                    uri: chunk.web.uri,
-                  });
-                }
-              }
-            }
 
             if (geminiRes.text) {
               return geminiRes.text;
@@ -326,31 +336,38 @@ ${verifiedArticlesBlock}${turnInstruction}`;
     }
 
     if (isFinalTurn) {
-      aiReplyText += "\n\nCatatan Paralegal: Ini adalah giliran tanya-jawab terakhir dalam sesi wawancara ini. Duduk perkara dan bukti Anda telah tercatat. Silakan simpan berkas atau gunakan tombol di bawah untuk membuat draf dokumen resmi.";
+      aiReplyText += "\n\nCatatan Konsultan: Ini adalah giliran tanya-jawab terakhir dalam sesi wawancara ini. Duduk perkara dan bukti Anda telah tercatat. Anda dapat menyimpan berkas ini ke Kasus Saya jika diperlukan.";
+    }
+
+    const responseData = {
+      reply: aiReplyText,
+      assessment,
+      actions,
+      agentPlan,
+      approvalGates,
+      groundingSources,
+      privacyMeta: {
+        piiRedactedCount,
+        modelUsed: apiKey && apiKey !== "your_api_key_here" ? model : "rule-engine",
+        verifiedCorpusIds: citationCheck.matchedCorpusIds,
+        agentMode: agentPlan.mode,
+      },
+      turnInfo: {
+        currentTurn: userTurns,
+        maxTurns: MAX_CONSULTATION_TURNS,
+        remainingTurns,
+        isLimitReached: isFinalTurn,
+        limitExceeded: false,
+      },
+    };
+
+    if (approvalGates.length === 0) {
+      setCachedAiResponse("consultation-chat", chatCacheKeyInput, responseData, 3 * 60 * 1000);
     }
 
     return NextResponse.json({
       success: true,
-      data: {
-        reply: aiReplyText,
-        assessment,
-        actions,
-        agentPlan,
-        approvalGates,
-        groundingSources,
-        privacyMeta: {
-          piiRedactedCount,
-          modelUsed: apiKey && apiKey !== "your_api_key_here" ? model : "rule-engine",
-          verifiedCorpusIds: citationCheck.matchedCorpusIds,
-          agentMode: agentPlan.mode,
-        },
-        turnInfo: {
-          currentTurn: userTurns,
-          maxTurns: MAX_CONSULTATION_TURNS,
-          remainingTurns,
-          isLimitReached: isFinalTurn,
-        },
-      },
+      data: responseData,
     });
   } catch (error: unknown) {
     console.error("[HAKKU API] Error in consultation chat:", error);
@@ -388,24 +405,24 @@ Untuk memperkuat alat bukti dan menyusun surat tuntutan resmi:
 2. Apakah Anda sudah pernah mengirimkan teguran resmi kepada pihak lawan secara tertulis?
 
 Rekomendasi Langkah Taktis Anda:
-${assessment.recommendedAction}. Anda juga dapat menggunakan menu Cetak Draf Dokumen atau Kalkulator di panel samping untuk menghasilkan surat resmi.`;
+${assessment.recommendedAction}. Jika Anda ingin saya menghitung estimasi hak atau menyusun draf surat tertulisnya nanti, cukup beri tahu saya di obrolan ini.`;
   }
 
-  return `Terima kasih atas pertanyaannya. Sebagai sahabat sadar hukum Anda, Hakki akan bantu menguraikan solusinya.
+  return `Terima kasih atas pertanyaannya. Saya bantu uraikan posisi hukum dan opsi penyelesaiannya secara ringkas.
 
 Jawaban dan Analisis Hukum
-Mengenai hal yang Anda tanyakan: dalam ranah ${assessment.categoryLabel}, hukum Indonesia memberikan perlindungan yang tegas bagi pihak yang dirugikan.
+Dalam ranah ${assessment.categoryLabel}, hukum positif Indonesia memberikan perlindungan bagi pihak yang dirugikan agar penyelesaian dilakukan secara sah dan terukur.
 
 Ketentuan Peraturan Perundang-undangan:
 - ${primaryArticle.articleLabel}: Mengatur hak dan kewajiban para pihak terkait ${primaryArticle.topic}.
 - Prinsip hukum melarang pihak mana pun mengambil tindakan sepihak (eigenrichting / main hakim sendiri) tanpa melalui mekanisme yang sah.
 
 Langkah Taktis yang Dapat Anda Ambil:
-1. Amankan seluruh jejak digital dan fisik: simpan rekaman, mutasi rekening koran, dan tangkapan layar chat.
-2. Ajukan musyawarah atau somasi tertulis: berikan tenggat waktu yang wajar (misal 3x24 jam atau 7 hari kerja).
-3. Gunakan menu Draf Surat HAKKU untuk membuat draf Somasi atau Surat Bipartit resmi yang mencantumkan pasal-pasal di atas.
+1. Amankan seluruh jejak digital dan fisik: simpan rekaman, mutasi rekening koran, dan tangkapan layar percakapan.
+2. Ajukan musyawarah atau teguran tertulis terlebih dahulu dengan tenggat waktu respons yang jelas (misalnya 7 hari kerja).
+3. Catat kronologi kejadian secara berurutan tanggal agar posisi tawar Anda kuat apabila perlu diteruskan ke mediasi atau instansi berwenang.
 
-Apakah ada bagian dari aturan ini yang ingin Anda tanyakan lebih mendalam?`;
+Apakah ada fakta tambahan (seperti nominal kerugian atau respons pihak lawan) yang ingin Anda bahas lebih lanjut?`;
 }
 
 function sanitizeResponse(text: string): string {

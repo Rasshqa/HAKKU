@@ -100,7 +100,7 @@ export const HAKKU_AGENT_TOOLS: OpenAIToolDefinition[] = [
     function: {
       name: "query_user_cases",
       description:
-        "Membaca daftar berkas kasus hukum tersimpan milik pengguna dari basis data HAKKU (read-only).",
+        "Membaca daftar berkas kasus hukum tersimpan milik pengguna dari basis data HAKKU (read-only). Gunakan HANYA jika pengguna menanyakan status kasus tersimpan atau menyebut kode kasus HK-XXXX-XXXX.",
       parameters: {
         type: "object",
         properties: {
@@ -153,7 +153,7 @@ export const HAKKU_AGENT_TOOLS: OpenAIToolDefinition[] = [
     function: {
       name: "analyze_contract",
       description:
-        "Mengaudit cuplikan klausul kontrak kerja, sewa, atau pinjaman terhadap risiko hukum positif Indonesia.",
+        "Mengaudit cuplikan klausul kontrak kerja, sewa, atau pinjaman terhadap risiko hukum positif Indonesia. Gunakan HANYA jika pengguna menempelkan teks klausul kontrak atau secara eksplisit meminta audit kontrak.",
       parameters: {
         type: "object",
         properties: {
@@ -175,7 +175,7 @@ export const HAKKU_AGENT_TOOLS: OpenAIToolDefinition[] = [
     function: {
       name: "check_deadline",
       description:
-        "Menghitung tenggat waktu dan daluwarsa hukum (Bipartit 30 hari, Gugatan PHK 1 tahun, Somasi 7/14 hari, BPSK, SPKT Polri).",
+        "Menghitung tenggat waktu dan daluwarsa hukum (Bipartit 30 hari, Gugatan PHK 1 tahun, Somasi 7/14 hari, BPSK, SPKT Polri). Gunakan HANYA jika pengguna menanyakan batas waktu, tenggat, atau daluwarsa.",
       parameters: {
         type: "object",
         properties: {
@@ -202,7 +202,7 @@ export const HAKKU_AGENT_TOOLS: OpenAIToolDefinition[] = [
     function: {
       name: "find_legal_aid",
       description:
-        "Mencari direktori LBH gratis atau instansi pengaduan resmi terverifikasi (Disnaker, OJK, BPSK, Polri, SAPA).",
+        "Mencari direktori LBH gratis atau instansi pengaduan resmi terverifikasi (Disnaker, OJK, BPSK, Polri, SAPA). Gunakan HANYA jika pengguna meminta rekomendasi LBH, pengacara, atau kontak instansi pengaduan.",
       parameters: {
         type: "object",
         properties: {
@@ -219,7 +219,7 @@ export const HAKKU_AGENT_TOOLS: OpenAIToolDefinition[] = [
     function: {
       name: "create_case_record",
       description:
-        "[BUTUH PERSETUJUAN MANUSIA] Mengusulkan penyimpanan berkas perkara baru ke basis data Kasus Saya milik pengguna.",
+        "[BUTUH PERSETUJUAN MANUSIA] Mengusulkan penyimpanan berkas perkara baru ke basis data Kasus Saya milik pengguna. Gunakan HANYA jika pengguna secara eksplisit meminta menyimpan kasusnya.",
       parameters: {
         type: "object",
         properties: {
@@ -235,7 +235,7 @@ export const HAKKU_AGENT_TOOLS: OpenAIToolDefinition[] = [
     function: {
       name: "update_case_status",
       description:
-        "[BUTUH PERSETUJUAN MANUSIA] Mengusulkan pembaruan status berkas kasus milik pengguna di basis data.",
+        "[BUTUH PERSETUJUAN MANUSIA] Mengusulkan pembaruan status berkas kasus milik pengguna di basis data. Gunakan HANYA jika pengguna meminta mengubah status kode kasus tertentu.",
       parameters: {
         type: "object",
         properties: {
@@ -255,7 +255,7 @@ export const HAKKU_AGENT_TOOLS: OpenAIToolDefinition[] = [
     function: {
       name: "prepare_legal_document",
       description:
-        "[BUTUH PERSETUJUAN MANUSIA] Menyiapkan draf surat hukum resmi format A4 (Bipartit, Disnaker, Somasi, BPSK, atau Kronologi LBH).",
+        "[BUTUH PERSETUJUAN MANUSIA] Menyiapkan draf surat hukum resmi format A4 (Bipartit, Disnaker, Somasi, BPSK, atau Kronologi LBH). Gunakan HANYA jika pengguna secara eksplisit meminta dibuatkan surat/somasi/draf.",
       parameters: {
         type: "object",
         properties: {
@@ -282,7 +282,7 @@ export const HAKKU_AGENT_TOOLS: OpenAIToolDefinition[] = [
     function: {
       name: "schedule_legal_reminder",
       description:
-        "[BUTUH PERSETUJUAN MANUSIA] Mengusulkan pemasangan pengingat tenggat hukum ke kalender (.ics) atau notifikasi perangkat.",
+        "[BUTUH PERSETUJUAN MANUSIA] Mengusulkan pemasangan pengingat tenggat hukum ke kalender (.ics) atau notifikasi perangkat. Gunakan HANYA jika pengguna meminta dipasang pengingat/jadwal.",
       parameters: {
         type: "object",
         properties: {
@@ -317,6 +317,142 @@ const APPROVAL_GATED_TOOLS = new Set([
   "schedule_legal_reminder",
   "trigger_emergency_protocol",
 ]);
+
+const ROUND_1_TIMEOUT_MS = 18_000;
+const ROUND_2_TIMEOUT_MS = 15_000;
+
+/**
+ * Penjaga relevansi tool sisi server (Consultation-First Guard):
+ * Mencegah LLM memicu kartu perangkat/tool yang tidak diminta pengguna pada obrolan biasa,
+ * sapaan, atau penggalian fakta awal — kecuali diminta eksplisit, data lengkap, atau darurat.
+ */
+export function isToolRelevantToUserRequest(
+  toolName: string,
+  userText: string,
+  assessment: ConsultationAssessment
+): boolean {
+  const text = userText.trim();
+  if (!text) return false;
+
+  switch (toolName) {
+    case "trigger_emergency_protocol":
+    case "emergency_alert":
+      return (
+        assessment.urgencyLevel === "urgent_safety" ||
+        /(kdrt|ancaman\s+fisik|pisau|senjata|bunuh|culik|pukul|kekerasan|darurat|polisi\s+sekarang)/i.test(
+          text
+        )
+      );
+
+    case "calculate_severance": {
+      const hasNumericAmount =
+        /\b\d[\d.,]*\s*(juta|jt|ribu|rb)\b|rp\s*\d|\b\d{6,}\b/i.test(text);
+      const asksToCalculate =
+        /(hitung(kan)?|kalkulator|simulasi|berapa\s+(estimasi\s+)?(pesangon|kompensasi|uang\s+pisah|hak\s+uang))/i.test(
+          text
+        );
+      return hasNumericAmount || asksToCalculate;
+    }
+
+    case "analyze_contract": {
+      const asksContractAudit =
+        /(cek\s+kontrak|audit\s+kontrak|periksa\s+(kontrak|pasal|klausul)|bedah\s+(kontrak|pasal|klausul))/i.test(
+          text
+        );
+      const looksLikeClause =
+        text.length >= 120 &&
+        /\b(pasal\s+\d+|pihak\s+pertama|pihak\s+kedua|perjanjian\s+kerja|masa\s+percobaan|denda\s+penalti)\b/i.test(
+          text
+        );
+      return asksContractAudit || looksLikeClause;
+    }
+
+    case "prepare_legal_document":
+    case "prepare_document":
+      return (
+        /(buat(kan)?|siapkan|susun|bikin|cetak|draf(t)?|format|template|tolong\s+surat)\s+.*(surat|somasi|bipartit|pengaduan|laporan|kronologi|disnaker|bpsk)/i.test(
+          text
+        ) ||
+        /\b(draf\s+somasi|surat\s+bipartit|surat\s+somasi|surat\s+pengaduan|surat\s+teguran|surat\s+mediasi)\b/i.test(
+          text
+        )
+      );
+
+    case "create_case_record":
+    case "save_case_proposal":
+      return /(simpan|catat|arsip(kan)?|masukkan|buat\s+berkas)\s+.*(kasus|perkara|berkas|riwayat)/i.test(
+        text
+      );
+
+    case "update_case_status":
+    case "query_user_cases":
+    case "open_case":
+      return (
+        /\bHK-\d{4}-\d{3,6}\b/i.test(text) ||
+        /(kasus\s+saya|berkas\s+saya|cek\s+kasus|daftar\s+kasus|status\s+(kasus|perkara)|ubah\s+status|perbarui\s+status|tutup\s+kasus|selesai(kan)?\s+kasus)/i.test(
+          text
+        )
+      );
+
+    case "check_deadline":
+      return /(tenggat|batas\s+waktu|daluwarsa|kadaluarsa|berapa\s+(hari|lama)|deadline|kapan\s+batas)/i.test(
+        text
+      );
+
+    case "schedule_legal_reminder":
+      return /(pengingat|ingatkan|jadwal(kan)?|kalender|reminder|notifikasi)/i.test(
+        text
+      );
+
+    case "find_legal_aid":
+      return /(lbh|bantuan\s+hukum|pengacara\s+gratis|advokat|lapor\s+ke\s+mana|kontak\s+(disnaker|ojk|bpsk|polri|sapa|lbh)|rujukan|instansi\s+pengaduan|cari(kan)?\s+lbh)/i.test(
+        text
+      );
+
+    case "open_evidence":
+      return /(matriks\s+bukti|audit\s+bukti|cek\s+kelengkapan\s+bukti|susun\s+alat\s+bukti)/i.test(
+        text
+      );
+
+    default:
+      return false;
+  }
+}
+
+/**
+ * Sintesis deterministik jika LLM Putaran 2 gagal atau timeout agar hasil komputasi tool
+ * tetap tersampaikan utuh kepada pengguna, bukan pesan generik kosong.
+ */
+function buildDeterministicToolSummary(
+  steps: AgentPlanStep[],
+  approvalGates: AgentApprovalGate[]
+): string {
+  const realCompleted = steps.filter(
+    (s) => s.toolName !== "legal_intake_analyzer" && s.status === "completed"
+  );
+  const lines: string[] = [];
+
+  if (realCompleted.length > 0) {
+    lines.push("Berikut hasil analisis dan perhitungan yang telah dijalankan:");
+    for (const s of realCompleted) {
+      lines.push(`- ${s.title}: ${s.outputSummary}`);
+    }
+  }
+
+  if (approvalGates.length > 0) {
+    lines.push(
+      approvalGates.length === 1
+        ? `Saya telah menyiapkan usulan "${approvalGates[0].title}". Silakan tinjau detailnya dan tekan setuju jika Anda ingin melanjutkannya.`
+        : `Saya telah menyiapkan ${approvalGates.length} usulan tindakan lanjutan di bawah ini untuk Anda tinjau dan setujui terlebih dahulu.`
+    );
+  }
+
+  if (lines.length === 0) {
+    return "Telaah hukum awal telah selesai disusun. Silakan beri tahu detail tambahan atau pertanyaan lanjutan yang ingin Anda bahas.";
+  }
+
+  return lines.join("\n\n");
+}
 
 const DOCUMENT_TITLES: Record<LegalDocumentType, string> = {
   bipartite_request: "Surat Permohonan Perundingan Bipartit",
@@ -955,23 +1091,16 @@ function buildHybridPlanFromIntents(
     userCases: UserCaseBrief[];
   }
 ): { steps: AgentPlanStep[]; approvalGates: AgentApprovalGate[]; filteredCards: AgentActionCard[] } {
-  const steps: AgentPlanStep[] = [
-    {
-      id: "step_intake_classify",
-      title: `Analisis Duduk Perkara (${ctx.assessment.categoryLabel})`,
-      toolName: "legal_intake_analyzer",
-      category: "read_only",
-      status: "completed",
-      durationMs: 2,
-      outputSummary: `Skor berkas ${ctx.assessment.strengthScore}/100 · ${ctx.assessment.articlesCited.length} pasal terverifikasi.`,
-    },
-  ];
+  const relevantIntents = intents.filter((intent) =>
+    isToolRelevantToUserRequest(intent.type, ctx.lastUserMessage, ctx.assessment)
+  );
 
+  const realSteps: AgentPlanStep[] = [];
   const approvalGates: AgentApprovalGate[] = [];
   const filteredCards: AgentActionCard[] = [];
 
-  for (const intent of intents) {
-    const stepId = `step_${intent.type}_${steps.length + 1}`;
+  for (const intent of relevantIntents) {
+    const stepId = `step_${intent.type}_${realSteps.length + 2}`;
     if (intent.type === "save_case_proposal") {
       const staged = stageApprovalGate(
         "create_case_record",
@@ -980,7 +1109,7 @@ function buildHybridPlanFromIntents(
         ctx
       );
       if (staged) {
-        steps.push({
+        realSteps.push({
           id: stepId,
           title: staged.stepTitle,
           toolName: "create_case_record",
@@ -1006,7 +1135,7 @@ function buildHybridPlanFromIntents(
         ctx
       );
       if (staged) {
-        steps.push({
+        realSteps.push({
           id: stepId,
           title: staged.stepTitle,
           toolName: "prepare_legal_document",
@@ -1027,7 +1156,7 @@ function buildHybridPlanFromIntents(
         ctx
       );
       if (staged) {
-        steps.push({
+        realSteps.push({
           id: stepId,
           title: staged.stepTitle,
           toolName: "trigger_emergency_protocol",
@@ -1043,7 +1172,7 @@ function buildHybridPlanFromIntents(
     // Read-only intent yang sudah dieksekusi oleh executeAgentIntents
     const matchingCard = actionCards.find((c) => c.type === intent.type);
     if (matchingCard) {
-      steps.push({
+      realSteps.push({
         id: stepId,
         title: matchingCard.title,
         toolName: intent.type,
@@ -1061,7 +1190,7 @@ function buildHybridPlanFromIntents(
     ctx.assessment.urgencyLevel === "urgent_safety" &&
     !approvalGates.some((g) => g.toolName === "trigger_emergency_protocol")
   ) {
-    const stepId = `step_emergency_${steps.length + 1}`;
+    const stepId = `step_emergency_${realSteps.length + 2}`;
     const staged = stageApprovalGate(
       "trigger_emergency_protocol",
       { reason: "Situasi mendesak/keselamatan terdeteksi. Prioritaskan keamanan diri Anda." },
@@ -1069,7 +1198,7 @@ function buildHybridPlanFromIntents(
       ctx
     );
     if (staged) {
-      steps.push({
+      realSteps.push({
         id: stepId,
         title: staged.stepTitle,
         toolName: "trigger_emergency_protocol",
@@ -1081,19 +1210,44 @@ function buildHybridPlanFromIntents(
     }
   }
 
-  // Sertakan kartu non-gated lain (mis. fallback deteksi kontrak panjang)
+  // Sertakan kartu non-gated lain hanya jika relevan (mis. deteksi teks kontrak panjang yang ditempel user)
   for (const card of actionCards) {
     if (
       card.type !== "save_case_proposal" &&
       card.type !== "prepare_document" &&
       card.type !== "emergency_alert" &&
+      isToolRelevantToUserRequest(card.type, ctx.lastUserMessage, ctx.assessment) &&
       !filteredCards.some((c) => c.id === card.id)
     ) {
+      realSteps.push({
+        id: `step_${card.type}_${realSteps.length + 2}`,
+        title: card.title,
+        toolName: card.type,
+        category: "read_only",
+        status: "completed",
+        durationMs: 3,
+        outputSummary: card.summary,
+      });
       filteredCards.push(card);
     }
   }
 
-  return { steps, approvalGates, filteredCards };
+  // Jangan tampilkan langkah analisis semu pada obrolan konsultasi biasa tanpa tool/gate nyata
+  if (realSteps.length === 0 && approvalGates.length === 0) {
+    return { steps: [], approvalGates: [], filteredCards: [] };
+  }
+
+  const intakeStep: AgentPlanStep = {
+    id: "step_intake_classify",
+    title: `Analisis Duduk Perkara (${ctx.assessment.categoryLabel})`,
+    toolName: "legal_intake_analyzer",
+    category: "read_only",
+    status: "completed",
+    durationMs: 2,
+    outputSummary: `Skor berkas ${ctx.assessment.strengthScore}/100 · ${ctx.assessment.articlesCited.length} pasal terverifikasi.`,
+  };
+
+  return { steps: [intakeStep, ...realSteps], approvalGates, filteredCards };
 }
 
 /**
@@ -1113,21 +1267,17 @@ export async function runHakkiAgentOrchestrator(params: {
   fallbackGenerateReply: () => Promise<string>;
 }): Promise<AgentOrchestratorResult> {
   const goal = buildGoalSummary(params.lastUserMessage, params.assessment);
-  const steps: AgentPlanStep[] = [
-    {
-      id: "step_intake_classify",
-      title: `Pemetaan Perkara (${params.assessment.categoryLabel})`,
-      toolName: "legal_intake_analyzer",
-      category: "read_only",
-      status: "completed",
-      durationMs: 2,
-      outputSummary: `Skor berkas ${params.assessment.strengthScore}/100 · ${params.assessment.articlesCited.length} pasal terverifikasi.`,
-    },
-  ];
-  const approvalGates: AgentApprovalGate[] = [];
-  const actionCards: AgentActionCard[] = [];
+  const intakeStep: AgentPlanStep = {
+    id: "step_intake_classify",
+    title: `Pemetaan Perkara (${params.assessment.categoryLabel})`,
+    toolName: "legal_intake_analyzer",
+    category: "read_only",
+    status: "completed",
+    durationMs: 2,
+    outputSummary: `Skor berkas ${params.assessment.strengthScore}/100 · ${params.assessment.articlesCited.length} pasal terverifikasi.`,
+  };
 
-  // Jalur 1: Native OpenAI Tool Calling melalui 9router (bounded max 2 round agar hemat token)
+  // Jalur 1: Native OpenAI Tool Calling melalui 9router (bounded max 2 round, paralel untuk read-only)
   if (
     params.provider === "9router" &&
     params.baseUrl &&
@@ -1141,90 +1291,158 @@ export async function runHakkiAgentOrchestrator(params: {
       messages: params.messages,
       temperature: 0.25,
       maxTokens: params.maxOutputTokens,
+      timeoutMs: ROUND_1_TIMEOUT_MS,
       tools: HAKKU_AGENT_TOOLS,
       toolChoice: "auto",
     });
 
     if (round1 && round1.toolCalls.length > 0) {
-      const toolMessages: OpenAIChatMessage[] = [];
       const boundedCalls = round1.toolCalls.slice(0, 4);
 
-      for (const tc of boundedCalls) {
-        const toolName = tc.function.name;
-        const parsedArgs = safeParseJsonObject(tc.function.arguments);
-        const stepId = `step_${toolName}_${steps.length + 1}`;
-        const t0 = Date.now();
+      // Evaluasi & eksekusi seluruh tool calls secara paralel (read-only) sambil menahan aksi sensitif di HITL gate
+      const callOutcomes = await Promise.all(
+        boundedCalls.map(async (tc, idx) => {
+          const toolName = tc.function.name;
+          const parsedArgs = safeParseJsonObject(tc.function.arguments);
+          const stepId = `step_${toolName}_${idx + 2}`;
+          const t0 = Date.now();
 
-        if (APPROVAL_GATED_TOOLS.has(toolName)) {
-          const staged = stageApprovalGate(toolName, parsedArgs, stepId, {
+          if (!isToolRelevantToUserRequest(toolName, params.lastUserMessage, params.assessment)) {
+            return {
+              step: null as AgentPlanStep | null,
+              gate: null as AgentApprovalGate | null,
+              actionCard: undefined as AgentActionCard | undefined,
+              toolMessage: {
+                role: "tool" as const,
+                tool_call_id: tc.id,
+                name: toolName,
+                content: JSON.stringify({
+                  status: "not_needed",
+                  message:
+                    "Pengguna belum meminta perangkat ini. Jawab langsung sebagai konsultan hukum di dalam percakapan tanpa mengarahkan ke menu perangkat.",
+                }),
+              },
+            };
+          }
+
+          if (APPROVAL_GATED_TOOLS.has(toolName)) {
+            const staged = stageApprovalGate(toolName, parsedArgs, stepId, {
+              assessment: params.assessment,
+              lastUserMessage: params.lastUserMessage,
+              userCases: params.userCases,
+            });
+
+            if (staged) {
+              return {
+                step: {
+                  id: stepId,
+                  title: staged.stepTitle,
+                  toolName,
+                  category: "approval_gated" as const,
+                  status: "awaiting_approval" as const,
+                  durationMs: Date.now() - t0,
+                  outputSummary: staged.outputSummary,
+                },
+                gate: staged.gate,
+                actionCard: undefined as AgentActionCard | undefined,
+                toolMessage: {
+                  role: "tool" as const,
+                  tool_call_id: tc.id,
+                  name: toolName,
+                  content: JSON.stringify({
+                    status: "awaiting_human_approval",
+                    gateId: staged.gate.id,
+                    message:
+                      "Aksi ini tertahan di Gerbang Persetujuan (Human-in-the-Loop). Jelaskan singkat ke pengguna agar meninjau dan menyetujui kartu di bawah.",
+                  }),
+                },
+              };
+            }
+
+            return {
+              step: null as AgentPlanStep | null,
+              gate: null as AgentApprovalGate | null,
+              actionCard: undefined as AgentActionCard | undefined,
+              toolMessage: {
+                role: "tool" as const,
+                tool_call_id: tc.id,
+                name: toolName,
+                content: JSON.stringify({
+                  status: "skipped",
+                  reason: "Parameter atau kepemilikan berkas tidak valid.",
+                }),
+              },
+            };
+          }
+
+          // Eksekusi otonom paralel untuk read-only tool
+          const execResult = await executeReadOnlyTool(toolName, parsedArgs, {
+            userId: params.userId,
             assessment: params.assessment,
-            lastUserMessage: params.lastUserMessage,
             userCases: params.userCases,
           });
 
-          if (staged) {
-            steps.push({
+          return {
+            step: {
               id: stepId,
-              title: staged.stepTitle,
+              title: execResult.stepTitle,
               toolName,
-              category: "approval_gated",
-              status: "awaiting_approval",
-              durationMs: Date.now() - t0,
-              outputSummary: staged.outputSummary,
-            });
-            approvalGates.push(staged.gate);
-            toolMessages.push({
-              role: "tool",
+              category: "read_only" as const,
+              status: "completed" as const,
+              durationMs: Math.max(1, Date.now() - t0),
+              outputSummary: execResult.outputSummary,
+            },
+            gate: null as AgentApprovalGate | null,
+            actionCard: execResult.actionCard,
+            toolMessage: {
+              role: "tool" as const,
               tool_call_id: tc.id,
               name: toolName,
-              content: JSON.stringify({
-                status: "awaiting_human_approval",
-                gateId: staged.gate.id,
-                message:
-                  "Aksi ini tertahan di Gerbang Persetujuan (Human-in-the-Loop). Jelaskan singkat ke pengguna agar meninjau dan menyetujui kartu di bawah.",
-              }),
-            });
-          } else {
-            toolMessages.push({
-              role: "tool",
-              tool_call_id: tc.id,
-              name: toolName,
-              content: JSON.stringify({
-                status: "skipped",
-                reason: "Parameter atau kepemilikan berkas tidak valid.",
-              }),
-            });
+              content: JSON.stringify(execResult.toolOutputJson),
+            },
+          };
+        })
+      );
+
+      const realSteps: AgentPlanStep[] = [];
+      const approvalGates: AgentApprovalGate[] = [];
+      const actionCards: AgentActionCard[] = [];
+      const toolMessages: OpenAIChatMessage[] = [];
+
+      for (const outcome of callOutcomes) {
+        if (outcome.step) realSteps.push(outcome.step);
+        if (outcome.gate) approvalGates.push(outcome.gate);
+        if (outcome.actionCard) actionCards.push(outcome.actionCard);
+        toolMessages.push(outcome.toolMessage);
+      }
+
+      // Pastikan protokol darurat selalu muncul jika urgensi keselamatan terdeteksi
+      if (
+        params.assessment.urgencyLevel === "urgent_safety" &&
+        !approvalGates.some((g) => g.toolName === "trigger_emergency_protocol")
+      ) {
+        const stepId = `step_emergency_${realSteps.length + 2}`;
+        const staged = stageApprovalGate(
+          "trigger_emergency_protocol",
+          { reason: "Situasi mendesak/keselamatan terdeteksi. Prioritaskan keamanan diri Anda." },
+          stepId,
+          {
+            assessment: params.assessment,
+            lastUserMessage: params.lastUserMessage,
+            userCases: params.userCases,
           }
-          continue;
+        );
+        if (staged) {
+          realSteps.push({
+            id: stepId,
+            title: staged.stepTitle,
+            toolName: "trigger_emergency_protocol",
+            category: "approval_gated",
+            status: "awaiting_approval",
+            outputSummary: staged.outputSummary,
+          });
+          approvalGates.push(staged.gate);
         }
-
-        // Eksekusi otonom untuk read-only tool
-        const execResult = await executeReadOnlyTool(toolName, parsedArgs, {
-          userId: params.userId,
-          assessment: params.assessment,
-          userCases: params.userCases,
-        });
-
-        steps.push({
-          id: stepId,
-          title: execResult.stepTitle,
-          toolName,
-          category: "read_only",
-          status: "completed",
-          durationMs: Math.max(1, Date.now() - t0),
-          outputSummary: execResult.outputSummary,
-        });
-
-        if (execResult.actionCard) {
-          actionCards.push(execResult.actionCard);
-        }
-
-        toolMessages.push({
-          role: "tool",
-          tool_call_id: tc.id,
-          name: toolName,
-          content: JSON.stringify(execResult.toolOutputJson),
-        });
       }
 
       // Round 2: Sintesis jawaban final berdasarkan hasil nyata dari eksekusi tool
@@ -1245,31 +1463,33 @@ export async function runHakkiAgentOrchestrator(params: {
         messages: synthesisMessages,
         temperature: 0.25,
         maxTokens: params.maxOutputTokens,
+        timeoutMs: ROUND_2_TIMEOUT_MS,
         tools: HAKKU_AGENT_TOOLS,
         toolChoice: "none",
       });
 
+      const finalSteps = realSteps.length > 0 ? [intakeStep, ...realSteps] : [];
       const rawFinalText =
         round2?.content ||
         round1.content ||
-        "Analisis dan eksekusi perangkat selesai dijalankan. Silakan tinjau hasil dan kartu persetujuan di bawah ini.";
+        buildDeterministicToolSummary(finalSteps, approvalGates);
 
       const { cleanReply } = extractActionIntentsFromReply(rawFinalText);
-      const completedSteps = steps.filter((s) => s.status === "completed").length;
+      const completedSteps = finalSteps.filter((s) => s.status === "completed").length;
 
       return {
         reply: cleanReply,
         plan: {
           goal,
           mode: "native_tool_calling",
-          totalSteps: steps.length,
+          totalSteps: finalSteps.length,
           completedSteps,
           pendingApprovalCount: approvalGates.length,
-          steps,
+          steps: finalSteps,
         },
         approvalGates,
-        actions: actionCards.slice(0, 3),
-        usedNativeTools: true,
+        actions: actionCards.slice(0, 2),
+        usedNativeTools: realSteps.length > 0,
       };
     }
 
@@ -1299,7 +1519,7 @@ export async function runHakkiAgentOrchestrator(params: {
           steps: hybrid.steps,
         },
         approvalGates: hybrid.approvalGates,
-        actions: hybrid.filteredCards.slice(0, 3),
+        actions: hybrid.filteredCards.slice(0, 2),
         usedNativeTools: false,
       };
     }
@@ -1331,7 +1551,7 @@ export async function runHakkiAgentOrchestrator(params: {
       steps: hybrid.steps,
     },
     approvalGates: hybrid.approvalGates,
-    actions: hybrid.filteredCards.slice(0, 3),
+    actions: hybrid.filteredCards.slice(0, 2),
     usedNativeTools: false,
   };
 }

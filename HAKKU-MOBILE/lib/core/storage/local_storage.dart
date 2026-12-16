@@ -382,8 +382,7 @@ class LocalStorage {
     final id = session['id'] as String? ?? '';
     list.removeWhere((item) => item['id'] == id);
     list.insert(0, session);
-    final trimmed = list.take(30).toList();
-    await _settingsBox?.put('saved_consultations', jsonEncode(trimmed));
+    await _settingsBox?.put('saved_consultations', jsonEncode(list));
   }
 
   static Future<void> deleteConsultationSession(String id) async {

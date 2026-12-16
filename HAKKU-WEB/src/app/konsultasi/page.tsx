@@ -26,9 +26,7 @@ import { HakkiDuoInteractive } from "@/components/mascot/HakkiDuoInteractive";
 import {
   ChatMessage,
   ConsultationAssessment,
-  MAX_CONSULTATION_TURNS,
   MAX_USER_MESSAGE_LENGTH,
-  TURN_WARNING_THRESHOLD,
 } from "@/modules/ai/consultation";
 import { triggerConfetti } from "@/lib/confetti";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
@@ -64,14 +62,26 @@ interface SavedConsultationSession {
   assessment: ConsultationAssessment | null;
 }
 
+interface ActiveConsultationSnapshot {
+  sessionId: string;
+  messages: ChatMessage[];
+  assessment: ConsultationAssessment | null;
+  mode: "interview" | "discussion";
+  isSaved: boolean;
+  savedCaseCode: string;
+}
+
 const SAVED_SESSIONS_KEY = "hakku_saved_consultations_v1";
+const ACTIVE_SESSION_KEY = "hakku_active_consultation_v1";
+const AUTO_SAVE_USER_TURNS_THRESHOLD = 3;
 
 export default function KonsultasiPage() {
-  // Selalu mulai sesi baru setiap kali halaman/tab dibuka ulang
+  // Pertahankan sesi aktif selama tab/web terbuka (survive perpindahan halaman, hanya hilang saat web/tab ditutup)
   const [sessionId, setSessionId] = useState<string>(() => `sess_${Date.now()}`);
   const [savedSessions, setSavedSessions] = useState<SavedConsultationSession[]>([]);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [sessionToast, setSessionToast] = useState<string | null>(null);
+  const [backendLimitNotice, setBackendLimitNotice] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
   const [inputText, setInputText] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -82,19 +92,8 @@ export default function KonsultasiPage() {
   const [savedCaseCode, setSavedCaseCode] = useState("");
   const [mobileTab, setMobileTab] = useState<"chat" | "dossier">("chat");
   const [showResetConfirmModal, setShowResetConfirmModal] = useState(false);
+  const [hasHydratedSession, setHasHydratedSession] = useState(false);
 
-  // Rate Limiting & Session Turn Limit States
-  const [turnInfo, setTurnInfo] = useState<{
-    currentTurn: number;
-    maxTurns: number;
-    remainingTurns: number;
-    isLimitReached: boolean;
-  }>({
-    currentTurn: 0,
-    maxTurns: MAX_CONSULTATION_TURNS,
-    remainingTurns: MAX_CONSULTATION_TURNS,
-    isLimitReached: false,
-  });
   const [rateLimitCooldown, setRateLimitCooldown] = useState<number>(0);
 
   // Active cooldown countdown timer
@@ -108,63 +107,142 @@ export default function KonsultasiPage() {
 
   const messagesRef = useRef<ChatMessage[]>(INITIAL_MESSAGES);
   const isSendingRef = useRef(false);
+  const hasAutoSavedCurrentRef = useRef(false);
   const chatScrollContainerRef = useRef<HTMLDivElement>(null);
   const typingTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Muat daftar riwayat tersimpan (tanpa memulihkan otomatis — selalu mulai sesi baru)
+  // Muat daftar riwayat tersimpan & pulihkan sesi aktif dari sessionStorage saat berpindah halaman
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(SAVED_SESSIONS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as SavedConsultationSession[];
+      const rawHistory = localStorage.getItem(SAVED_SESSIONS_KEY);
+      if (rawHistory) {
+        const parsed = JSON.parse(rawHistory) as SavedConsultationSession[];
         if (Array.isArray(parsed)) setSavedSessions(parsed);
+      }
+
+      const pendingInitialStory = sessionStorage.getItem("hakku_initial_story");
+      if (!pendingInitialStory) {
+        const rawActive = sessionStorage.getItem(ACTIVE_SESSION_KEY);
+        if (rawActive) {
+          const active = JSON.parse(rawActive) as Partial<ActiveConsultationSnapshot>;
+          if (
+            active &&
+            typeof active.sessionId === "string" &&
+            Array.isArray(active.messages) &&
+            active.messages.length > 0
+          ) {
+            setSessionId(active.sessionId);
+            setMessages(active.messages);
+            messagesRef.current = active.messages;
+            setAssessment(active.assessment ?? null);
+            if (active.mode === "interview" || active.mode === "discussion") {
+              setMode(active.mode);
+            }
+            setIsSaved(Boolean(active.isSaved));
+            setSavedCaseCode(typeof active.savedCaseCode === "string" ? active.savedCaseCode : "");
+          }
+        }
       }
     } catch {
       // ignore storage errors
+    } finally {
+      setHasHydratedSession(true);
     }
   }, []);
+
+  // Sinkronkan sesi aktif ke sessionStorage setiap ada perubahan (hanya terhapus saat tab/web ditutup)
+  useEffect(() => {
+    if (!hasHydratedSession) return;
+    try {
+      const snapshot: ActiveConsultationSnapshot = {
+        sessionId,
+        messages,
+        assessment,
+        mode,
+        isSaved,
+        savedCaseCode,
+      };
+      sessionStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(snapshot));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [hasHydratedSession, sessionId, messages, assessment, mode, isSaved, savedCaseCode]);
 
   const showTimedToast = useCallback((msg: string) => {
     setSessionToast(msg);
-    setTimeout(() => setSessionToast(null), 3000);
+    setTimeout(() => setSessionToast(null), 4000);
   }, []);
 
-  const handleSaveSession = useCallback(() => {
-    const userMsgs = messages.filter((m) => m.role === "user");
-    if (userMsgs.length === 0) {
-      showTimedToast("Mulai percakapan dulu sebelum menyimpan sesi.");
-      return;
-    }
-    const first = userMsgs[0].content.trim();
-    const title = first.length > 56 ? `${first.slice(0, 56)}...` : first;
-    const entry: SavedConsultationSession = {
-      id: sessionId,
-      title,
-      savedAt: new Date().toLocaleString("id-ID", {
-        day: "numeric",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-      messages,
-      assessment,
-    };
-    setSavedSessions((prev) => {
-      const next = [entry, ...prev.filter((s) => s.id !== sessionId)].slice(0, 30);
-      try {
-        localStorage.setItem(SAVED_SESSIONS_KEY, JSON.stringify(next));
-      } catch {
-        // ignore
+  // Simpan atau perbarui sesi ke Riwayat tanpa batasan jumlah sesi di frontend
+  const persistSessionToHistory = useCallback(
+    (
+      targetSessionId: string,
+      targetMessages: ChatMessage[],
+      targetAssessment: ConsultationAssessment | null,
+      silent = false
+    ) => {
+      const userMsgs = targetMessages.filter((m) => m.role === "user");
+      if (userMsgs.length === 0) {
+        if (!silent) {
+          showTimedToast("Mulai percakapan dulu sebelum menyimpan sesi.");
+        }
+        return;
       }
-      return next;
-    });
-    showTimedToast("Sesi wawancara disimpan. Buka kapan saja di Riwayat.");
-  }, [messages, assessment, sessionId, showTimedToast]);
+      const first = userMsgs[0].content.trim();
+      const title = first.length > 56 ? `${first.slice(0, 56)}...` : first;
+      const entry: SavedConsultationSession = {
+        id: targetSessionId,
+        title,
+        savedAt: new Date().toLocaleString("id-ID", {
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        messages: targetMessages,
+        assessment: targetAssessment,
+      };
+      setSavedSessions((prev) => {
+        const next = [entry, ...prev.filter((s) => s.id !== targetSessionId)];
+        try {
+          localStorage.setItem(SAVED_SESSIONS_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+      if (!silent) {
+        showTimedToast("Sesi wawancara disimpan. Buka kapan saja di Riwayat.");
+      }
+    },
+    [showTimedToast]
+  );
+
+  const handleSaveSession = useCallback(() => {
+    persistSessionToHistory(sessionId, messages, assessment, false);
+  }, [persistSessionToHistory, sessionId, messages, assessment]);
+
+  // Otomatis simpan sesi jika percakapan sudah panjang (>= 3 pesan pengguna)
+  useEffect(() => {
+    if (!hasHydratedSession) return;
+    const currentUserTurns = messages.filter((m) => m.role === "user").length;
+    if (currentUserTurns >= AUTO_SAVE_USER_TURNS_THRESHOLD && !isLoading) {
+      const isFirstAutoSave = !hasAutoSavedCurrentRef.current;
+      hasAutoSavedCurrentRef.current = true;
+      persistSessionToHistory(sessionId, messages, assessment, true);
+      if (isFirstAutoSave) {
+        showTimedToast("Percakapan panjang otomatis tersimpan ke Riwayat.");
+      }
+    }
+  }, [hasHydratedSession, messages, assessment, sessionId, isLoading, persistSessionToHistory, showTimedToast]);
 
   const handleLoadSession = useCallback((s: SavedConsultationSession) => {
     setSessionId(s.id);
     setMessages(s.messages);
+    messagesRef.current = s.messages;
     setAssessment(s.assessment);
+    setBackendLimitNotice(null);
+    hasAutoSavedCurrentRef.current = s.messages.filter((m) => m.role === "user").length >= AUTO_SAVE_USER_TURNS_THRESHOLD;
     setShowHistoryModal(false);
     showTimedToast("Sesi wawancara dibuka kembali.");
   }, [showTimedToast]);
@@ -182,12 +260,21 @@ export default function KonsultasiPage() {
   }, []);
 
   const handleStartFreshSession = useCallback(() => {
-    setSessionId(`sess_${Date.now()}`);
+    const newId = `sess_${Date.now()}`;
+    setSessionId(newId);
     setMessages(INITIAL_MESSAGES);
+    messagesRef.current = INITIAL_MESSAGES;
     setAssessment(null);
     setIsSaved(false);
     setSavedCaseCode("");
+    setBackendLimitNotice(null);
+    hasAutoSavedCurrentRef.current = false;
     setShowHistoryModal(false);
+    try {
+      sessionStorage.removeItem(ACTIVE_SESSION_KEY);
+    } catch {
+      // ignore
+    }
   }, []);
 
   // Keep messagesRef in sync with messages state without triggering re-renders
@@ -210,14 +297,10 @@ export default function KonsultasiPage() {
     scrollToBottom(true);
   }, [messages, isLoading, scrollToBottom]);
 
-  const userTurns = messages.filter((m) => m.role === "user").length;
-  const isLimitReached = userTurns >= MAX_CONSULTATION_TURNS || turnInfo.isLimitReached;
-  const remainingTurns = Math.max(0, MAX_CONSULTATION_TURNS - userTurns);
-
-  // Reliable, single-dispatch message handler (prevents duplicate responses)
+  // Reliable, single-dispatch message handler (batasan 15 sesi divalidasi di backend, bukan dikunci di tampilan)
   const handleSendMessage = useCallback(async (textToSend?: string) => {
     const rawText = (textToSend !== undefined ? textToSend : inputText).trim();
-    if (!rawText || isSendingRef.current || isLimitReached || rateLimitCooldown > 0) return;
+    if (!rawText || isSendingRef.current || rateLimitCooldown > 0) return;
 
     // Enforce character limit per message
     const text = rawText.slice(0, MAX_USER_MESSAGE_LENGTH);
@@ -285,9 +368,13 @@ export default function KonsultasiPage() {
       if (response.ok) {
         const json = await response.json();
         if (json.success && json.data) {
-          if (json.data.turnInfo) {
-            setTurnInfo(json.data.turnInfo);
-          }
+          const isBackendLimitExceeded = Boolean(
+            json.data.turnInfo?.limitExceeded ||
+              (json.data.turnInfo?.isLimitReached &&
+                typeof json.data.turnInfo?.currentTurn === "number" &&
+                typeof json.data.turnInfo?.maxTurns === "number" &&
+                json.data.turnInfo.currentTurn > json.data.turnInfo.maxTurns)
+          );
 
           const assistantMsg: ChatMessage = {
             id: `assistant-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -300,9 +387,19 @@ export default function KonsultasiPage() {
               : undefined,
             timestamp: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
           };
-          setMessages((current) => [...current, assistantMsg]);
+          const updatedMessages = [...nextMessages, assistantMsg];
+          setMessages(updatedMessages);
+          const nextAssessment = json.data.assessment || assessment;
           if (json.data.assessment) {
             setAssessment(json.data.assessment);
+          }
+
+          if (isBackendLimitExceeded) {
+            const notice =
+              "Batas 15 sesi tanya-jawab untuk percakapan ini telah tercapai. Percakapan Anda otomatis disimpan ke Riwayat — klik Sesi Baru untuk melanjutkan.";
+            setBackendLimitNotice(notice);
+            showTimedToast(notice);
+            persistSessionToHistory(sessionId, updatedMessages, nextAssessment, true);
           }
           return;
         }
@@ -329,7 +426,7 @@ export default function KonsultasiPage() {
       setIsLoading(false);
       isSendingRef.current = false;
     }
-  }, [inputText, mode, isLimitReached, rateLimitCooldown]);
+  }, [inputText, mode, rateLimitCooldown, assessment, sessionId, showTimedToast, persistSessionToHistory]);
 
   // Initial story ingestion from sessionStorage (runs once on mount)
   const hasIngestedRef = useRef(false);
@@ -444,19 +541,21 @@ export default function KonsultasiPage() {
 
   const handleResetChat = () => {
     setMessages(INITIAL_MESSAGES);
+    messagesRef.current = INITIAL_MESSAGES;
     setAssessment(null);
     setIsSaved(false);
     setSavedCaseCode("");
     setInputText("");
     setIsLoading(false);
     isSendingRef.current = false;
-    setTurnInfo({
-      currentTurn: 0,
-      maxTurns: MAX_CONSULTATION_TURNS,
-      remainingTurns: MAX_CONSULTATION_TURNS,
-      isLimitReached: false,
-    });
+    hasAutoSavedCurrentRef.current = false;
+    setBackendLimitNotice(null);
     setRateLimitCooldown(0);
+    try {
+      sessionStorage.removeItem(ACTIVE_SESSION_KEY);
+    } catch {
+      // ignore
+    }
   };
 
   return (
@@ -477,44 +576,19 @@ export default function KonsultasiPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-sm font-bold text-brand-text leading-tight">
-                    Ruang Wawancara & Konsultasi Hukum Hakki
+                    Konsultan Hukum AI Hakki
                   </h1>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8EEF5] text-brand-primary border border-[#1B365D]/25">
-                    AI Paralegal
+                    AI Agent
                   </span>
                 </div>
                 <p className="text-[11px] text-brand-muted hidden sm:block">
-                  Wawancara interaktif dua arah berlandaskan hukum positif Indonesia
+                  Konsultasi & wawancara hukum interaktif berlandaskan hukum positif Indonesia
                 </p>
               </div>
             </div>
 
             <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-2">
-              {/* Session Turn Limit Indicator */}
-              <div
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-gray-50 border border-brand-border text-xs font-semibold text-brand-text shadow-2xs"
-                title={`Sesi tanya-jawab: ${userTurns} dari ${MAX_CONSULTATION_TURNS}`}
-              >
-                <Clock className="w-3.5 h-3.5 text-brand-primary shrink-0" />
-                <span className="tabular-nums">
-                  Sesi: {userTurns}/{MAX_CONSULTATION_TURNS}
-                </span>
-                <div className="w-10 sm:w-14 h-1.5 bg-gray-200 rounded-full overflow-hidden ml-0.5">
-                  <div
-                    className={`h-full transition-all duration-300 ${
-                      isLimitReached
-                        ? "bg-[#1B365D]"
-                        : userTurns >= TURN_WARNING_THRESHOLD
-                        ? "bg-amber-500"
-                        : "bg-brand-primary"
-                    }`}
-                    style={{
-                      width: `${Math.min(100, (userTurns / MAX_CONSULTATION_TURNS) * 100)}%`,
-                    }}
-                  />
-                </div>
-              </div>
-
               {/* Mode Toggle Switcher */}
               <div className="inline-flex rounded-lg border border-brand-border p-0.5 bg-gray-50 text-xs font-semibold">
                 <button
@@ -718,86 +792,47 @@ export default function KonsultasiPage() {
             </div>
           )}
 
-          {/* Session Limit Approaching Warning */}
-          {userTurns >= TURN_WARNING_THRESHOLD && !isLimitReached && rateLimitCooldown === 0 && (
-            <div className="px-4 py-2 bg-amber-50 border-t border-amber-200 text-amber-900 text-xs flex items-center justify-between">
+          {/* Backend 15-Session Limit Notification Banner (Hanya muncul saat backend melaporkan batas terlampaui) */}
+          {backendLimitNotice && rateLimitCooldown === 0 && (
+            <div className="px-4 py-2.5 bg-amber-50 border-t border-amber-200 text-amber-950 text-xs flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-1.5 font-medium">
-                <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                Tersisa <strong>{remainingTurns} sesi wawancara</strong>. Rangkum inti permasalahan Anda agar berkas siap disusun.
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                <span>{backendLimitNotice}</span>
               </span>
-              <span className="text-[11px] font-bold text-amber-700 tabular-nums shrink-0">
-                {userTurns}/{MAX_CONSULTATION_TURNS}
-              </span>
+              <button
+                type="button"
+                onClick={handleStartFreshSession}
+                className="px-2.5 py-1 rounded-lg bg-[#1B365D] text-white text-[11px] font-bold hover:bg-[#13294B] transition-colors shrink-0 cursor-pointer"
+              >
+                Mulai Sesi Baru
+              </button>
             </div>
           )}
 
-          {/* Session Conclusion Panel (When 15 turns reached) */}
-          {isLimitReached ? (
-            <div className="p-4 sm:p-5 bg-gradient-to-r from-blue-50/90 via-indigo-50/80 to-slate-50 border-t-2 border-brand-primary space-y-3">
-              <div className="flex items-start gap-2.5">
-                <CheckCircle2 className="w-5 h-5 text-[#1B365D] shrink-0 mt-0.5" />
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900">
-                    Wawancara Hukum Selesai ({userTurns}/{MAX_CONSULTATION_TURNS} Sesi)
-                  </h4>
-                  <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                    Poin-poin fakta, undang-undang sah, dan inventarisasi bukti Anda telah lengkap tersusun di panel samping. Silakan simpan berkas perkara atau buat draf dokumen hukum (Somasi / Bipartit) untuk ditindaklanjuti.
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 pt-1">
+          {/* Tactical Quick Action Chips */}
+          {!isLoading && rateLimitCooldown === 0 && (
+            <div className="px-4 py-2.5 border-t border-brand-border bg-gray-50/80 flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-brand-muted shrink-0 flex items-center gap-1">
+                <MessageSquare className="w-3 h-3 text-[#1B365D]" />
+                Tanya Taktis:
+              </span>
+              {(assessment?.quickPrompts && assessment.quickPrompts.length > 0
+                ? assessment.quickPrompts
+                : DEFAULT_TACTICAL_CHIPS
+              ).map((prompt, idx) => (
                 <button
+                  key={idx}
                   type="button"
-                  onClick={handleSaveToCase}
-                  disabled={isSaved}
-                  className="px-4 py-2 text-xs font-bold rounded-xl bg-[#1B365D] text-white hover:bg-[#1B365D] disabled:opacity-50 shadow-xs flex items-center gap-1.5 transition-all min-h-[38px]"
+                  onClick={() => handleSendMessage(prompt)}
+                  className="px-3 py-1.5 rounded-full text-[11px] font-medium bg-white hover:bg-[#E8EEF5] border border-brand-border hover:border-brand-primary text-brand-text hover:text-brand-primary transition-all whitespace-nowrap shrink-0 shadow-2xs min-h-[32px]"
                 >
-                  <FolderPlus className="w-4 h-4" />
-                  {isSaved ? "Berkas Tersimpan" : "Simpan Berkas Kasus"}
+                  {prompt}
                 </button>
-                <Link
-                  href="/dokumen"
-                  className="px-4 py-2 text-xs font-bold rounded-xl bg-brand-primary text-white hover:bg-brand-primary-hover shadow-xs flex items-center gap-1.5 transition-all min-h-[38px]"
-                >
-                  <FileText className="w-4 h-4" />
-                  Buat Draf Surat Hukum
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setShowResetConfirmModal(true)}
-                  className="px-3.5 py-2 text-xs font-semibold rounded-xl bg-white border border-brand-border text-slate-700 hover:bg-slate-50 shadow-2xs flex items-center gap-1.5 transition-all min-h-[38px]"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  Mulai Kasus Baru
-                </button>
-              </div>
+              ))}
             </div>
-          ) : (
-            <>
-              {/* Tactical Quick Action Chips */}
-              {!isLoading && rateLimitCooldown === 0 && (
-                <div className="px-4 py-2.5 border-t border-brand-border bg-gray-50/80 flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-brand-muted shrink-0 flex items-center gap-1">
-                    <MessageSquare className="w-3 h-3 text-[#1B365D]" />
-                    Tanya Taktis:
-                  </span>
-                  {(assessment?.quickPrompts && assessment.quickPrompts.length > 0
-                    ? assessment.quickPrompts
-                    : DEFAULT_TACTICAL_CHIPS
-                  ).map((prompt, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => handleSendMessage(prompt)}
-                      className="px-3 py-1.5 rounded-full text-[11px] font-medium bg-white hover:bg-[#E8EEF5] border border-brand-border hover:border-brand-primary text-brand-text hover:text-brand-primary transition-all whitespace-nowrap shrink-0 shadow-2xs min-h-[32px]"
-                    >
-                      {prompt}
-                    </button>
-                  ))}
-                </div>
-              )}
+          )}
 
-              {/* Chat Input Bar */}
+          {/* Chat Input Bar */}
               <div className="p-3 sm:p-4 border-t border-brand-border bg-white">
                 <form
                   onSubmit={(e) => {
@@ -853,8 +888,6 @@ export default function KonsultasiPage() {
                   </div>
                 </div>
               </div>
-            </>
-          )}
         </div>
 
         {/* Right Column: Live Legal Assessment Dossier (5 Cols on desktop, tab-controlled on mobile) */}
@@ -1030,65 +1063,44 @@ export default function KonsultasiPage() {
               </div>
             )}
 
-            {/* Action Buttons to Integrated Modules */}
-            <div className="space-y-2 pt-2 border-t border-brand-border">
+            {/* Penyimpanan Berkas & Bantuan Kontekstual (tanpa memaksa pindah ke Perangkat) */}
+            <div className="space-y-2.5 pt-2 border-t border-brand-border">
               <span className="text-[11px] font-bold uppercase tracking-wider text-brand-muted block">
-                Tindakan Konkret Pemecahan Masalah:
+                Arsip & Tindak Lanjut Berkas:
               </span>
 
-              <div className="grid grid-cols-1 gap-2">
-                <Link
-                  href="/dokumen"
-                  className="p-3 rounded-xl border border-brand-border hover:border-brand-primary bg-white hover:bg-[#E8EEF5]/30 transition-all text-xs flex items-center justify-between group min-h-[44px]"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-[#E8EEF5] flex items-center justify-center text-brand-primary shrink-0">
-                      <FileText className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <span className="font-bold text-brand-text group-hover:text-brand-primary block">
-                        Cetak Draf Surat Somasi / Bipartit
-                      </span>
-                      <span className="text-[10px] text-brand-muted">
-                        Format resmi berlandaskan pasal sah
-                      </span>
-                    </div>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-brand-muted group-hover:text-brand-primary shrink-0" />
-                </Link>
+              <button
+                type="button"
+                onClick={handleSaveToCase}
+                disabled={!assessment || isSaved}
+                className="w-full inline-flex items-center justify-center gap-2 p-3 rounded-xl border border-[#1B365D]/25 bg-[#E8EEF5] hover:bg-[#dce6f2] text-[#1B365D] transition-colors text-xs font-bold disabled:opacity-60 min-h-[44px] cursor-pointer"
+              >
+                <FolderPlus className="w-4 h-4" />
+                <span>
+                  {isSaved ? `Tersimpan! (Kode: ${savedCaseCode})` : "Simpan Berkas ke Kasus Saya"}
+                </span>
+              </button>
 
+              {assessment && (
+                <p className="text-[11px] text-brand-muted leading-relaxed">
+                  Butuh hitungan pesangon, audit pasal kontrak, atau draf surat resmi? Cukup minta langsung di obrolan dan Hakki akan menyiapkannya setelah Anda setujui.
+                </p>
+              )}
+
+              {assessment?.category === "labor" && (
                 <Link
                   href="/kalkulator"
-                  className="p-3 rounded-xl border border-brand-border hover:border-brand-primary bg-white hover:bg-[#E8EEF5]/30 transition-all text-xs flex items-center justify-between group min-h-[44px]"
+                  className="p-2.5 rounded-xl border border-brand-border hover:border-brand-primary bg-white hover:bg-[#E8EEF5]/30 transition-all text-xs flex items-center justify-between group"
                 >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-[#E8EEF5] flex items-center justify-center text-[#1B365D] shrink-0">
-                      <Calculator className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <span className="font-bold text-brand-text group-hover:text-brand-primary block">
-                        Hitung Hak Pesangon (PP 35/2021)
-                      </span>
-                      <span className="text-[10px] text-brand-muted">
-                        Simulasi nominal kompensasi & pesangon
-                      </span>
-                    </div>
+                  <div className="flex items-center gap-2">
+                    <Calculator className="w-4 h-4 text-[#1B365D] shrink-0" />
+                    <span className="font-semibold text-brand-text group-hover:text-brand-primary">
+                      Buka Kalkulator PHK (PP 35/2021)
+                    </span>
                   </div>
                   <ChevronRight className="w-4 h-4 text-brand-muted group-hover:text-brand-primary shrink-0" />
                 </Link>
-
-                <button
-                  type="button"
-                  onClick={handleSaveToCase}
-                  disabled={!assessment || isSaved}
-                  className="w-full inline-flex items-center justify-center gap-2 p-3 rounded-xl border border-[#1B365D]/25 bg-[#E8EEF5] hover:bg-[#E8EEF5] text-[#1B365D] transition-colors text-xs font-bold disabled:opacity-60 min-h-[44px]"
-                >
-                  <FolderPlus className="w-4 h-4" />
-                  <span>
-                    {isSaved ? `Tersimpan! (Kode: ${savedCaseCode})` : "Simpan Berkas Wawancara ke Akun"}
-                  </span>
-                </button>
-              </div>
+              )}
             </div>
           </div>
         </div>

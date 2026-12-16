@@ -94,6 +94,7 @@ PANTANGAN:
     void Function(List<AgentActionCard> actions)? onActionsReceived,
     void Function(AgentPlan? plan, List<AgentApprovalGate> gates)?
         onWorkflowReceived,
+    void Function(String notice)? onSessionLimitExceeded,
     CancelToken? cancelToken,
   }) async* {
     final apiKey = LocalStorage.getGeminiApiKey();
@@ -112,6 +113,11 @@ PANTANGAN:
       );
 
       if (cloudResult != null && cloudResult.reply.trim().isNotEmpty) {
+        if (cloudResult.limitExceeded) {
+          onSessionLimitExceeded?.call(
+            'Batas 15 sesi tanya-jawab di server telah tercapai. Percakapan Anda otomatis disimpan ke Riwayat.',
+          );
+        }
         if (cloudResult.actions.isNotEmpty) {
           onActionsReceived?.call(cloudResult.actions);
         }
@@ -201,6 +207,7 @@ PANTANGAN:
         List<AgentActionCard> actions,
         AgentPlan? agentPlan,
         List<AgentApprovalGate> approvalGates,
+        bool limitExceeded,
       })?> _fetchFromHakkuCloud({
     required List<ConsultationMessage> history,
     required String currentMessage,
@@ -221,6 +228,10 @@ PANTANGAN:
     final recent =
         history.length > 8 ? history.sublist(history.length - 8) : history;
 
+    final alreadyEndsWithCurrent = recent.isNotEmpty &&
+        recent.last.role == ChatRole.user &&
+        recent.last.content.trim() == currentMessage.trim();
+
     final messagesPayload = <Map<String, String>>[
       for (final m in recent)
         if (m.role == ChatRole.user || m.role == ChatRole.assistant)
@@ -228,10 +239,11 @@ PANTANGAN:
             'role': m.role == ChatRole.user ? 'user' : 'assistant',
             'content': m.role == ChatRole.user ? scrubPii(m.content) : m.content,
           },
-      {
-        'role': 'user',
-        'content': scrubPii(currentMessage),
-      },
+      if (!alreadyEndsWithCurrent)
+        {
+          'role': 'user',
+          'content': scrubPii(currentMessage),
+        },
     ];
 
     try {
@@ -279,12 +291,25 @@ PANTANGAN:
           }
         }
 
+        final rawTurnInfo = payload['turnInfo'];
+        bool limitExceeded = false;
+        if (rawTurnInfo is Map) {
+          final currentTurn = rawTurnInfo['currentTurn'];
+          final maxTurns = rawTurnInfo['maxTurns'];
+          limitExceeded = rawTurnInfo['limitExceeded'] == true ||
+              (rawTurnInfo['isLimitReached'] == true &&
+                  currentTurn is num &&
+                  maxTurns is num &&
+                  currentTurn > maxTurns);
+        }
+
         if (reply is String && reply.trim().isNotEmpty) {
           return (
             reply: reply.trim(),
             actions: parsedActions,
             agentPlan: parsedPlan,
             approvalGates: parsedGates,
+            limitExceeded: limitExceeded,
           );
         }
       }
@@ -352,8 +377,11 @@ PANTANGAN:
 
     final contents = <Map<String, dynamic>>[];
 
-    // Masukkan sliding history (maks 6 pesan terakhir) dengan penyamaran PII
+    // Masukkan sliding history (maks 6 pesan terakhir) dengan penyamaran PII tanpa duplikasi pesan terakhir
     final recent = history.length > 6 ? history.sublist(history.length - 6) : history;
+    final alreadyEndsWithCurrent = recent.isNotEmpty &&
+        recent.last.role == ChatRole.user &&
+        scrubPii(recent.last.content).trim() == currentMessage.trim();
     for (final m in recent) {
       contents.add({
         'role': m.role.toApiRole(),
@@ -363,12 +391,14 @@ PANTANGAN:
       });
     }
 
-    contents.add({
-      'role': 'user',
-      'parts': [
-        {'text': currentMessage}
-      ],
-    });
+    if (!alreadyEndsWithCurrent) {
+      contents.add({
+        'role': 'user',
+        'parts': [
+          {'text': currentMessage}
+        ],
+      });
+    }
 
     final requestBody = {
       'system_instruction': {
@@ -489,7 +519,7 @@ Pengusaha tidak dapat melakukan Pemutusan Hubungan Kerja (PHK) secara sepihak ta
 4. Langkah Taktis yang Disarankan:
 1. Jika Anda menolak PHK atau nominal pesangon di bawah ketentuan PP 35/2021, sampaikan surat penolakan tertulis paling lambat 7 hari kerja sejak surat diterima.
 2. Ajukan perundingan Bipartit secara musyawarah mufakat (jangka waktu maksimal 30 hari kerja).
-3. Gunakan fitur "Kalkulator Pesangon" di tab Perangkat HAKKU untuk menghitung nominal pasti hak Anda.
+3. Jika Anda sudah tahu besaran gaji dan masa kerja, sebutkan di sini agar saya bantu hitungkan estimasi haknya.
 
 Ada yang ingin Anda tanyakan mengenai alasan PHK yang dicantumkan perusahaan?''';
     }
@@ -519,7 +549,7 @@ Upah yang belum dibayarkan tetap merupakan utang pengusaha yang wajib dilunasi. 
 
 4. Rekomendasi Tindakan:
 1. Kirimkan surat peringatan/somasi internal pertama meminta pelunasan hak normatif dalam waktu 3x24 jam.
-2. Buat draf surat somasi bipartit melalui tab Perangkat di HAKKU.
+2. Catat seluruh respons tertulis HRD atau atasan sebagai dasar pengaduan.
 3. Apabila diabaikan, bawa bukti-bukti tersebut ke Kantor Dinas Tenaga Kerja (Disnaker) kabupaten/kota setempat untuk mediasi pengawasan kerja.
 
 Sudah berapa lama gaji tersebut tertunggak dan apakah ada tanggapan tertulis dari pihak perusahaan?''';
@@ -659,8 +689,7 @@ Persoalan yang Anda hadapi terindikasi memerlukan pembuktian fakta materiel yang
 3. Rekomendasi Langkah Taktis:
 1. **Inventarisasi Dokumen:** Kumpulkan kronologi kejadian berurutan tanggal, bukti komunikasi tertulis, dan dokumen transaksi pendukung.
 2. **Upayakan Musyawarah Terukur:** Lakukan pendekatan damai dengan mengirimkan teguran tertulis yang mencantumkan batas waktu respons yang jelas (misalnya 7 hari kerja).
-3. **Manfaatkan Perangkat HAKKU:** Gunakan tab Perangkat untuk menyusun draf somasi atau memeriksa kekuatan bukti yang Anda miliki.
-4. **Bantuan Lembaga Terakreditasi:** Apabila membutuhkan pendampingan lapangan, Anda dapat merujuk ke direktori Lembaga Bantuan Hukum (LBH) terakreditasi di tab Rujukan.
+3. **Siapkan Jalur Mediasi/Pengaduan:** Bila itikad baik ditolak, teruskan ke instansi berwenang atau konsultasikan dengan Lembaga Bantuan Hukum (LBH) terakreditasi.
 
 Agar saya dapat memberikan saran pasal yang lebih spesifik, bisakah Anda ceritakan:
 • Siapa pihak lawan dalam masalah ini?
