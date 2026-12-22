@@ -10,7 +10,7 @@ import {
 // 3. /pendampingan (Alur pendampingan terpandu berbasis AI)
 const PROTECTED_ROUTES = ["/akun", "/konsultasi", "/pendampingan"];
 
-// Blokir jalur probing umum (OWASP Vector #3 & #13)
+// Blokir jalur probing umum, log, debug, dan metadata sensitif (OWASP Vector #3 & #13)
 const BLOCKED_PROBE_PREFIXES = [
   "/admin",
   "/wp-admin",
@@ -18,6 +18,17 @@ const BLOCKED_PROBE_PREFIXES = [
   "/phpmyadmin",
   "/.env",
   "/.git",
+  "/.vercel",
+  "/logs",
+  "/log",
+  "/debug",
+  "/trace",
+  "/metrics",
+  "/server-status",
+  "/api/logs",
+  "/api/debug",
+  "/api/env",
+  "/api/config",
 ];
 
 export async function middleware(request: NextRequest) {
@@ -30,6 +41,10 @@ export async function middleware(request: NextRequest) {
     )
   ) {
     return new NextResponse("Not Found", { status: 404 });
+  }
+
+  if (pathname.startsWith("/api/")) {
+    return NextResponse.next();
   }
 
   const isProtectedRoute = PROTECTED_ROUTES.some(
@@ -52,13 +67,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except for:
-     * - api (API routes ditangani langsung oleh route handlers)
-     * - _next/static (static files)
-     * - _next/image (image optimization)
-     * - asset file statis (.png, .svg, .ico, etc.)
-     */
-    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

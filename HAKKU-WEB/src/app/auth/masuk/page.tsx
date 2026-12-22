@@ -152,7 +152,7 @@ function SignInContent() {
               <div className="space-y-0.5">
                 <span className="font-bold block">Autentikasi Diperlukan untuk Fitur Berbasis AI</span>
                 <p className="text-[11px] text-slate-600 leading-relaxed">
-                  Fitur Wawancara Hukum dan Pendampingan Terpandu menggunakan mesin AI cerdas untuk membedah kronologi kasus. Silakan masuk dengan akun Google untuk memulai dan mengamankan riwayat analisis Anda.
+                  Fitur Pemecahan Kasus dan Konsultasi AI membedah duduk perkara Anda secara privat. Masuk dengan akun Google supaya riwayat kasus Anda tersimpan aman dan sinkron di Web maupun HP.
                 </p>
               </div>
             </div>

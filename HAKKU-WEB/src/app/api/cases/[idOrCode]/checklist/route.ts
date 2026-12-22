@@ -3,17 +3,28 @@ import { ToggleChecklistInputSchema } from "@/modules/db/types";
 import { getCaseRepository } from "@/modules/db/repository";
 import { getServerSessionUser } from "@/lib/auth/server";
 import { enforceRateLimit } from "@/lib/rate-limiter";
+import {
+  assertJsonBodySize,
+  enforceSameOriginForMutation,
+  logServerErrorSafely,
+} from "@/lib/security";
 
 export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ idOrCode: string }> }
 ) {
+  const originError = enforceSameOriginForMutation(request);
+  if (originError) return originError;
+
   const rateLimitResponse = enforceRateLimit(
     request,
     { burstLimit: 30, hourlyLimit: 180 },
     "cases-checklist"
   );
   if (rateLimitResponse) return rateLimitResponse;
+
+  const sizeError = assertJsonBodySize(request, 16 * 1024);
+  if (sizeError) return sizeError;
 
   try {
     const sessionUser = await getServerSessionUser(request);
@@ -90,7 +101,7 @@ export async function PATCH(
       message: "Status checklist berhasil diperbarui.",
     });
   } catch (error: unknown) {
-    console.error("[HAKKU API] Error updating checklist:", error);
+    logServerErrorSafely("HAKKU API cases/checklist PATCH", error);
     return NextResponse.json(
       { success: false, error: "Gagal memperbarui status checklist di server." },
       { status: 500 }

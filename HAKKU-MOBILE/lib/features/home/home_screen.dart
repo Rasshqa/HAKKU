@@ -529,27 +529,27 @@ class _HomeScreenState extends State<HomeScreen> {
 
           const SizedBox(height: 16),
 
-          // Aksi Ganda Neo-Brutalis (Agent-First: Konsultasi AI sebagai pintu utama)
+          // Aksi Ganda: Pemecahan Kasus sebagai pintu utama yang ditonjolkan
           Column(
             children: [
-              // Tombol Primer: Konsultasi Hukum AI
+              // Tombol Primer: Pemecahan Kasus
               _buildBrutalButton(
-                title: 'Mulai Konsultasi AI',
-                subtitle: 'Konsultan Hukum Interaktif Bersama Hakki',
-                icon: Icons.chat_bubble_outline_rounded,
+                title: 'Pemecahan Kasus',
+                subtitle: 'Bedah masalah, cek pasal, & susun bukti bertahap',
+                icon: Icons.fact_check_outlined,
                 isPrimary: true,
-                onTap: _startInterview,
+                onTap: _startIntakeFlow,
               ),
 
               const SizedBox(height: 10),
 
-              // Tombol Sekunder: Formulir Terpandu
+              // Tombol Sekunder: Konsultasi AI
               _buildBrutalButton(
-                title: 'Formulir Terpandu',
-                subtitle: 'Klarifikasi Fakta & Matriks Bukti Bertahap',
-                icon: Icons.arrow_forward_rounded,
+                title: 'Konsultasi AI Bersama Hakki',
+                subtitle: 'Tanya jawab langsung pakai bahasa sehari-hari',
+                icon: Icons.chat_bubble_outline_rounded,
                 isPrimary: false,
-                onTap: _startIntakeFlow,
+                onTap: _startInterview,
               ),
             ],
           ),

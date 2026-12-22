@@ -3,6 +3,11 @@ import { getCaseRepository } from "@/modules/db/repository";
 import { UpdateCaseStatusSchema } from "@/modules/db/types";
 import { getServerSessionUser } from "@/lib/auth/server";
 import { enforceRateLimit } from "@/lib/rate-limiter";
+import {
+  assertJsonBodySize,
+  enforceSameOriginForMutation,
+  logServerErrorSafely,
+} from "@/lib/security";
 
 export async function GET(
   request: NextRequest,
@@ -73,7 +78,7 @@ export async function GET(
       }
     );
   } catch (error: unknown) {
-    console.error("[HAKKU API] Error retrieving case:", error);
+    logServerErrorSafely("HAKKU API cases/[id] GET", error);
     return NextResponse.json(
       { success: false, error: "Gagal memuat data perkara dari server." },
       { status: 500 }
@@ -85,12 +90,18 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ idOrCode: string }> }
 ) {
+  const originError = enforceSameOriginForMutation(request);
+  if (originError) return originError;
+
   const rateLimitResponse = enforceRateLimit(
     request,
     { burstLimit: 20, hourlyLimit: 120 },
     "cases-update"
   );
   if (rateLimitResponse) return rateLimitResponse;
+
+  const sizeError = assertJsonBodySize(request, 16 * 1024);
+  if (sizeError) return sizeError;
 
   try {
     const sessionUser = await getServerSessionUser(request);
@@ -148,7 +159,7 @@ export async function PATCH(
       data: updated,
     });
   } catch (error: unknown) {
-    console.error("[HAKKU API] Error updating case status:", error);
+    logServerErrorSafely("HAKKU API cases/[id] PATCH", error);
     return NextResponse.json(
       { success: false, error: "Gagal memperbarui status perkara." },
       { status: 500 }
@@ -160,6 +171,9 @@ export async function DELETE(
   request: NextRequest,
   context: { params: Promise<{ idOrCode: string }> }
 ) {
+  const originError = enforceSameOriginForMutation(request);
+  if (originError) return originError;
+
   const rateLimitResponse = enforceRateLimit(
     request,
     { burstLimit: 15, hourlyLimit: 60 },
@@ -218,7 +232,7 @@ export async function DELETE(
       message: "Data perkara dan seluruh lampiran berhasil dihapus secara permanen.",
     });
   } catch (error: unknown) {
-    console.error("[HAKKU API] Error deleting case:", error);
+    logServerErrorSafely("HAKKU API cases/[id] DELETE", error);
     return NextResponse.json(
       { success: false, error: "Gagal menghapus perkara dari server." },
       { status: 500 }

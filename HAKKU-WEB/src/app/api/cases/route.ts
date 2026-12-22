@@ -3,8 +3,16 @@ import { CreateCaseInputSchema, CaseStatus } from "@/modules/db/types";
 import { getCaseRepository } from "@/modules/db/repository";
 import { getServerSessionUser } from "@/lib/auth/server";
 import { enforceRateLimit } from "@/lib/rate-limiter";
+import {
+  assertJsonBodySize,
+  enforceSameOriginForMutation,
+  logServerErrorSafely,
+} from "@/lib/security";
 
 export async function POST(request: NextRequest) {
+  const originError = enforceSameOriginForMutation(request);
+  if (originError) return originError;
+
   const rateLimitResponse = enforceRateLimit(
     request,
     { burstLimit: 15, hourlyLimit: 60 },
@@ -13,6 +21,9 @@ export async function POST(request: NextRequest) {
   if (rateLimitResponse) {
     return rateLimitResponse;
   }
+
+  const sizeError = assertJsonBodySize(request, 128 * 1024);
+  if (sizeError) return sizeError;
 
   try {
     const rawBody = await request.json().catch(() => null);
@@ -52,8 +63,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          error: "Validasi data perkara gagal.",
-          details: parseResult.error.issues,
+          error: "Data perkara belum lengkap atau formatnya tidak sesuai.",
         },
         { status: 400 }
       );
@@ -81,7 +91,7 @@ export async function POST(request: NextRequest) {
       }
     );
   } catch (error: unknown) {
-    console.error("[HAKKU API] Error saving case:", error);
+    logServerErrorSafely("HAKKU API cases POST", error);
     return NextResponse.json(
       {
         success: false,
@@ -146,7 +156,7 @@ export async function GET(request: NextRequest) {
       }
     );
   } catch (error: unknown) {
-    console.error("[HAKKU API] Error listing cases:", error);
+    logServerErrorSafely("HAKKU API cases GET", error);
     return NextResponse.json(
       {
         success: false,

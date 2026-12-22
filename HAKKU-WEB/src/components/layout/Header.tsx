@@ -13,12 +13,12 @@ interface NavLink {
 }
 
 const MAIN_LINKS: NavLink[] = [
+  { href: "/pendampingan", label: "Pemecahan Kasus" },
   { href: "/konsultasi", label: "Konsultasi AI" },
   { href: "/kasus", label: "Kasus Saya" },
 ];
 
 const TOOL_LINKS: NavLink[] = [
-  { href: "/pendampingan", label: "Formulir Terpandu" },
   { href: "/kontrak", label: "Cek Kontrak" },
   { href: "/kalkulator", label: "Kalkulator PHK" },
   { href: "/dokumen", label: "Draf Surat Resmi" },
@@ -111,16 +111,21 @@ function HeaderInner() {
           className="hidden lg:flex items-center gap-6 text-sm font-medium"
           aria-label="Navigasi Utama"
         >
-          {MAIN_LINKS.slice(0, 1).map((link) => {
+          {MAIN_LINKS.slice(0, 2).map((link) => {
             const isActive = pathname === link.href;
+            const isFeatured = link.href === "/pendampingan";
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`relative py-2.5 transition-colors whitespace-nowrap shrink-0 ${
-                  isActive
-                    ? "text-[#1B365D] font-bold after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-[2.5px] after:bg-[#1B365D]"
-                    : "text-slate-600 hover:text-[#1B365D]"
+                className={`relative py-2 transition-colors whitespace-nowrap shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B365D] focus-visible:ring-offset-2 ${
+                  isFeatured
+                    ? isActive
+                      ? "px-3 bg-[#1B365D] text-white font-bold"
+                      : "px-3 bg-[#E8EEF5] text-[#1B365D] hover:bg-[#1B365D] hover:text-white font-bold"
+                    : isActive
+                      ? "text-[#1B365D] font-bold after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-[2.5px] after:bg-[#1B365D]"
+                      : "text-slate-700 hover:text-[#1B365D]"
                 }`}
               >
                 {link.label}
@@ -169,7 +174,7 @@ function HeaderInner() {
             )}
           </div>
 
-          {MAIN_LINKS.slice(1).map((link) => {
+          {MAIN_LINKS.slice(2).map((link) => {
             const isActive = pathname === link.href;
             return (
               <Link

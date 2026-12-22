@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getServerSessionUser } from "@/lib/auth/server";
 import { enforceRateLimit } from "@/lib/rate-limiter";
-import { assertJsonBodySize, sanitizeTextInput } from "@/lib/security";
+import {
+  assertJsonBodySize,
+  enforceSameOriginForMutation,
+  logServerErrorSafely,
+  sanitizeTextInput,
+} from "@/lib/security";
 import { getCaseRepository } from "@/modules/db/repository";
 import { CaseStatus } from "@/modules/db/types";
 import { CaseCategorySchema, UrgencyLevelSchema } from "@/modules/ai/types";
@@ -52,6 +57,9 @@ function buildIcsCalendarContent(title: string, note: string, daysFromNow: numbe
  * setelah pengguna memberikan otorisasi eksplisit ("approve").
  */
 export async function POST(request: NextRequest) {
+  const originError = enforceSameOriginForMutation(request);
+  if (originError) return originError;
+
   const user = await getServerSessionUser(request);
   if (!user && process.env.NODE_ENV !== "test") {
     return NextResponse.json(
@@ -86,7 +94,6 @@ export async function POST(request: NextRequest) {
         {
           success: false,
           error: "Permintaan eksekusi gerbang persetujuan tidak valid.",
-          details: parsed.error.flatten(),
         },
         { status: 400 }
       );
@@ -347,7 +354,7 @@ export async function POST(request: NextRequest) {
       }
     }
   } catch (error) {
-    console.error("[HAKKU API] Error in /api/agent/execute:", error);
+    logServerErrorSafely("HAKKU API agent/execute POST", error);
     return NextResponse.json(
       { success: false, error: "Gagal mengeksekusi aksi agen." },
       { status: 500 }

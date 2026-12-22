@@ -29,6 +29,8 @@ import {
 import {
   assertJsonBodySize,
   detectPromptInjection,
+  enforceSameOriginForMutation,
+  logServerErrorSafely,
   sanitizeTextInput,
 } from "@/lib/security";
 import {
@@ -57,6 +59,9 @@ const ChatRequestSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  const originError = enforceSameOriginForMutation(request);
+  if (originError) return originError;
+
   // 1. Cek autentikasi pengguna: Fitur berbasis AI wajib login
   const user = await getServerSessionUser(request);
   if (!user && process.env.NODE_ENV !== "test") {
@@ -100,7 +105,6 @@ export async function POST(request: NextRequest) {
         {
           success: false,
           error: "Format request konsultasi tidak valid.",
-          details: parseResult.error.flatten(),
         },
         { status: 400 }
       );
@@ -370,7 +374,7 @@ ${verifiedArticlesBlock}${turnInstruction}`;
       data: responseData,
     });
   } catch (error: unknown) {
-    console.error("[HAKKU API] Error in consultation chat:", error);
+    logServerErrorSafely("HAKKU API consultation/chat POST", error);
     return NextResponse.json(
       { success: false, error: "Terjadi kesalahan internal saat memproses sesi wawancara hukum." },
       { status: 500 }

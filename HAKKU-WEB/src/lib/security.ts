@@ -127,3 +127,94 @@ export function validateSafeImageUpload(
   }
   return { valid: true };
 }
+
+const TRUSTED_PROD_ORIGINS = new Set([
+  "https://www.hakku.biz.id",
+  "https://hakku.biz.id",
+]);
+
+function isTrustedOrigin(rawOrigin: string): boolean {
+  try {
+    const normalized = new URL(rawOrigin).origin.toLowerCase();
+    if (TRUSTED_PROD_ORIGINS.has(normalized)) return true;
+
+    const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
+    if (configured) {
+      try {
+        if (new URL(configured).origin.toLowerCase() === normalized) return true;
+      } catch {
+        // ignore invalid env URL
+      }
+    }
+
+    if (process.env.NODE_ENV !== "production") {
+      return (
+        normalized.startsWith("http://localhost:") ||
+        normalized.startsWith("http://127.0.0.1:")
+      );
+    }
+
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Perlindungan CSRF / Cross-Origin Abuse untuk endpoint mutasi (POST/PATCH/PUT/DELETE).
+ * Mengizinkan request dari origin resmi HAKKU atau aplikasi Mobile dengan Bearer token.
+ */
+export function enforceSameOriginForMutation(
+  request: NextRequest
+): NextResponse | null {
+  if (process.env.NODE_ENV === "test") return null;
+
+  const authHeader = request.headers.get("authorization");
+  if (authHeader && authHeader.toLowerCase().startsWith("bearer ")) {
+    return null;
+  }
+
+  const secFetchSite = request.headers.get("sec-fetch-site")?.toLowerCase();
+  if (secFetchSite === "cross-site") {
+    return NextResponse.json(
+      { success: false, error: "Permintaan lintas situs ditolak." },
+      { status: 403 }
+    );
+  }
+
+  const origin = request.headers.get("origin");
+  if (origin && !isTrustedOrigin(origin)) {
+    return NextResponse.json(
+      { success: false, error: "Asal permintaan tidak diizinkan." },
+      { status: 403 }
+    );
+  }
+
+  const referer = request.headers.get("referer");
+  if (!origin && referer && !isTrustedOrigin(referer)) {
+    return NextResponse.json(
+      { success: false, error: "Referer permintaan tidak diizinkan." },
+      { status: 403 }
+    );
+  }
+
+  return null;
+}
+
+/**
+ * Pencatatan error server yang aman: tidak pernah mencetak stack trace mentah,
+ * string koneksi DB, atau PII ke log produksi.
+ */
+export function logServerErrorSafely(context: string, error: unknown): void {
+  if (process.env.NODE_ENV !== "production") {
+    console.error(`[${context}]`, error);
+    return;
+  }
+  const errObj =
+    error && typeof error === "object"
+      ? (error as { name?: string; code?: string })
+      : null;
+  const safeName = errObj?.name || "Error";
+  const safeCode = errObj?.code ? ` code=${errObj.code}` : "";
+  console.error(`[${context}] ${safeName}${safeCode}`);
+}

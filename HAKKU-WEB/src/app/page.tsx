@@ -94,8 +94,8 @@ export default function HomePage() {
                 </span>
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed">
-                Ceritakan masalah hukum Anda. Dapatkan dasar pasal JDIH, hitungan hak, dan draf surat resmi gratis.
+              <p className="text-base sm:text-lg text-slate-700 max-w-xl leading-relaxed">
+                Ceritakan masalah Anda pakai bahasa sehari-hari. Hakki bantu cek pasal JDIH, hitung hak Anda, dan siapkan draf surat resmi gratis.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1 font-mono text-xs text-slate-700 font-medium">
@@ -164,18 +164,18 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={handleGuidedForm}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 text-xs font-bold text-[#1B365D] bg-white hover:bg-slate-50 border border-slate-300 rounded-xl transition-colors min-touch-target whitespace-nowrap shrink-0 cursor-pointer"
+                    className="aether-btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 text-xs font-bold rounded-xl min-touch-target whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B365D] focus-visible:ring-offset-2"
                   >
-                    <FileText className="w-4 h-4" />
-                    <span>Formulir Terpandu</span>
+                    <FileText className="w-4 h-4 text-white" />
+                    <span>Pemecahan Kasus</span>
+                    <ArrowRight className="w-4 h-4 text-white" />
                   </button>
                   <button
                     type="submit"
-                    className="aether-btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 text-xs font-bold rounded-xl min-touch-target whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 text-xs font-bold text-[#1B365D] bg-white hover:bg-[#E8EEF5] border-2 border-[#1B365D] rounded-xl transition-colors min-touch-target whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B365D] focus-visible:ring-offset-2"
                   >
-                    <MessageSquare className="w-4 h-4 text-white" />
-                    <span>Mulai Konsultasi AI</span>
-                    <ArrowRight className="w-4 h-4 text-white" />
+                    <MessageSquare className="w-4 h-4" />
+                    <span>Konsultasi AI</span>
                   </button>
                 </div>
               </div>
