@@ -385,13 +385,13 @@ export class PostgresCaseRepository implements CaseRepository {
 
       if (input.userId) {
         await client.query(
-          `INSERT INTO users (id, email, full_name, created_at)
-           VALUES ($1, $2, $3, $4)
-           ON CONFLICT (id) DO NOTHING`,
+          `INSERT INTO users (id, display_name, email, created_at, updated_at)
+           VALUES ($1::uuid, $2, $3, $4, $4)
+           ON CONFLICT DO NOTHING`,
           [
             input.userId,
-            `${input.userId}@users.hakku.local`,
             "Pengguna HAKKU",
+            `${input.userId}@users.hakku.local`,
             now,
           ]
         );
