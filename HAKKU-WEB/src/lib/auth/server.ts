@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
 import { NextRequest } from "next/server";
-import { getDatabasePool } from "@/modules/db/client";
+import { getCaseSchema, getDatabasePool } from "@/modules/db/client";
 import {
   SESSION_COOKIE_NAME,
   SessionUser,
@@ -46,8 +46,9 @@ export async function resolveCanonicalUserIdByEmail(
   if (!pool || !normalizedEmail) return safeUuid;
 
   try {
+    const schema = await getCaseSchema(pool);
     const existing = await pool.query<{ id: string }>(
-      `SELECT id FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1`,
+      `SELECT id FROM ${schema}.users WHERE LOWER(email) = LOWER($1) LIMIT 1`,
       [normalizedEmail]
     );
     if (existing.rows.length > 0) {
@@ -55,7 +56,7 @@ export async function resolveCanonicalUserIdByEmail(
     }
 
     const inserted = await pool.query<{ id: string }>(
-      `INSERT INTO users (id, display_name, email, created_at, updated_at)
+      `INSERT INTO ${schema}.users (id, display_name, email, created_at, updated_at)
        VALUES ($1::uuid, $2, $3, NOW(), NOW())
        ON CONFLICT (email) DO UPDATE
          SET display_name = EXCLUDED.display_name,

@@ -14,6 +14,15 @@ jobs:
   web-ci:
     name: Web Quality & Build Gate
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: hakku_test
+          POSTGRES_PASSWORD: hakku_test
+        ports:
+          - 5432/tcp
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     defaults:
       run:
         working-directory: HAKKU-WEB
@@ -43,6 +52,8 @@ jobs:
 
       - name: Run Test Suite
         run: npm test
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:hakku_test@localhost:${{ job.services.postgres.ports[5432] }}/hakku_test
 
       - name: Production Build Verification
         run: npm run build

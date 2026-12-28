@@ -11,7 +11,7 @@ import {
 } from "./types";
 import { getReferralsByCategory } from "../referral/directory";
 import { CaseCategory } from "../intake/types";
-import { getDatabasePool } from "./client";
+import { getCaseSchema, getDatabasePool } from "./client";
 import { generateCaseCode } from "@/lib/formatters";
 
 export { generateCaseCode };
@@ -373,6 +373,7 @@ export class PostgresCaseRepository implements CaseRepository {
     if (!pool) {
       throw new Error("PostgreSQL pool not available");
     }
+    const schema = await getCaseSchema(pool);
 
     const client = await pool.connect();
     try {
@@ -385,7 +386,7 @@ export class PostgresCaseRepository implements CaseRepository {
 
       if (input.userId) {
         await client.query(
-          `INSERT INTO users (id, display_name, email, created_at, updated_at)
+          `INSERT INTO ${schema}.users (id, display_name, email, created_at, updated_at)
            VALUES ($1::uuid, $2, $3, $4, $4)
            ON CONFLICT DO NOTHING`,
           [
@@ -398,7 +399,7 @@ export class PostgresCaseRepository implements CaseRepository {
       }
 
       await client.query(
-        `INSERT INTO cases (id, case_code, user_id, title, category, category_label, urgency_level, status, created_at, updated_at)
+        `INSERT INTO ${schema}.cases (id, case_code, user_id, title, category, category_label, urgency_level, status, created_at, updated_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
         [
           caseId,
@@ -416,7 +417,7 @@ export class PostgresCaseRepository implements CaseRepository {
 
       const intakeId = crypto.randomUUID();
       await client.query(
-        `INSERT INTO case_intakes (id, case_id, user_statement, clarification_data, facts_summary, confirmed_at, created_at)
+        `INSERT INTO ${schema}.case_intakes (id, case_id, user_statement, clarification_data, facts_summary, confirmed_at, created_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7)`,
         [
           intakeId,
@@ -431,7 +432,7 @@ export class PostgresCaseRepository implements CaseRepository {
 
       const evalId = crypto.randomUUID();
       await client.query(
-        `INSERT INTO case_evaluations (id, case_id, legal_source_id, legal_source_title, legal_source_url, articles_cited, action_options, uncertainties, created_at)
+        `INSERT INTO ${schema}.case_evaluations (id, case_id, legal_source_id, legal_source_title, legal_source_url, articles_cited, action_options, uncertainties, created_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
         [
           evalId,
@@ -477,14 +478,14 @@ export class PostgresCaseRepository implements CaseRepository {
           );
         });
         await client.query(
-          `INSERT INTO case_checklists (id, case_id, item_key, title, description, required, is_completed, updated_at)
+          `INSERT INTO ${schema}.case_checklists (id, case_id, item_key, title, description, required, is_completed, updated_at)
            VALUES ${valuesPlaceholders.join(", ")}`,
           batchParams
         );
       }
 
       await client.query(
-        `INSERT INTO audit_events (id, case_id, event_type, metadata, created_at)
+        `INSERT INTO ${schema}.audit_events (id, case_id, event_type, metadata, created_at)
          VALUES ($1, $2, $3, $4, $5)`,
         [
           crypto.randomUUID(),
@@ -577,6 +578,7 @@ export class PostgresCaseRepository implements CaseRepository {
   ): Promise<SavedCaseDetails | null> {
     const pool = getDatabasePool();
     if (!pool) return null;
+    const schema = await getCaseSchema(pool);
 
     // Single relational JOIN across cases, case_intakes, and case_evaluations
     const joinQuery = `
@@ -588,9 +590,9 @@ export class PostgresCaseRepository implements CaseRepository {
         ce.id AS eval_id, ce.legal_source_id, ce.legal_source_title,
         ce.legal_source_url, ce.articles_cited, ce.action_options,
         ce.uncertainties, ce.created_at AS eval_created_at
-      FROM cases c
-      INNER JOIN case_intakes ci ON ci.case_id = c.id
-      INNER JOIN case_evaluations ce ON ce.case_id = c.id
+      FROM ${schema}.cases c
+      INNER JOIN ${schema}.case_intakes ci ON ci.case_id = c.id
+      INNER JOIN ${schema}.case_evaluations ce ON ce.case_id = c.id
       WHERE ${whereClause}
       LIMIT 1
     `;
@@ -601,7 +603,7 @@ export class PostgresCaseRepository implements CaseRepository {
     const row = res.rows[0];
     const checkRes = await pool.query<PostgresChecklistRow>(
       `SELECT id, case_id, item_key, title, description, required, is_completed, updated_at
-       FROM case_checklists
+       FROM ${schema}.case_checklists
        WHERE case_id = $1
        ORDER BY required DESC, updated_at ASC`,
       [row.id]
@@ -673,14 +675,15 @@ export class PostgresCaseRepository implements CaseRepository {
   ): Promise<boolean> {
     const pool = getDatabasePool();
     if (!pool) return false;
+    const schema = await getCaseSchema(pool);
 
     const { isUuid, value } = PostgresCaseRepository.resolveIdentifier(caseIdOrCode);
     const matchClause = isUuid ? "c.id = $2::uuid" : "c.case_code = $2";
 
     const updateRes = await pool.query(
-      `UPDATE case_checklists cc
+      `UPDATE ${schema}.case_checklists cc
        SET is_completed = $1, updated_at = NOW()
-       FROM cases c
+       FROM ${schema}.cases c
        WHERE cc.case_id = c.id
          AND ${matchClause}
          AND cc.item_key = $3`,
@@ -696,6 +699,7 @@ export class PostgresCaseRepository implements CaseRepository {
   ): Promise<CaseRecord | null> {
     const pool = getDatabasePool();
     if (!pool) return null;
+    const schema = await getCaseSchema(pool);
 
     const client = await pool.connect();
     try {
@@ -704,7 +708,7 @@ export class PostgresCaseRepository implements CaseRepository {
       const matchClause = isUuid ? "id = $2::uuid" : "case_code = $2";
 
       const res = await client.query<PostgresJoinedCaseRow>(
-        `UPDATE cases
+        `UPDATE ${schema}.cases
          SET status = $1, updated_at = NOW()
          WHERE ${matchClause}
          RETURNING id, case_code, user_id, title, category, category_label, urgency_level, status, created_at, updated_at`,
@@ -718,7 +722,7 @@ export class PostgresCaseRepository implements CaseRepository {
 
       const row = res.rows[0];
       await client.query(
-        `INSERT INTO audit_events (id, case_id, event_type, metadata, created_at)
+        `INSERT INTO ${schema}.audit_events (id, case_id, event_type, metadata, created_at)
          VALUES ($1, $2, $3, $4, NOW())`,
         [
           crypto.randomUUID(),
@@ -752,6 +756,7 @@ export class PostgresCaseRepository implements CaseRepository {
   async listCases(limitOrFilter: number | ListCasesFilter = 20): Promise<CaseRecord[]> {
     const pool = getDatabasePool();
     if (!pool) return [];
+    const schema = await getCaseSchema(pool);
 
     const filter: ListCasesFilter =
       typeof limitOrFilter === "number" ? { limit: limitOrFilter } : limitOrFilter;
@@ -791,7 +796,7 @@ export class PostgresCaseRepository implements CaseRepository {
 
     const res = await pool.query<PostgresJoinedCaseRow>(
       `SELECT id, case_code, user_id, title, category, category_label, urgency_level, status, created_at, updated_at
-       FROM cases
+       FROM ${schema}.cases
        ${whereSql}
        ORDER BY created_at DESC
        LIMIT $${values.length}`,
@@ -815,12 +820,13 @@ export class PostgresCaseRepository implements CaseRepository {
   async deleteCase(caseIdOrCode: string): Promise<boolean> {
     const pool = getDatabasePool();
     if (!pool) return false;
+    const schema = await getCaseSchema(pool);
 
     const { isUuid, value } = PostgresCaseRepository.resolveIdentifier(caseIdOrCode);
     const matchClause = isUuid ? "id = $1::uuid" : "case_code = $1";
 
     const delRes = await pool.query(
-      `DELETE FROM cases WHERE ${matchClause}`,
+      `DELETE FROM ${schema}.cases WHERE ${matchClause}`,
       [value]
     );
 
