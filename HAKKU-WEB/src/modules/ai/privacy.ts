@@ -7,6 +7,11 @@ export interface PiiScrubResult {
 }
 
 const PII_PATTERNS: Array<{ type: string; pattern: RegExp; replacement: string }> = [
+  { type: "secret", pattern: /\b(?:otp|pin|kode verifikasi)\s*[:=#-]?\s*\d(?:[\s.-]*\d){3,}\b/gi, replacement: "[RAHASIA_DISAMARKAN]" },
+  { type: "email", pattern: /(?<![\w%+.-])[\w%+-]+(?:\s*\.\s*[\w%+-]+){0,20}\s*(?:@|\[at\]|\(at\))\s*[\w-]+(?:\s*(?:\.|\[dot\]|\(dot\))\s*[\w-]+)+/gi, replacement: "[EMAIL_DISAMARKAN]" },
+  { type: "identity", pattern: /\b(?:nama saya adalah|saya bernama|nama saya|nama lengkap|tinggal di|beralamat di|berdomisili di|tempat tinggal|alamat surel|nama pemegang rekening)\s*[:=]?\s*[^,;!?\n"{}]{2,240}/gi, replacement: "[IDENTITAS_DISAMARKAN]" },
+  { type: "identifier", pattern: /\b(?:nik|npwp|ktp|kk|bpjs|norek|rek(?:ening)?|telepon|ponsel|hp|wa)\b\s*[:=#.-]?\s*(?=\+?[\d\s()._\/–—-]*[_\/–—\n])\+?\d(?:[\s()._\/–—-]*\d){5,}\b/gi, replacement: "[IDENTITAS_DISAMARKAN]" },
+  { type: "identifier", pattern: /(?<!\d)(?=\d(?:[ \t().-]*\d){0,19}[ \t().-]*[\r\n_\/–—])\d(?:[\s()._\/–—-]*\d){8,}/gi, replacement: "[IDENTITAS_DISAMARKAN]" },
   {
     type: "secret",
     pattern: /\b(?:otp|pin|password|kata sandi|kode verifikasi|token akses)(?:\s*[:=#-]\s*|\s+)[^,;\s]{4,120}/gi,
@@ -201,15 +206,16 @@ export function verifyCitationsAgainstCorpus(text: string): CitationVerification
 
 // Provider prose may include an invented instrument without any numbered article.
 export function hasGeneratedCitation(text: string): boolean {
-  const plain = text.normalize("NFKC").replace(/[*_\u200B-\u200D]/g, "");
-  return /\b(?:pasal|ayat|uu(?:d)?|undang[- ]undang|pp|peraturan\s+(?:pemerintah|presiden|menteri|daerah|otoritas|mahkamah)|perda|sema|surat\s+edaran|keppres|inpres|skep|kepmen\w*|yurisprudensi|putusan\s+(?:nomor|pengadilan|mahkamah)|pojk|perpu|perppu|perpres|permen\w*|perma|putusan\s+(?:mk|ma)|kuh(?:ap|p(?:erdata)?))\b/i.test(plain);
+  const plain = text.normalize("NFKC").replace(/[*_\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, "");
+  return /\b(?:u[\s.]+u|p[\s.]+p|(?:pasal|uu|pp)\d+\w*|peraturan\s+\w+|permen\w*|pergub|perwali|perbup|perkap|perkaba\w*|keputusan\s+\w+|putusan|klausul\s+\d+|jo\.\s*pasal|(?:menurut|berdasarkan|sesuai)\s+(?:ketentuan|hukum|aturan|regulasi)|(?:hukum|aturan|regulasi)\s+(?:mewajibkan|melarang|menjamin|menetapkan)|(?:pasti|dijamin)\s+(?:menang|berhasil|berhak)|https?:\/\/|pasal|ayat|uu(?:d)?|undang[- ]undang|pp|perda|sema|surat\s+edaran|keppres|inpres|skep|kepmen\w*|yurisprudensi|pojk|perpu|perppu|perpres|perma|kuh(?:ap|p(?:erdata)?))\b/i.test(plain);
 }
 
-export function filterLegalReply(text: string) {
+export function filterLegalReply(text: string, permittedLabels?: readonly string[]) {
   const lines = text.split("\n");
   const kept = lines.filter(line => {
     if (!hasGeneratedCitation(line)) return true;
-    const normalized = line.normalize("NFKC").replace(/[*_\u200B-\u200D]/g, "");
+    const normalized = line.normalize("NFKC").replace(/[*_\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, "");
+    if (permittedLabels && !permittedLabels.includes(normalized.trim())) return false;
     const check = verifyCitationsAgainstCorpus(normalized);
     if (!check.matchedCorpusIds.length || check.unmatchedArticles.length) return false;
     let rest = normalized.toLowerCase();

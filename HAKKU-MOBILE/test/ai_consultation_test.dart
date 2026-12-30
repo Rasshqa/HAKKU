@@ -7,13 +7,32 @@ import 'package:hakku_mobile/features/consultation/consultation_screen.dart';
 
 void main() {
   group('AiLegalService Unit Tests', () {
+    test('masks split identifiers before sending messages', () {
+      final clean = AiLegalService.scrubPii(
+          'Saya bernama Warga Uji, tinggal di Melati, OTP 1 2 3 4, '
+          'demo [at] mail [dot] test, 0812/3456\n7812, rek 1234_5678, upah 6 juta');
+      expect(clean,
+          isNot(matches(RegExp(r'Warga|Melati|1 2|demo|0812|7812|1234|5678'))));
+      expect(clean, contains('upah 6 juta'));
+      for (final claim in [
+        'Ｐａｓａｌ999',
+        'Menurut hukum Anda pasti menang',
+        'Pergub 999/2099',
+        'U.U. 999',
+        'https://invalid.test'
+      ]) {
+        expect(
+            AiLegalService.reviewDirectReply(claim), contains('disembunyikan'));
+      }
+    });
     test('unverified direct Gemini references are withheld', () {
       final result = AiLegalService.reviewDirectReply(
           'Simpan bukti.\n**Pasal** 9999 UU 123/2099 menjamin kemenangan.');
       expect(result, contains('Simpan bukti.'));
       expect(result, isNot(contains('9999')));
       expect(
-          AiLegalService.reviewDirectReply('Peraturan Pemerintah Nomor 999 Tahun 2099'),
+          AiLegalService.reviewDirectReply(
+              'Peraturan Pemerintah Nomor 999 Tahun 2099'),
           isNot(contains('2099')));
       expect(result, contains('disembunyikan'));
     });
@@ -29,11 +48,13 @@ void main() {
           'norek: １２３４５６７８, NIK ٣١٧٤٠٥١٢٠٣٩٠٠٠١, w\u2060arga@example.test, gaji 6 juta');
       expect(variants, isNot(matches(RegExp('1234|3174|example|３|٣'))));
       expect(variants, contains('gaji 6 juta'));
-      final grouped = AiLegalService.scrubPii('Tujuan 123 456 7890, SWIFT: ABCDIDJA');
+      final grouped =
+          AiLegalService.scrubPii('Tujuan 123 456 7890, SWIFT: ABCDIDJA');
       expect(grouped, isNot(matches(RegExp(r'.*(123|7890|ABCD).*'))));
       expect(AiLegalService.reviewDirectReply('Surat Edaran 999 Tahun 2099'),
           isNot(contains('2099')));
-      final bare = AiLegalService.scrubPii('Transfer ke 1234567890, gaji 6500000');
+      final bare =
+          AiLegalService.scrubPii('Transfer ke 1234567890, gaji 6500000');
       expect(bare, isNot(contains('1234567890')));
       expect(bare, contains('6500000'));
       final extra = AiLegalService.scrubPii(

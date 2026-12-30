@@ -1,7 +1,7 @@
 import { CaseCategory, UrgencyLevel } from "../intake/types";
 import { VERIFIED_LEGAL_CORPUS } from "../legal/corpus";
 import { analyzeUserStory } from "../intake/analyzer";
-import { hasUnconfirmedInput, type AgentActionCard } from "./actions";
+import { hasUnconfirmedInput, needsFactConfirmation, type AgentActionCard } from "./actions";
 import type { AgentApprovalGate, AgentPlan } from "./agent-orchestrator";
 
 export interface ChatMessage {
@@ -19,6 +19,7 @@ export interface ConsultationAssessment {
   categoryLabel: string;
   urgencyLevel: UrgencyLevel;
   strengthScore: number; // 0 - 100
+  needsConfirmation?: boolean;
   confirmedFacts: string[];
   missingEvidence: string[];
   articlesCited: { articleLabel: string; topic: string; explanation: string }[];
@@ -105,7 +106,9 @@ export function buildConsultationAssessment(
   const combinedStory = turns.join(" ");
   // Keep urgent safety signals from the conversation, but never reuse superseded amounts.
   const correction = turns.findLastIndex(turn => /\b(?:ralat|koreksi|salah ketik)\b/i.test(turn));
-  const factText = turns.slice(correction + 1).filter(turn => !hasUnconfirmedInput(turn)).join(" ");
+  const confirmed = turns.findLastIndex(turn => /^\s*(?:saya konfirmasi|data final|konfirmasi ulang)\s*[:,]/i.test(turn));
+  const needsConfirmation = needsFactConfirmation(turns);
+  const factText = needsConfirmation ? "" : turns.slice(Math.max(confirmed, correction + 1)).filter(turn => !hasUnconfirmedInput(turn)).join(" ");
   const entities = analyzeUserStory(factText).extractedEntities;
   const intakeAnalysis = analyzeUserStory(combinedStory);
   const category = intakeAnalysis.category;
@@ -212,6 +215,7 @@ export function buildConsultationAssessment(
     categoryLabel: intakeAnalysis.categoryLabel,
     urgencyLevel: intakeAnalysis.urgencyLevel,
     strengthScore: score,
+    needsConfirmation,
     confirmedFacts,
     missingEvidence: missingEvidence.slice(0, 3),
     articlesCited,

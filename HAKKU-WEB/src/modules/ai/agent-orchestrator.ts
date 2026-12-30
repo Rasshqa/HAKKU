@@ -343,7 +343,7 @@ export function isToolRelevantToUserRequest(
 ): boolean {
   const text = userText.trim();
   if (!text) return false;
-  if (!["trigger_emergency_protocol", "emergency_alert"].includes(toolName) && hasUnconfirmedInput(text)) return false;
+  if (!["trigger_emergency_protocol", "emergency_alert"].includes(toolName) && (assessment.needsConfirmation || hasUnconfirmedInput(text))) return false;
 
   switch (toolName) {
     case "trigger_emergency_protocol":
@@ -1239,6 +1239,18 @@ export async function runHakkiAgentOrchestrator(params: {
     status: "completed",
     outputSummary: `Skor berkas ${params.assessment.strengthScore}/100 · ${params.assessment.articlesCited.length} rujukan awal.`,
   };
+
+  if (params.assessment.needsConfirmation) {
+    const actions = executeAgentIntents([], params);
+    const safety = actions.find(card => card.type === "emergency_alert");
+    return {
+      reply: [safety?.summary, "Ada data berbeda atau rujukan yang belum jelas. Belum ada tindakan yang dijalankan. Tulis “Saya konfirmasi:” lalu ulangi permintaan beserta seluruh data yang benar dalam satu pesan."].filter(Boolean).join("\n"),
+      actions,
+      plan: { goal, mode: "hybrid_orchestrator", totalSteps: 1, completedSteps: 1, pendingApprovalCount: 0, steps: [intakeStep] },
+      approvalGates: [],
+      usedNativeTools: false,
+    };
+  }
 
   // Jalur 1: Native OpenAI Tool Calling melalui 9router (bounded max 2 round, paralel untuk read-only)
   if (

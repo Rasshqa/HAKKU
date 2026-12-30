@@ -62,6 +62,7 @@ export function resolveActiveAIConfig(): ActiveAIConfig {
     ""
   ).trim();
   const dedicatedGeminiKey = (process.env.GEMINI_API_KEY || "").trim();
+  const fallbackKey = process.env.HAKKU_ALLOW_GEMINI_FALLBACK === "true" ? dedicatedGeminiKey : "";
   const geminiApiKey = (
     dedicatedGeminiKey ||
     process.env.LLM_API_KEY ||
@@ -94,7 +95,7 @@ export function resolveActiveAIConfig(): ActiveAIConfig {
       ),
       apiKey: nineRouterApiKey,
       modelName: resolveNineRouterModelName(),
-      geminiFallbackApiKey: dedicatedGeminiKey,
+      geminiFallbackApiKey: fallbackKey,
       geminiFallbackModelName,
     };
   }
@@ -120,7 +121,7 @@ export function resolveActiveAIConfig(): ActiveAIConfig {
       ),
       apiKey: nineRouterApiKey,
       modelName: resolveNineRouterModelName(),
-      geminiFallbackApiKey: dedicatedGeminiKey,
+      geminiFallbackApiKey: fallbackKey,
       geminiFallbackModelName,
     };
   }

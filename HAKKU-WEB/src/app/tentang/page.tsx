@@ -75,10 +75,10 @@ export default function TentangPage() {
 
           <div className="space-y-3 text-xs sm:text-sm text-brand-text/90 leading-relaxed">
             <p>
-              Analisis daring dapat mengirim pesan pengguna, kategori dan hasil alat ke penyedia AI, termasuk penyedia cadangan. Data yang disamarkan otomatis masih dapat dikenali dari konteks. Hapus identitas dan rahasia sebelum mengirim. Permintaan melalui 9router dapat diteruskan ke penyedia lain. Gemini dapat digunakan sebagai cadangan. Masa simpan bergantung pada penyedia dan paket layanan.
+              Analisis daring dapat mengirim pesan pengguna, kategori dan hasil alat ke penyedia AI, termasuk penyedia cadangan. Data yang disamarkan otomatis masih dapat dikenali dari konteks. Hapus identitas dan rahasia sebelum mengirim. Permintaan melalui 9router dapat diteruskan ke penyedia lain. HAKKU hanya beralih langsung ke Gemini jika pengelola mengaktifkan opsi cadangan. Masa simpan bergantung pada penyedia dan paket layanan.
             </p>
             <p>
-              Layanan Gemini gratis dapat memakai masukan dan jawaban untuk pengembangan produk serta peninjauan manusia. Paket berbayar dapat menyimpan log sementara untuk pemantauan penyalahgunaan. Lihat{" "}
+              Layanan Gemini gratis dapat memakai masukan dan jawaban untuk pengembangan produk serta peninjauan manusia. Google menjelaskan penyimpanan masukan, konteks, dan jawaban selama 55 hari dalam <a className="underline" href="https://ai.google.dev/gemini-api/docs/usage-policies">kebijakan pemantauan penyalahgunaan</a>. Lihat{" "}
               <a className="underline" href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">ketentuan Gemini API</a>.
             </p>
             <ul className="list-disc list-inside space-y-1.5 text-xs text-brand-muted">

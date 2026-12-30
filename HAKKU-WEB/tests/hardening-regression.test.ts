@@ -288,6 +288,8 @@ test("an unsupported statute cannot borrow a matched article or survive markdown
   assert.deepEqual(clean, {text: "Simpan bukti.", omitted: true});
   const label = "UU No. 2 Tahun 2004 Pasal 3";
   assert.equal(filterLegalReply(label).omitted, false);
+  assert.equal(filterLegalReply(label, [label]).omitted, false);
+  assert.equal(filterLegalReply(label, ["UU ITE Pasal 28"]).omitted, true);
   assert.equal(filterLegalReply(label + " menjamin kemenangan.").text, "");
   assert.equal(filterLegalReply("Peraturan Pemerintah Nomor 999 Tahun 2099").text, "");
 });
@@ -351,4 +353,13 @@ test("intake uses only classification from providers and never accepts generated
     assert.equal(urgent.safetyWarning?.recommendedHelplines[0].contact, "110");
   }
   assert.doesNotMatch(scrubToolJson('{"no_hp":"Rahasia","kode":1234567890}'), /Rahasia|1234567890/);
+});
+
+test("masks split identifiers and filters disguised authorities", () => {
+  const { scrubbed } = scrubPiiForLlm("Saya bernama Warga Uji, tinggal di Melati, OTP 1 2 3 4, demo [at] mail [dot] test, 0812/3456\n7812, rek 1234_5678, upah 6 juta");
+  assert.doesNotMatch(scrubbed,/Warga|Melati|1 2|demo|0812|7812|1234|5678/);
+  assert.match(scrubbed,/upah 6 juta/);
+  for (const claim of ["Ｐａｓａｌ999","Menurut hukum Anda pasti menang","Pergub 999/2099","U.U. 999","https://invalid.test"]) {
+    assert.equal(filterLegalReply(claim).text, "");
+  }
 });

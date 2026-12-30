@@ -108,12 +108,16 @@ describe("AI Engine: Validation & Provider Abstraction", () => {
     process.env.LLM_PROVIDER = "9router";
     process.env.LLM_API_KEY = "sk-9router-test";
     process.env.GEMINI_API_KEY = "AIza-fallback-test";
+    delete process.env.HAKKU_ALLOW_GEMINI_FALLBACK;
+    assert.equal(resolveActiveAIConfig().geminiFallbackApiKey, "");
+    process.env.HAKKU_ALLOW_GEMINI_FALLBACK = "true";
     const nineRouterProvider = getAIProvider();
     const nineRouterCfg = resolveActiveAIConfig();
     assert.equal(nineRouterProvider.name, "9router");
     assert.equal(nineRouterCfg.baseUrl, "https://ai.hakku.biz.id/v1");
     assert.equal(nineRouterCfg.modelName, "Eris-Kiro");
     assert.equal(nineRouterCfg.geminiFallbackApiKey, "AIza-fallback-test");
+    delete process.env.HAKKU_ALLOW_GEMINI_FALLBACK;
     assert.equal(nineRouterCfg.geminiFallbackModelName, "gemini-2.5-flash");
   });
 });

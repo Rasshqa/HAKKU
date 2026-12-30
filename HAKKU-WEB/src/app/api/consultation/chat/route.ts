@@ -265,7 +265,7 @@ ${verifiedArticlesBlock}${turnInstruction}`;
     const geminiModelToUse =
       aiConfig.provider === "gemini" ? model : aiConfig.geminiFallbackModelName;
 
-    let actualModel = model;
+    let actualModel = assessment.needsConfirmation ? "rule-engine" : model;
     const providerStarted = Date.now();
     const orchestratorResult = await runHakkiAgentOrchestrator({
       provider: aiConfig.provider,
@@ -319,27 +319,31 @@ ${verifiedArticlesBlock}${turnInstruction}`;
     const agentPlan = orchestratorResult.plan;
     const approvalGates = orchestratorResult.approvalGates;
 
-    const filtered = filterLegalReply(aiReplyText);
-    aiReplyText = filtered.text || "Dasar hukum belum dapat dipastikan. Periksa dokumen bersama pendamping hukum.";
+    const filtered = filterLegalReply(aiReplyText, assessment.articlesCited.map(article => article.articleLabel));
+    // A removed citation may support a claim on another line. Do not present the
+    // remaining provider text or attach a source to an unrelated claim.
+    if (filtered.omitted && actualModel !== "rule-engine") {
+      const emergency = actions.find(card => card.type === "emergency_alert");
+      aiReplyText = [
+        emergency?.summary,
+        "Jawaban AI memuat rujukan atau klaim yang belum dapat dikonfirmasi dan disembunyikan.",
+        assessment.recommendedAction,
+        "Periksa dokumen dan tanggal kejadian bersama pendamping hukum.",
+      ].filter(Boolean).join("\n\n");
+    } else {
+      aiReplyText = filtered.text || "Dasar hukum belum dapat dipastikan. Periksa dokumen bersama pendamping hukum.";
+    }
     const citationCheck = verifyCitationsAgainstCorpus(aiReplyText);
-    if (citationCheck.matchedCorpusIds.length && !citationCheck.unmatchedArticles.length) {
-      const { VERIFIED_LEGAL_CORPUS } = await import("@/modules/legal/corpus");
-      for (const source of Object.values(VERIFIED_LEGAL_CORPUS)) {
-        if (citationCheck.matchedCorpusIds.includes(source.id)) {
-          groundingSources.push({title: source.sourceLabel ?? source.title, uri: source.sourceUrl});
-        }
-      }
-    }
-    if (/\b(?:pasal|uu|kuhp|kuhap|pojk)\b/i.test(aiReplyText)) {
-      aiReplyText += groundingSources.length
-        ? "\n\nRujukan terdeteksi. Periksa penafsiran dan status aturan bersama pendamping hukum."
-        : "\n\nKutipan belum cocok dengan korpus. Minta pemeriksaan pendamping hukum sebelum bertindak.";
-    }
-    if (filtered.omitted || citationCheck.unmatchedArticles.length) {
-      aiReplyText += "\n\nSebagian rujukan hukum belum dapat dikonfirmasi dan disembunyikan. Periksa naskah resmi bersama pendamping hukum.";
-    }
-    if (citationCheck.deprecatedWarnings.length > 0) {
-      aiReplyText += `\n\n${citationCheck.deprecatedWarnings.join("\n")}`;
+    const { VERIFIED_LEGAL_CORPUS } = await import("@/modules/legal/corpus");
+    const source = VERIFIED_LEGAL_CORPUS[assessment.category];
+    const hasExactReference = assessment.articlesCited.some(article =>
+      aiReplyText.split("\n").some(line => line.trim() === article.articleLabel));
+    if (source && hasExactReference && citationCheck.matchedCorpusIds.includes(source.id) &&
+        !citationCheck.unmatchedArticles.length) {
+      groundingSources.push({title: source.sourceLabel ?? source.title, uri: source.sourceUrl});
+      aiReplyText += "\n\nRujukan awal. Periksa penafsiran dan status aturan bersama pendamping hukum.";
+    } else {
+      citationCheck.matchedCorpusIds = [];
     }
 
     if (isFinalTurn) {
@@ -414,7 +418,7 @@ function generateRuleBasedLegalReply(
 ): string {
   const primaryArticle = assessment.articlesCited[0];
   const reference = primaryArticle
-    ? `Rujukan awal: ${primaryArticle.articleLabel} (${primaryArticle.topic}). Periksa teks dan keberlakuannya pada tanggal kejadian.`
+    ? primaryArticle.articleLabel
     : "Belum ada rujukan yang sesuai. Tanyakan kepada pendamping hukum.";
 
   if (mode === "interview") {
@@ -424,7 +428,7 @@ Analisis Fakta dan Duduk Perkara
 Dari cerita Anda, topik awalnya adalah ${assessment.categoryLabel}. Periksa kronologi dan dokumen sebelum menyimpulkan ada pelanggaran.
 
 Rujukan untuk ditelaah
-- ${reference}
+${reference}
 
 Pertanyaan Wawancara Pendalaman:
 Untuk memperkuat alat bukti dan menyusun surat tuntutan resmi:
@@ -440,8 +444,8 @@ ${assessment.recommendedAction}. Jika Anda ingin saya menghitung estimasi hak at
 Jawaban dan Analisis Hukum
 Periksa konteks dan bukti yang tersedia sebelum memilih langkah.
 
-Ketentuan Peraturan Perundang-undangan:
-- ${reference}
+Rujukan untuk ditelaah
+${reference}
 - Sebelum mengirim teguran atau mengajukan gugatan, periksa kewenangan instansi, bukti, dan tenggat.
 
 Langkah Taktis yang Dapat Anda Ambil:

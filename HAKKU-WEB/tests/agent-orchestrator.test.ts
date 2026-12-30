@@ -179,3 +179,26 @@ describe("Agentic Hakki: 4 Prinsip Agentic AI (Orchestrator, Tools, Plan, HITL)"
     assert.equal(isToolRelevantToUserRequest("find_legal_aid", explicitLbhMsg, lbhAssess), true);
   });
 });
+
+it("blocks conflicting user facts before either provider or tool execution", async () => {
+  const query = "Hitung pesangon PKWTT pensiun, gaji 6 juta tanpa tunjangan, masa kerja 3 tahun";
+  for (const [prior, current] of [
+    ["Gaji 7 juta", query], ["PKWT", query], ["Masa kerja 2 tahun", query],
+    ["Saya resign", query], ["", "Simpan kasus yang tadi"],
+    ["Bipartit 2026-01-01", "Hitung tenggat bipartit 2026-02-02"],
+    ["Kepada PT Satu", "Buat somasi kepada PT Dua"],
+    ["Kasus HK-2026-1234", "Tutup kasus HK-2026-5678"],
+  ]) {
+    const assessment = buildConsultationAssessment([prior], current);
+    const result = await runHakkiAgentOrchestrator({
+      provider:"mock", model:"test", messages:[], lastUserMessage:current,
+      maxOutputTokens:500, userCases:[], assessment,
+      fallbackGenerateReply: async () => assert.fail("unexpected provider call"),
+    });
+    assert.match(result.reply,/Saya konfirmasi/);
+    assert.deepEqual(result.actions,[]);
+    assert.deepEqual(result.approvalGates,[]);
+  }
+  assert.equal(buildConsultationAssessment(["Gaji 7 juta"], "Saya konfirmasi: " + query).needsConfirmation,false);
+  assert.equal(buildConsultationAssessment(["Gaji Rp6.000.000"],query).needsConfirmation,false);
+});

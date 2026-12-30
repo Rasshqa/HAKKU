@@ -73,13 +73,20 @@ PANTANGAN:
 
   static String reviewDirectReply(String reply) {
     final citation = RegExp(
-      r'\b(?:pasal|ayat|uu(?:d)?|undang[- ]undang|pp|peraturan\s+(?:pemerintah|presiden|menteri|daerah|otoritas|mahkamah)|perda|sema|surat\s+edaran|keppres|inpres|skep|kepmen\w*|yurisprudensi|putusan\s+(?:nomor|pengadilan|mahkamah)|pojk|perpu|perppu|perpres|permen\w*|perma|putusan\s+(?:mk|ma)|kuh(?:ap|p(?:erdata)?))\b',
+      r'\b(?:u[\s.]+u|p[\s.]+p|(?:pasal|uu|pp)\d+\w*|peraturan\s+\w+|permen\w*|pergub|perwali|perbup|perkap|perkaba\w*|keputusan\s+\w+|putusan|klausul\s+\d+|jo\.\s*pasal|(?:menurut|berdasarkan|sesuai)\s+(?:ketentuan|hukum|aturan|regulasi)|(?:hukum|aturan|regulasi)\s+(?:mewajibkan|melarang|menjamin|menetapkan)|(?:pasti|dijamin)\s+(?:menang|berhasil|berhak)|https?://|pasal|ayat|uu(?:d)?|undang[- ]undang|pp|perda|sema|surat\s+edaran|keppres|inpres|skep|kepmen\w*|yurisprudensi|pojk|perpu|perppu|perpres|perma|kuh(?:ap|p(?:erdata)?))\b',
       caseSensitive: false,
     );
     final lines = reply.split('\n');
     final retained = lines
-        .where((line) => !citation
-            .hasMatch(line.replaceAll(RegExp(r'[*_\u200B-\u200D]'), '')))
+        .where((line) => !citation.hasMatch(line
+            .replaceAllMapped(
+                RegExp(r'[！-～]'),
+                (match) =>
+                    String.fromCharCode(match[0]!.codeUnitAt(0) - 0xfee0))
+            .replaceAll(
+                RegExp(
+                    r'[*_\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]'),
+                '')))
         .toList();
     if (lines.length == retained.length) return reply;
     return [
@@ -97,6 +104,31 @@ PANTANGAN:
             (match) => String.fromCharCode(match[0]!.codeUnitAt(0) - 0xfee0))
         .replaceAllMapped(RegExp(r'[٠-٩۰-۹]'),
             (match) => (match[0]!.codeUnitAt(0) % 16).toString());
+    result = result.replaceAll(
+        RegExp(
+            r'\b(?:otp|pin|kode verifikasi)\s*[:=#-]?\s*\d(?:[\s.-]*\d){3,}\b',
+            caseSensitive: false),
+        '[RAHASIA_DISAMARKAN]');
+    result = result.replaceAll(
+        RegExp(
+            r'(?<![\w%+.-])[\w%+-]+(?:\s*\.\s*[\w%+-]+){0,20}\s*(?:@|\[at\]|\(at\))\s*[\w-]+(?:\s*(?:\.|\[dot\]|\(dot\))\s*[\w-]+)+',
+            caseSensitive: false),
+        '[EMAIL_DISAMARKAN]');
+    result = result.replaceAll(
+        RegExp(
+            r'\b(?:nama saya adalah|saya bernama|nama saya|nama lengkap|tinggal di|beralamat di|berdomisili di|tempat tinggal|alamat surel|nama pemegang rekening)\s*[:=]?\s*[^,;!?\n"{}]{2,240}',
+            caseSensitive: false),
+        '[IDENTITAS_DISAMARKAN]');
+    result = result.replaceAll(
+        RegExp(
+            r'\b(?:nik|npwp|ktp|kk|bpjs|norek|rek(?:ening)?|telepon|ponsel|hp|wa)\b\s*[:=#.-]?\s*(?=\+?[\d\s()._\/–—-]*[_\/–—\n])\+?\d(?:[\s()._\/–—-]*\d){5,}\b',
+            caseSensitive: false),
+        '[IDENTITAS_DISAMARKAN]');
+    result = result.replaceAll(
+        RegExp(
+            r'(?<!\d)(?=\d(?:[ \t().-]*\d){0,19}[ \t().-]*[\r\n_\/–—])\d(?:[\s()._\/–—-]*\d){8,}',
+            caseSensitive: false),
+        '[IDENTITAS_DISAMARKAN]');
     result = result.replaceAll(
         RegExp(
             r'\b(?:no\.?\s*(?:rek(?:ening)?|hp|telp)|norek|rekening|nik|npwp|ktp|kk|iban|bca|bni|bri|mandiri|bsi|cimb|danamon)\b\s*[:=#.-]?\s*(?:\+?62\s*)?(?:\d[ ().-]?){6,21}\d\b',
@@ -217,7 +249,8 @@ PANTANGAN:
         cancelToken?.isCancelled == true) {
       return;
     }
-    if (modelName != 'offline-engine' &&
+    if (const bool.fromEnvironment('HAKKU_ALLOW_GEMINI_FALLBACK') &&
+        modelName != 'offline-engine' &&
         apiKey != null &&
         apiKey.trim().isNotEmpty &&
         apiKey != 'your_api_key_here') {

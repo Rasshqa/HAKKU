@@ -107,6 +107,37 @@ export function hasUnconfirmedInput(text: string) {
   return /\b(?:jangan|batal(?:kan)?|asumsi(?:kan)?|andaikan|misal(?:nya)?|seandainya|contoh saja|hipotetis|belum yakin|belum pasti|tidak yakin|ralat|koreksi|mungkin|anggap(?:lah)?|kalau saja|seumpama|anggap saja|salah ketik)\b/i.test(text);
 }
 
+// Compare only user statements. Never fill missing tool arguments from history.
+export function needsFactConfirmation(turns: string[]): boolean {
+  const current = turns.at(-1) ?? "";
+  if (/\b(?:yang (?:tadi|itu|sebelumnya)|seperti tadi|sama seperti sebelumnya|nominal tersebut|tanggal tersebut|kasus itu|pihak tersebut|pakai data lama)\b/i.test(current)) return true;
+  const boundary = turns.findLastIndex(turn =>
+    /^\s*(?:saya konfirmasi|data final|konfirmasi ulang)\s*[:,]/i.test(turn));
+  const active = turns.slice(Math.max(0, boundary)).filter(turn => !hasUnconfirmedInput(turn));
+  const different = (values: (string | number)[]) => new Set(values).size > 1;
+  const story = active.join("\n").toLowerCase();
+  if (/hitung|simulasi|estimasi|berapa/i.test(current) && /pesangon|kompensasi|phk|upmk|uang pisah/i.test(current)) {
+    const pay = active.map(extractPayAndTenure);
+    if (different(pay.flatMap(item => item.wages)) ||
+        different(story.match(/\bpkwtt?\b/g) ?? []) ||
+        different(pay.flatMap(({ tenure }) => tenure && (tenure[1] || tenure[2])
+          ? [12 * Number(tenure[1] ?? 0) + Number(tenure[2] ?? 0)] : []))) return true;
+    if ([/efisiensi.*(?:merugi|mengalami kerugian)/, /mencegah kerugian/, /mengundurkan diri|resign/, /pensiun/, /(?:kontrak|pkwt) (?:telah )?(?:berakhir|habis)/]
+        .filter(pattern => pattern.test(story)).length > 1) return true;
+  }
+  if (/tenggat|batas waktu|daluwarsa|ingatkan|pengingat/i.test(current) &&
+      different(story.match(/\b\d{4}-\d{2}-\d{2}\b/g) ?? [])) return true;
+  if (/ubah|perbarui|tutup|selesaikan/i.test(current) &&
+      different(story.match(/\bhk-\d{4}-[a-z0-9]{4,20}\b/g) ?? [])) return true;
+  if (/somasi|bipartit|pengaduan|surat/i.test(current)) {
+    const recipients = [...story.matchAll(/\b(?:kepada|penerima|tujuan)\s*:?\s*([^,;\n]+)/g)]
+      .map(match => match[1].split(/\s+(?:dengan|sebesar|senilai|dan)\b/)[0].trim().replace(/[.!?]+$/, ""));
+    if (different(recipients) || different([...story.matchAll(/\b(?:tuntutan|tagihan|klaim|ganti rugi|sebesar|senilai)\s*(?:sebesar|senilai)?\s*[:=]?\s*(?:rp\.?\s*)?(\d[\d.,]*\s*(?:juta|ribu|jt|rb)?)/g)]
+        .map(match => match[1].trim()))) return true;
+  }
+  return false;
+}
+
 export function hasSingleCaseCode(text: string, code: string) {
   const codes = text.toUpperCase().match(/\bHK-\d{4}-[A-Z0-9]{3,20}\b/g);
   return codes?.length === 1 && codes[0] === code.toUpperCase();
@@ -443,7 +474,7 @@ function materializeIntent(
     userCases?: UserCaseBrief[];
   }
 ): AgentActionCard | null {
-  if (intent.type !== "emergency_alert" && hasUnconfirmedInput(context.lastUserMessage)) return null;
+  if (intent.type !== "emergency_alert" && (context.assessment.needsConfirmation || hasUnconfirmedInput(context.lastUserMessage))) return null;
   switch (intent.type) {
     case "calculate_severance": {
       if (!supportsCalculation(context.lastUserMessage, intent)) return null;

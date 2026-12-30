@@ -1,6 +1,6 @@
 # HAKKU — Status 484 pemeriksaan
 
-Nomor mengikuti urutan daftar awal. [Panduan teknis dan hasil](technical-backlog-review.md) menjelaskan bukti, skema, sumber dan batas pengukuran.
+Nomor mengikuti urutan daftar awal. [Pembaruan 1.2.1](p0-validation.md#pembaruan-121) mencatat pengamanan tambahan dan batas verifikasinya. [Panduan teknis dan hasil](technical-backlog-review.md) menjelaskan bukti, skema, sumber dan batas pengukuran.
 
 | Klasifikasi awal | Status pekerjaan | Jumlah |
 | --- | --- | ---: |
