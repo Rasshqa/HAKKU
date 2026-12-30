@@ -61,22 +61,23 @@ class AgentActionCardWidget extends StatelessWidget {
   }
 
   Future<void> _handleScheduleReminder(BuildContext context) async {
-    final days = card.reminderDays ?? 7;
-    final title = card.reminderTitle ?? card.title;
-    await LegalNotificationService.requestPermissions();
-    await LegalNotificationService.scheduleStatutoryReminder(
-      caseCode: 'HAKKU-TENGGAT',
-      title: title,
-      body: card.summary,
-      reminderDate: DateTime.now().add(Duration(days: days)),
-    );
+    final target = reminderInstant(card.prefill?['targetDate']);
+    final scheduled = target != null &&
+        await LegalNotificationService.scheduleStatutoryReminder(
+          caseCode: 'HAKKU-TENGGAT-${card.id}',
+          title: card.title,
+          body: card.summary,
+          reminderDate: target,
+        );
     HapticFeedback.mediumImpact();
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         duration: const Duration(seconds: 3),
         showCloseIcon: true,
-        content: Text('Pengingat "$title" dijadwalkan ($days hari).'),
+        content: Text(scheduled
+            ? 'Pengingat dijadwalkan sekitar pukul 09.00 WIB pada tanggal estimasi.'
+            : 'Pengingat gagal. Periksa tanggal dan izin notifikasi.'),
       ),
     );
   }
@@ -105,11 +106,11 @@ class AgentActionCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isUrgent = card.isUrgent || card.type == 'emergency_alert';
-    final accentColor = isUrgent ? const Color(0xFFB91C1C) : HakkuColors.primary;
+    final accentColor =
+        isUrgent ? const Color(0xFFB91C1C) : HakkuColors.primary;
     final bgColor =
         isUrgent ? const Color(0xFFFEF2F2) : const Color(0xFFF8FAFC);
-    final borderColor =
-        isUrgent ? const Color(0xFFFECACA) : HakkuColors.border;
+    final borderColor = isUrgent ? const Color(0xFFFECACA) : HakkuColors.border;
 
     return Container(
       width: double.infinity,
@@ -277,7 +278,8 @@ class AgentActionCardWidget extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  icon: const Icon(Icons.notifications_active_outlined, size: 15),
+                  icon:
+                      const Icon(Icons.notifications_active_outlined, size: 15),
                   label: Text(
                     'Pasang Pengingat',
                     style: GoogleFonts.plusJakartaSans(

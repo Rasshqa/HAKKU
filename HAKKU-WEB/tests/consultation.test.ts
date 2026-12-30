@@ -14,7 +14,12 @@ describe("Consultation Engine: Real-Time Legal Assessment & Interview", () => {
 
     assert.equal(assessment.category, "labor");
     assert.equal(assessment.categoryLabel, "Ketenagakerjaan & Hubungan Kerja");
-    assert.ok(assessment.strengthScore >= 60, "Kekuatan posisi hukum harus di atas 60%");
+    assert.equal(assessment.strengthScore, 50, "waktu dan pihak terkait terdeteksi");
+    const complete = buildConsultationAssessment(
+      ["Kemarin perusahaan meminta saya menandatangani kontrak."], "Saya ingin memeriksa hak saya."
+    );
+    assert.equal(complete.strengthScore, 100);
+    assert.equal(buildConsultationAssessment([], "Halo").strengthScore, 0);
     assert.ok(assessment.articlesCited.length > 0, "Harus mengutip dasar hukum sah");
     assert.equal(assessment.suggestedActionType, "calculator");
     assert.ok(assessment.quickPrompts.length > 0, "Harus menyajikan pertanyaan cepat");
@@ -45,6 +50,7 @@ describe("Consultation Engine: Real-Time Legal Assessment & Interview", () => {
 
     assert.equal(assessment.category, "tenancy_contract");
     assert.ok(assessment.missingEvidence.length > 0, "Harus menyarankan kelengkapan bukti kuitansi/kontrak");
+    assert.doesNotMatch(assessment.recommendedAction, /1365/);
     assert.ok(assessment.articlesCited.some((a) => a.articleLabel.includes("KUHPerdata") || a.articleLabel.includes("1365") || a.articleLabel.includes("1243")));
   });
 

@@ -22,7 +22,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   final TextEditingController _remainingContractController =
       TextEditingController();
 
-  DateTime _startDate = DateTime.now().subtract(const Duration(days: 365 * 3));
+  late DateTime _startDate;
   DateTime _endDate = DateTime.now();
   TerminationReason _reason = TerminationReason.efficiency;
 
@@ -31,6 +31,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   @override
   void initState() {
     super.initState();
+    _startDate = _endDate;
     _applyPrefill();
     _calculate();
   }
@@ -43,15 +44,21 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     } else if (p['type'] == 'pkwtt') {
       _contractType = ContractType.pkwtt;
     }
+    final reasonCode = p['reason'];
+    if (reasonCode is String && _contractType == ContractType.pkwtt) {
+      final reason = TerminationReason.fromCode(reasonCode);
+      if (reason == null) return;
+      _reason = reason;
+    }
     final salary = p['salary'];
     if (salary is num && salary > 0) {
       _salaryController.text = salary.round().toString();
     }
     final years = p['years'] is num ? (p['years'] as num).toInt() : 0;
     final months = p['months'] is num ? (p['months'] as num).toInt() : 0;
-    if (years > 0 || months > 0) {
+    if (years >= 0 && years <= 50 && months >= 0 && months < 12 && (years > 0 || months > 0)) {
       _endDate = DateTime.now();
-      _startDate = _endDate.subtract(Duration(days: years * 365 + months * 30));
+      _startDate = StatutoryCalculatorEngine.startForMonths(_endDate, years * 12 + months);
     }
   }
 
@@ -68,18 +75,24 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           _salaryController.text.replaceAll(RegExp(r'[^0-9]'), ''),
         ) ??
         0;
-    final leaveDays = int.tryParse(_leaveController.text) ?? 0;
+    final leaveDays = _contractType == ContractType.pkwt || _leaveController.text.isEmpty ? 0 : int.tryParse(_leaveController.text) ?? -1;
     final remainingMonths =
-        int.tryParse(_remainingContractController.text) ?? 0;
+        _contractType == ContractType.pkwtt || _remainingContractController.text.isEmpty ? 0 : int.tryParse(_remainingContractController.text) ?? -1;
 
+    if (salary <= 0 || salary > 10000000000 || !salary.isFinite ||
+        leaveDays < 0 || leaveDays > 365 || remainingMonths < 0 || remainingMonths > 60 ||
+        !_endDate.isAfter(_startDate)) {
+      setState(() => _result = null);
+      return;
+    }
     final breakdown = StatutoryCalculatorEngine.calculateSeverance(
       contractType: _contractType,
       monthlySalary: salary,
       startDate: _startDate,
       endDate: _endDate,
       reason: _reason,
-      unusedLeaveDays: leaveDays,
-      remainingContractMonths: remainingMonths,
+      unusedLeaveDays: _contractType == ContractType.pkwtt ? leaveDays : 0,
+      remainingContractMonths: _contractType == ContractType.pkwt ? remainingMonths : 0,
     );
 
     setState(() {
@@ -92,8 +105,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      firstDate: DateTime(DateTime.now().year - 52),
+      lastDate: DateTime(DateTime.now().year + 1, 12, 31),
       locale: const Locale('id', 'ID'),
     );
 
@@ -101,14 +114,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       setState(() {
         if (isStart) {
           _startDate = picked;
-          if (_endDate.isBefore(_startDate)) {
-            _endDate = _startDate.add(const Duration(days: 30));
-          }
+
         } else {
           _endDate = picked;
-          if (_endDate.isBefore(_startDate)) {
-            _startDate = _endDate.subtract(const Duration(days: 30));
-          }
+
         }
       });
       _calculate();
@@ -117,9 +126,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tenureDays = _endDate.difference(_startDate).inDays;
-    final tenureYears = (tenureDays / 365.25).toStringAsFixed(1);
-    final tenureMonths = (tenureDays / 30.4167).floor();
+    final tenureMonths = StatutoryCalculatorEngine.completedMonths(_startDate, _endDate);
+    final tenureYears = tenureMonths ~/ 12;
 
     return Scaffold(
       backgroundColor: HakkuColors.background,
@@ -159,7 +167,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '100% Offline & Sesuai Pasal 40–52 PP 35/2021 jo. UU No. 6/2023.',
+                        'Estimasi luring. Periksa dasar upah, alasan PHK dan masa kerja.',
                         style: TextStyle(
                           fontSize: 11,
                           color: HakkuColors.textMuted,
@@ -358,7 +366,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                           size: 16, color: HakkuColors.textMuted),
                       const SizedBox(width: 6),
                       Text(
-                        'Masa Kerja Terhitung: $tenureYears tahun ($tenureMonths bulan)',
+                        _endDate.isBefore(_startDate)
+                            ? 'Tanggal akhir mendahului tanggal mulai.'
+                            : 'Masa kerja: $tenureYears tahun ${tenureMonths % 12} bulan. Hanya bulan penuh dihitung.',
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -584,24 +594,30 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     ),
                     _ResultRow(
                       label: 'Uang Penggantian Hak (UPH)',
-                      sublabel: 'Pasal 40 ayat 4 (Cuti & Ongkos)',
+                      sublabel: 'Asumsi 5 hari kerja per minggu. Nilai cuti memakai upah bulanan dibagi 21.',
                       amount: _result!.rightsReplacementPay,
                     ),
                   ] else ...[
                     _ResultRow(
                       label: 'Kompensasi PKWT',
-                      sublabel: 'Pasal 15 ((Masa Kerja / 12) * Upah)',
+                      sublabel: 'Pasal 15–16 PP 35/2021 · bulan penuh ÷ 12 × upah',
                       amount: _result!.contractCompensation,
                     ),
                     _ResultRow(
                       label: 'Ganti Rugi Sisa Kontrak',
-                      sublabel: 'Pasal 17 (Sisa Bulan x Upah)',
+                      sublabel: 'Asumsi sisa bulan × upah. Tinjau kewajiban dalam kontrak.',
                       amount: _result!.remainingContractDamages,
                     ),
                   ],
 
                   const SizedBox(height: 16),
 
+                  Text(
+                    _contractType == ContractType.pkwt
+                        ? 'Periksa masa kerja terus-menerus, perpanjangan, status pekerja asing dan ketentuan usaha mikro atau kecil sebelum memakai estimasi.'
+                        : 'Simulasi memakai faktor PP 35/2021. Periksa alasan PHK, perjanjian kerja dan dampak Putusan MK 168/PUU-XXI/2023 bersama pendamping hukum.',
+                  ),
+                  const SizedBox(height: 12),
                   // Action Buttons
                   Row(
                     children: [

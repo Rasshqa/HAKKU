@@ -1,7 +1,7 @@
 import 'evidence_models.dart';
 
 /// Evaluator matriks bukti statuter — offline-first
-/// Sesuai Pasal 184 KUHAP & UU ITE No. 1/2024
+/// Sesuai Pasal 235 UU 20/2025 (cek aturan peralihan) & UU ITE No. 1/2024
 class StatutoryEvidenceEvaluator {
   StatutoryEvidenceEvaluator._();
 
@@ -13,7 +13,7 @@ class StatutoryEvidenceEvaluator {
         status: EvidenceReadinessStatus.criticalMissing,
         label: 'Belum Ada Bukti',
         strengths: [],
-        missingItems: ['Minimal 1 alat bukti tertulis atau elektronik sah.'],
+        missingItems: ['Catat bukti yang tersedia bila aman.'],
       );
     }
 
@@ -32,7 +32,7 @@ class StatutoryEvidenceEvaluator {
     if (hasWritten) {
       score += 35;
       strengths
-          .add('Tersedia dokumen tertulis resmi (Pasal 1866 KUHPerdata).');
+          .add('Dokumen tertulis tercatat.');
     } else {
       missing.add('Bukti tertulis (kontrak kerja / surat perjanjian sewa).');
     }
@@ -40,7 +40,7 @@ class StatutoryEvidenceEvaluator {
     if (hasDigital) {
       score += 25;
       strengths
-          .add('Tersedia bukti elektronik sah (Pasal 5 UU ITE No. 1/2024).');
+          .add('Bukti elektronik tercatat. Periksa keasliannya.');
     } else {
       missing.add('Bukti digital (screenshot percakapan, email, dll.).');
     }

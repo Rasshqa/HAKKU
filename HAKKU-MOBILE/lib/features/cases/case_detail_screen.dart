@@ -34,6 +34,7 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
   }
 
   Future<void> _deleteCase() async {
+    final session = LocalStorage.sessionRevision;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -58,7 +59,7 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
       ),
     );
 
-    if (confirmed == true) {
+    if (confirmed == true && mounted && session == LocalStorage.sessionRevision) {
       await LocalStorage.deleteCase(widget.caseCode);
       if (mounted) {
         if (context.canPop()) {
@@ -82,7 +83,8 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
               const Text('Berkas kasus tidak ditemukan.'),
               const SizedBox(height: 12),
               ElevatedButton(
-                onPressed: () => context.canPop() ? context.pop() : context.go('/kasus'),
+                onPressed: () =>
+                    context.canPop() ? context.pop() : context.go('/kasus'),
                 child: const Text('Kembali'),
               ),
             ],
@@ -100,7 +102,8 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
         title: Text(c.caseCode),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.canPop() ? context.pop() : context.go('/kasus'),
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/kasus'),
         ),
         actions: [
           IconButton(
@@ -190,14 +193,15 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
           // Pelacak Masa Tunggu Statuter
           StatutoryCountdownTimerCard(
             caseCode: c.caseCode,
-            startDate: c.createdAt,
-            totalDays: isLabor ? 14 : 7,
+            key: ValueKey(c.caseCode),
+            totalDays: isLabor ? 30 : 7,
+            workingDays: isLabor,
             title: isLabor
                 ? 'Masa Perundingan Bipartit'
                 : 'Masa Tunggu Somasi Tertulis',
             legalBasis: isLabor
-                ? 'Pasal 3 UU No. 2 Tahun 2004 (Maksimal 14 Hari Kerja)'
-                : 'Pasal 1238 KUHPerdata (Batas Waktu Somasi)',
+                ? 'Pasal 3 UU No. 2 Tahun 2004 (Maksimal 30 Hari Kerja)'
+                : 'Contoh pengingat 7 hari, sesuaikan isi teguran',
             nextStepAdvice: isLabor
                 ? 'Bila dalam 14 hari tidak ada kesepakatan tertulis, segera catatkan perselisihan ke Disnaker setempat untuk mediasi.'
                 : 'Bila somasi tidak dipenuhi dalam 7 hari, Anda berhak melayangkan gugatan perdata wanprestasi ke Pengadilan Negeri.',
@@ -205,7 +209,7 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
 
           const SizedBox(height: 16),
 
-          // Fakta-Fakta Terkonfirmasi (Interactive Checklist)
+          // Fakta-Keterangan dalam berkas (Interactive Checklist)
           if (c.knownFacts.isNotEmpty) ...[
             Container(
               padding: const EdgeInsets.all(16),
@@ -223,7 +227,7 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
                           color: HakkuColors.success, size: 20),
                       SizedBox(width: 8),
                       Text(
-                        'Fakta Terkonfirmasi',
+                        'Keterangan dalam berkas',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -347,7 +351,8 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
                   _ActionTile(
                     icon: Icons.emergency_outlined,
                     title: 'Hotline Darurat (110 / LPSK / SAPA 129)',
-                    subtitle: 'Hubungi bantuan darurat kepolisian & perlindungan korban',
+                    subtitle:
+                        'Hubungi bantuan darurat kepolisian & perlindungan korban',
                     onTap: () {
                       HapticFeedback.mediumImpact();
                       context.push('/darurat');
@@ -391,12 +396,15 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
                     },
                   ),
                 ],
-                if (isLabor || c.category == 'tenancy_contract' || c.category == 'general_civil') ...[
+                if (isLabor ||
+                    c.category == 'tenancy_contract' ||
+                    c.category == 'general_civil') ...[
                   const Divider(),
                   _ActionTile(
                     icon: Icons.gavel_outlined,
                     title: 'Periksa Klausul Kontrak',
-                    subtitle: 'Deteksi pasal jebakan / pelanggaran hak pada dokumen perjanjian',
+                    subtitle:
+                        'Deteksi pasal jebakan / pelanggaran hak pada dokumen perjanjian',
                     onTap: () {
                       HapticFeedback.lightImpact();
                       context.push('/perangkat/kontrak');
@@ -407,7 +415,8 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
                 _ActionTile(
                   icon: Icons.event_available_outlined,
                   title: 'Cek Tenggat & Daluwarsa Hukum',
-                  subtitle: 'Hitung batas waktu gugatan / pengaduan resmi agar tidak hangus',
+                  subtitle:
+                      'Hitung batas waktu gugatan / pengaduan resmi agar tidak hangus',
                   onTap: () {
                     HapticFeedback.lightImpact();
                     context.push('/perangkat/tenggat');
@@ -417,7 +426,8 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
                 _ActionTile(
                   icon: Icons.account_balance_outlined,
                   title: 'Rujukan Lembaga Bantuan Hukum',
-                  subtitle: 'Kontak LBH, Posbankum, Disnaker, OJK, atau Ombudsman RI',
+                  subtitle:
+                      'Kontak LBH, Posbankum, Disnaker, OJK, atau Ombudsman RI',
                   onTap: () {
                     HapticFeedback.lightImpact();
                     context.push('/rujukan');

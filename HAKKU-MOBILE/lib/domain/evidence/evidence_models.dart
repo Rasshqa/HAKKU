@@ -1,4 +1,4 @@
-/// Jenis alat bukti sesuai Pasal 184 KUHAP & UU ITE No. 1/2024
+/// Jenis alat bukti sesuai Pasal 235 UU 20/2025 (cek aturan peralihan) & UU ITE No. 1/2024
 enum EvidenceType {
   writtenDocument('written', 'Dokumen Tertulis'),
   digitalProof('digital', 'Bukti Elektronik'),
@@ -29,9 +29,9 @@ class EvidenceItem {
 
 /// Status kesiapan berkas hukum
 enum EvidenceReadinessStatus {
-  readyForFiling('Siap Diajukan', 'Berkas sudah cukup kuat.'),
+  readyForFiling('Banyak bagian tercatat', 'Periksa dokumen asli dan syarat pengajuan.'),
   needsSupplement('Perlu Dilengkapi', 'Tambahkan beberapa bukti lagi.'),
-  criticalMissing('Kritis — Belum Cukup', 'Bukti sangat minim.');
+  criticalMissing('Sedikit bagian tercatat', 'Lengkapi catatan bila aman.');
 
   final String label;
   final String description;

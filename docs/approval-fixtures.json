@@ -1,0 +1,83 @@
+[
+  {
+    "toolName": "create_case_record",
+    "result": {
+      "caseCode": "HK-2026-1234",
+      "knownFacts": [],
+      "checklist": []
+    },
+    "valid": true
+  },
+  {
+    "toolName": "create_case_record",
+    "result": {
+      "caseCode": "HK-2026-1234",
+      "knownFacts": []
+    },
+    "valid": false
+  },
+  {
+    "toolName": "update_case_status",
+    "result": {
+      "caseCode": "HK-2026-1234",
+      "newStatus": "closed"
+    },
+    "valid": true
+  },
+  {
+    "toolName": "update_case_status",
+    "result": {
+      "caseCode": "HK-2026-1234"
+    },
+    "valid": false
+  },
+  {
+    "toolName": "prepare_legal_document",
+    "result": {
+      "webHref": "/dokumen",
+      "mobileRoute": "/perangkat/dokumen",
+      "prefill": {
+        "docType": "somasi_warning"
+      }
+    },
+    "valid": true
+  },
+  {
+    "toolName": "prepare_legal_document",
+    "result": {
+      "webHref": "/dokumen",
+      "mobileRoute": "/perangkat/dokumen"
+    },
+    "valid": false
+  },
+  {
+    "toolName": "schedule_legal_reminder",
+    "result": {
+      "targetDate": "2027-01-01",
+      "icsContent": "BEGIN:VCALENDAR"
+    },
+    "valid": true
+  },
+  {
+    "toolName": "schedule_legal_reminder",
+    "result": {
+      "targetDate": "2027-01-01"
+    },
+    "valid": false
+  },
+  {
+    "toolName": "trigger_emergency_protocol",
+    "result": {
+      "webHref": "/darurat",
+      "mobileRoute": "/darurat"
+    },
+    "valid": true
+  },
+  {
+    "toolName": "trigger_emergency_protocol",
+    "result": {
+      "webHref": "/darurat"
+    },
+    "valid": false
+  }
+]

@@ -3,10 +3,12 @@ import 'package:hakku_mobile/domain/referral/referral_directory.dart';
 
 void main() {
   group('ReferralDirectory Unit Tests', () {
-    test('memuat seluruh lembaga bantuan hukum resmi terverifikasi', () {
+    test('menandai kontak sesuai pemeriksaan sumber', () {
       final all = ReferralDirectory.organizations;
       expect(all.length, greaterThanOrEqualTo(8));
-      expect(all.every((org) => org.isVerified), isTrue);
+      expect(all.every((org) => org.isVerified == (org.verifiedAt != null)), isTrue);
+      expect(all.singleWhere((org) => org.id == 'ref_kemnaker_disnaker').phone, '0211500630');
+      expect(all.singleWhere((org) => org.id == 'ref_sapa_129').phone, '129');
     });
 
     test('filter kategori ketenagakerjaan menghasilkan YLBHI dan Kemnaker/Disnaker', () {

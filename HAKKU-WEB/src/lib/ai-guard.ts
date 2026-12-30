@@ -1,3 +1,5 @@
+import { scrubPiiForLlm, wrapUserInputForPrompt } from "../modules/ai/privacy";
+import { getDatabasePool } from "@/modules/db/client";
 import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { enforceRateLimit, getClientIp } from "./rate-limiter";
@@ -10,8 +12,6 @@ export const AI_BUDGET_LIMITS = {
   globalBurstPerMin: 6,
   globalPerHour: 20,
   globalPerDay: 60,
-  cacheTtlMs: 10 * 60 * 1000, // 10 menit
-  cacheMaxEntries: 200,
   maxOlderChatChars: 480,
   maxIntakeCharsForLlm: 2500,
   maxContractCharsForLlm: 8000,
@@ -23,51 +23,7 @@ export const AI_BUDGET_LIMITS = {
   },
 } as const;
 
-interface CacheEntry<T> {
-  value: T;
-  expiresAt: number;
-}
-
-const aiResponseCache = new Map<string, CacheEntry<unknown>>();
 const dailyUsageMap = new Map<string, { count: number; resetAt: number }>();
-
-function buildCacheKey(scope: string, input: string): string {
-  const normalized = input.trim().toLowerCase().replace(/\s+/g, " ");
-  const digest = createHash("sha256").update(`${scope}:${normalized}`).digest("hex");
-  return `${scope}:${digest}`;
-}
-
-export function getCachedAiResponse<T>(scope: string, input: string): T | null {
-  const key = buildCacheKey(scope, input);
-  const entry = aiResponseCache.get(key);
-  if (!entry) return null;
-
-  if (Date.now() > entry.expiresAt) {
-    aiResponseCache.delete(key);
-    return null;
-  }
-
-  return entry.value as T;
-}
-
-export function setCachedAiResponse<T>(
-  scope: string,
-  input: string,
-  value: T,
-  ttlMs: number = AI_BUDGET_LIMITS.cacheTtlMs
-): void {
-  const key = buildCacheKey(scope, input);
-  if (aiResponseCache.size >= AI_BUDGET_LIMITS.cacheMaxEntries) {
-    const oldestKey = aiResponseCache.keys().next().value;
-    if (oldestKey) {
-      aiResponseCache.delete(oldestKey);
-    }
-  }
-  aiResponseCache.set(key, {
-    value,
-    expiresAt: Date.now() + ttlMs,
-  });
-}
 
 /**
  * Deteksi spam/teks acak (flooding huruf berulang atau kata diulang terus-menerus)
@@ -181,6 +137,79 @@ export function enforceGlobalAiQuota(
 }
 
 export function resetAiGuardStateForTest(): void {
-  aiResponseCache.clear();
   dailyUsageMap.clear();
+}
+
+// The three reservations and the quota check share one transaction across instances.
+export async function reserveAiQuota(userId: string, limits = AI_BUDGET_LIMITS) {
+  const pool = getDatabasePool();
+  if (!pool) {
+    if (process.env.NODE_ENV === "production") throw new Error("Quota storage unavailable");
+    return true;
+  }
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await client.query<{period_seconds: number, requests:number}>(`
+      INSERT INTO public.ai_usage_windows AS w(owner_id, period_seconds)
+      SELECT $1, seconds FROM unnest(ARRAY[60,3600,86400]) AS seconds ORDER BY seconds
+      ON CONFLICT (owner_id, period_seconds) DO UPDATE SET
+        requests=CASE WHEN w.started_at + w.period_seconds * interval '1 second' <= now()
+                      THEN 1 ELSE w.requests + 1 END,
+        started_at=CASE WHEN w.started_at + w.period_seconds * interval '1 second' <= now()
+                        THEN now() ELSE w.started_at END
+      RETURNING period_seconds,requests`, [userId]);
+    const maxima: Record<number,number> = {
+      60: limits.globalBurstPerMin, 3600: limits.globalPerHour, 86400: limits.globalPerDay,
+    };
+    const allowed = result.rows.every(row => row.requests <= maxima[row.period_seconds]);
+    await client.query(allowed ? "COMMIT" : "ROLLBACK");
+    return allowed;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+// Mobile sends a sliding window. Count accepted requests without storing chat content.
+export async function reserveConsultationTurn(
+  owner: string, sessionId: string, reported: number, maximum: number
+): Promise<number> {
+  const pool = getDatabasePool();
+  if (!pool) {
+    if (process.env.NODE_ENV === "production") throw new Error("Session storage unavailable");
+    return reported;
+  }
+  if (reported > maximum) return reported;
+  const sessionHash = createHash("sha256").update(sessionId).digest("hex");
+  const result = await pool.query<{ turns: number }>(`
+    INSERT INTO public.consultation_turns AS s(owner_id, session_hash, turns)
+    VALUES ($1, $2, $3)
+    ON CONFLICT (owner_id, session_hash) DO UPDATE SET
+      turns = GREATEST(s.turns + 1, EXCLUDED.turns), updated_at = now()
+    WHERE s.turns < $4
+    RETURNING turns`, [owner, sessionHash, reported, maximum]);
+  return result.rows[0]?.turns ?? maximum + 1;
+}
+
+// Redact the complete span before truncating. A length limit can split a phone number or email.
+export function providerTurn(input: string, recent: boolean) {
+  const result = scrubPiiForLlm(input);
+  return {
+    redactedCount: result.redactedCount,
+    message: {
+      role: "user" as const,
+      content: wrapUserInputForPrompt("pesan_warga", compressChatMessageForLlm(result.scrubbed, recent)),
+    },
+  };
+}
+
+export function prepareConversation(
+  history: ReadonlyArray<{role:string; content:string}>,
+  limit: number
+) {
+  return history.filter(m => m.role === "user").slice(-limit)
+    .map((message,index,turns) => providerTurn(message.content,index >= turns.length - 2));
 }

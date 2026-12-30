@@ -52,7 +52,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/bukti" className="hover:text-white transition-colors">
-                  Matriks Alat Bukti (Pasal 184 KUHAP)
+                  Matriks Alat Bukti (Pasal 235 UU 20/2025 (cek aturan peralihan))
                 </Link>
               </li>
             </ul>

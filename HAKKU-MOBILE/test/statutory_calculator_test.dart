@@ -1,3 +1,5 @@
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:hakku_mobile/domain/document/document_templates.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hakku_mobile/domain/calculator/calculator_engine.dart';
 import 'package:hakku_mobile/domain/calculator/calculator_models.dart';
@@ -6,7 +8,65 @@ import 'package:hakku_mobile/domain/evidence/evidence_models.dart';
 import 'package:hakku_mobile/domain/intake/intake_engine.dart';
 
 void main() {
+  test('somasi uses the chosen period without inferring criminal allegations', () async {
+    await initializeDateFormatting('id_ID');
+    final doc = DocumentTemplateEngine.generate(
+      type: LegalDocumentType.somasiWarning,
+      factSummary: IntakeEngine.processStory('Deposit sewa belum kembali.'),
+      fields: const DocumentCustomFields(responseDeadlineDays: 14),
+    );
+    expect(doc.fullText, contains('14 hari kalender'));
+    expect(doc.fullText, isNot(contains('tujuh')));
+    expect(doc.fullText, isNot(contains('Pasal 492')));
+    expect(doc.fullText, isNot(contains('Laporan Pidana')));
+  });
+
+  test('calendar tenure matches the web month boundary and agent prefill', () {
+    final count = StatutoryCalculatorEngine.completedMonths;
+    expect(count(DateTime(2021, 1, 1),DateTime(2024, 1, 1)),36);
+    expect(count(DateTime(2024, 2, 29),DateTime(2025, 2, 28)),11);
+    expect(count(DateTime(2026, 4, 1),DateTime(2026, 3, 31)),0);
+    for (final date in [DateTime(2024,2,29),DateTime(2026,3,31),DateTime(2027,1,1)]) {
+      for (final months in [1,11,12,35,36,47,600]) {
+        expect(count(StatutoryCalculatorEngine.startForMonths(date,months),date),months);
+      }
+    }
+    expect(StatutoryCalculatorEngine.calculateContractCompensation(
+      tenureMonths:1, monthlySalary:5000000),416667);
+    expect(TerminationReason.efficiencyPrevent.code,'efficiency_prevent');
+  });
+
+  test('five-day leave divisor, contract validation and nonpositive wages', () {
+    CompensationBreakdown estimate(double salary) =>
+        StatutoryCalculatorEngine.calculateSeverance(
+          contractType: ContractType.pkwtt,
+          monthlySalary: salary,
+          startDate: DateTime(2021, 1, 1),
+          endDate: DateTime(2024, 1, 1),
+          reason: TerminationReason.efficiencyLoss,
+          unusedLeaveDays: 1,
+        );
+    expect(estimate(6300000).rightsReplacementPay, 300000);
+    expect(() => estimate(0), throwsArgumentError);
+    expect(() => estimate(double.nan), throwsArgumentError);
+  });
+
   group('StatutoryCalculatorEngine — PP No. 35 Tahun 2021', () {
+    test('illness and death use 2x severance and 1x service award', () {
+      for (final code in ['prolonged_illness', 'death']) {
+        final result = StatutoryCalculatorEngine.calculateSeverance(
+          contractType: ContractType.pkwtt,
+          monthlySalary: 6000000,
+          startDate: DateTime(2020),
+          endDate: DateTime(2023),
+          reason: TerminationReason.fromCode(code)!,
+        );
+        expect(result.severancePay, 48000000);
+        expect(result.longServicePay, 12000000);
+        expect(result.grandTotal, 60000000);
+      }
+    });
+
     test('getBaseSeveranceMonths calculates correctly according to Article 40(2)', () {
       expect(StatutoryCalculatorEngine.getBaseSeveranceMonths(0.5), 1);
       expect(StatutoryCalculatorEngine.getBaseSeveranceMonths(1.5), 2);

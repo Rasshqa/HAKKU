@@ -380,18 +380,18 @@ class _ReferralDirectoryScreenState extends State<ReferralDirectoryScreen> {
                   ],
                 ),
               ),
-              const Row(
+              Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    Icons.verified,
+                    org.isVerified ? Icons.verified : Icons.info_outline,
                     size: 12,
                     color: HakkuColors.primary,
                   ),
-                  SizedBox(width: 3),
+                  const SizedBox(width: 3),
                   Text(
-                    'Terverifikasi',
-                    style: TextStyle(
+                    org.isVerified ? 'Dicek ${org.verifiedAt}' : 'Cek kontak',
+                    style: const TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
                       color: HakkuColors.primary,

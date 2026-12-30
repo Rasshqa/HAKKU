@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { CORPUS_VERSION, VERIFIED_LEGAL_CORPUS, caseLegalSource } from "../src/modules/legal/corpus";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -65,6 +68,11 @@ describe("Gemini Model Resolution & Legal Accuracy", () => {
     const mergerWorker = TERMINATION_REASONS.find((r) => r.id === "merger_worker_refuse");
 
     assert.equal(bankruptcy?.legalBasis, "Pasal 47 PP No. 35 Tahun 2021");
+    for (const id of ["prolonged_illness", "death"]) {
+      const reason = TERMINATION_REASONS.find(item => item.id === id);
+      assert.equal(reason?.pesangonMultiplier, 2);
+      assert.equal(reason?.upmkMultiplier, 1);
+    }
     assert.equal(illness?.legalBasis, "Pasal 55 PP No. 35 Tahun 2021");
     assert.equal(mergerCompany?.legalBasis, "Pasal 41 PP No. 35 Tahun 2021");
     assert.equal(mergerWorker?.legalBasis, "Pasal 42 ayat (2) PP No. 35 Tahun 2021");
@@ -103,4 +111,52 @@ describe("Gemini Model Resolution & Legal Accuracy", () => {
     assert.equal(doc.structured.letterhead.phone.includes("0812-3456-7890"), false);
     assert.ok(doc.structured.letterhead.phone === "[Nomor Kontak Aktif]");
   });
+});
+
+it("a known article cannot hide another unmatched article", () => {
+  const result = verifyCitationsAgainstCorpus("UU No. 2 Tahun 2004 Pasal 3. Pasal 9999 dan Pasal 30");
+  assert.deepEqual(result.unmatchedArticles, ["pasal 9999", "pasal 30"]);
+  assert.equal(result.matchedCorpusIds.length, 1);
+});
+
+it("legal snapshots share instrument IDs and keep pending review metadata explicit", () => {
+  const mobile = readFileSync("../HAKKU-MOBILE/lib/domain/legal/legal_corpus.dart","utf8");
+  assert.ok(mobile.includes(CORPUS_VERSION));
+  const ids = new Set<string>();
+  const instruments = new Set<string>();
+  for (const item of Object.values(VERIFIED_LEGAL_CORPUS)) {
+    assert.ok(!ids.has(item.id));
+    ids.add(item.id);
+    assert.ok(item.instrumentIds.includes(item.linkedInstrumentId));
+    assert.notEqual(new URL(item.sourceUrl).pathname, "/");
+    if (item.effectiveFrom) assert.ok(Number.isFinite(Date.parse(item.effectiveFrom)));
+    const archived = caseLegalSource(item.category);
+    assert.equal(archived.corpusVersion,CORPUS_VERSION);
+    assert.deepEqual(archived.instrumentIds,item.instrumentIds);
+    assert.equal(archived.legalStatus,item.legalStatus);
+    assert.equal(archived.verifiedAt,item.verifiedAt);
+    assert.equal(archived.effectiveFrom,item.effectiveFrom);
+    item.instrumentIds.forEach(id => instruments.add(id));
+    if (item.legalStatus === "verified_current") {
+      assert.ok(item.effectiveFrom && item.verifiedAt);
+    }
+  }
+  for (const id of ["pp35-2021","uu2-2004","uu13-2003","uu1-2024-ite","kuhperdata-1238"]) {
+    assert.ok(instruments.has(id) && mobile.includes("id: '"+id+"'"));
+  }
+});
+
+it("changes to either legal corpus require a new shared release version", () => {
+  const mobile = readFileSync("../HAKKU-MOBILE/lib/domain/legal/legal_corpus.dart", "utf8");
+  const fingerprint = createHash("sha256")
+    .update(JSON.stringify(VERIFIED_LEGAL_CORPUS))
+    .update(mobile.replace(/\r\n/g, "\n"))
+    .digest("hex");
+  // Retain older versions so archived references cannot silently change meaning.
+  const releases: Record<string, string> = {
+    "2026-12-review.4": "22cdb80979287f9de13a66e8f3c9836d80eb9f5ccd0d5f8d71cbe55bb556ca88",
+    "2026-12-review.3": "d649b245b7948dea2358348ffcd2c468e0a58cedf1e0a90118c7603b88b9c5b9",
+  };
+  assert.equal(fingerprint, releases[CORPUS_VERSION],
+    "Bump both corpus versions and record the new fingerprint: " + fingerprint);
 });

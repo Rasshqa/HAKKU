@@ -23,7 +23,21 @@ void main() async {
   );
 
   // Inisialisasi penyimpanan lokal Hive
-  await LocalStorage.init();
+  try {
+    await LocalStorage.init();
+  } catch (_) {
+    runApp(const MaterialApp(
+      home: Scaffold(
+          body: SafeArea(
+              child: Center(
+                  child: Padding(
+        padding: EdgeInsets.all(24),
+        child: Text(
+            'Penyimpanan terenkripsi terkunci. Buka kunci perangkat lalu jalankan ulang aplikasi. Simpan data aplikasi selama pemulihan.'),
+      )))),
+    ));
+    return;
+  }
 
   // Inisialisasi notifikasi lokal statuter
   await LegalNotificationService.init();

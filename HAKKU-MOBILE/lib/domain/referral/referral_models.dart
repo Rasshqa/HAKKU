@@ -21,7 +21,7 @@ class ReferralOrganization {
   final String description;
   final List<String> categories;
   final bool isVerified;
-  final String verifiedAt;
+  final String? verifiedAt;
 
   const ReferralOrganization({
     required this.id,

@@ -1,3 +1,4 @@
+import { readBoundedJson } from "@/lib/security";
 import { NextRequest, NextResponse } from "next/server";
 import { AnalyzeContractInputSchema } from "@/modules/contract/types";
 import { analyzeContractClauses } from "@/modules/contract/analyzer";
@@ -5,9 +6,8 @@ import { enhanceContractAuditWithAI } from "@/modules/contract/ai-enhancer";
 import { enforceRateLimit } from "@/lib/rate-limiter";
 import {
   detectLowEffortSpam,
+  reserveAiQuota,
   enforceGlobalAiQuota,
-  getCachedAiResponse,
-  setCachedAiResponse,
 } from "@/lib/ai-guard";
 import { getServerSessionUser } from "@/lib/auth/server";
 import { detectPromptInjection } from "@/lib/security";
@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
+    const body = await readBoundedJson(req, 128 * 1024);
     const parsed = AnalyzeContractInputSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -61,34 +61,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const cacheKeyInput = `${contractType}::${contractText}`;
-    const cached = getCachedAiResponse("contract", cacheKeyInput);
-    if (cached) {
-      return NextResponse.json(
-        {
-          success: true,
-          data: cached,
-          cached: true,
-        },
-        { status: 200 }
-      );
-    }
-
     const baselineResult = analyzeContractClauses(contractType, contractText);
 
     // Peningkatan analisis AI hanya untuk user terautentikasi & dalam kuota global (anti-abuse bot)
     const user = await getServerSessionUser(req);
     const canUseAi =
-      Boolean(user) &&
-      enforceGlobalAiQuota(req, user?.id) === null;
+      enforceGlobalAiQuota(req, user?.id) === null && !!user && await reserveAiQuota(user.id);
 
     const result = canUseAi
       ? await enhanceContractAuditWithAI(contractType, contractText, baselineResult)
       : baselineResult;
 
-    if (canUseAi) {
-      setCachedAiResponse("contract", cacheKeyInput, result);
-    }
 
     return NextResponse.json(
       {
@@ -97,8 +80,8 @@ export async function POST(req: NextRequest) {
       },
       { status: 200 }
     );
-  } catch (err) {
-    console.error("[POST /api/contract/analyze] Error:", err);
+  } catch {
+    console.error("[POST /api/contract/analyze] Error:");
     return NextResponse.json(
       {
         success: false,

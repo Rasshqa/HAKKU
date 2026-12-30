@@ -37,19 +37,28 @@ class _AgentWorkflowWidgetState extends State<AgentWorkflowWidget> {
   }
 
   Future<void> _handleDecision(AgentApprovalGate gate, String decision) async {
+    if (_gateStatuses[gate.id] != 'pending') return;
     HapticFeedback.mediumImpact();
     setState(() {
       _gateStatuses[gate.id] = 'executing';
     });
 
+    final revision = LocalStorage.sessionRevision;
     final serverResult = await AiLegalService.executeApprovedAction(
       gateId: gate.id,
       decision: decision,
-      toolName: gate.toolName,
-      payload: gate.payload,
     );
 
-    if (!mounted) return;
+    if (!mounted || revision != LocalStorage.sessionRevision) return;
+
+    if (serverResult == null || !gate.confirms(decision, serverResult)) {
+      setState(() {
+        _gateStatuses[gate.id] = 'pending';
+        _gateMessages[gate.id] =
+            'Keputusan belum dikonfirmasi server. Periksa koneksi dan akun Anda.';
+      });
+      return;
+    }
 
     if (decision == 'reject') {
       setState(() {
@@ -60,57 +69,71 @@ class _AgentWorkflowWidgetState extends State<AgentWorkflowWidget> {
     }
 
     // Jalankan aksi lokal perangkat sesuai jenis tool yang disetujui
-    String msg = (serverResult?['message'] ?? 'Disetujui & dijalankan').toString();
+    String msg = (serverResult['message'] ?? 'Disetujui').toString();
 
-    if (gate.toolName == 'create_case_record') {
-      final now = DateTime.now();
-      final resultMap = serverResult?['result'];
-      final code = (resultMap is Map && resultMap['caseCode'] != null)
-          ? resultMap['caseCode'].toString()
-          : 'HK-${now.year}-${(now.millisecondsSinceEpoch % 9000) + 1000}';
-      await LocalStorage.saveCase(
-        LocalCaseRecord(
-          caseCode: code,
-          title: (gate.payload['title'] ?? gate.title).toString(),
-          category: (gate.payload['category'] ?? 'general_dispute').toString(),
-          categoryLabel:
-              (gate.payload['categoryLabel'] ?? 'Dari Wawancara AI').toString(),
-          urgencyLevel: (gate.payload['urgencyLevel'] ?? 'normal').toString(),
-          originalStory: (gate.payload['summary'] ?? gate.summary).toString(),
-          status: 'active',
-          createdAt: now,
-          knownFacts: [(gate.payload['summary'] ?? gate.summary).toString()],
-          unknownFacts: const [],
-          checklist: const [
-            'Amankan bukti tertulis, tangkapan layar, dan dokumen pendukung',
-            'Lanjutkan langkah surat formil atau mediasi sesuai rekomendasi',
-          ],
-          completedChecklistIndices: const [],
-        ),
-      );
-      msg = 'Berkas $code tersimpan di Kasus Saya';
-    } else if (gate.toolName == 'schedule_legal_reminder') {
-      final days = gate.reminderDays ?? 7;
-      final title = gate.reminderTitle ?? gate.title;
-      await LegalNotificationService.requestPermissions();
-      await LegalNotificationService.scheduleStatutoryReminder(
-        caseCode: 'HAKKU-AGENT',
-        title: title,
-        body: gate.summary,
-        reminderDate: DateTime.now().add(Duration(days: days)),
-      );
-      msg = 'Pengingat dipasang ($days hari dari sekarang)';
-    } else if (gate.toolName == 'prepare_legal_document') {
-      if (mounted) {
-        context.push('/perangkat/dokumen', extra: gate.payload);
+    final result = serverResult['result'];
+    try {
+      if (gate.toolName == 'create_case_record') {
+        final now = DateTime.now();
+        final code = result['caseCode']?.toString();
+        if (code == null || code.isEmpty) {
+          setState(() {
+            _gateStatuses[gate.id] = 'approved';
+            _gateMessages[gate.id] = 'Periksa kode kasus di akun Anda.';
+          });
+          return;
+        }
+        await LocalStorage.saveCase(
+          LocalCaseRecord(
+            caseCode: code,
+            title: (result['title'] ?? gate.title).toString(),
+            category: (result['category'] ?? 'general_dispute').toString(),
+            categoryLabel:
+                (result['categoryLabel'] ?? 'Dari Wawancara AI').toString(),
+            urgencyLevel: (result['urgencyLevel'] ?? 'normal').toString(),
+            originalStory: (result['summary'] ?? gate.summary).toString(),
+            status: 'active',
+            createdAt: now,
+            knownFacts: List<String>.from(result['knownFacts'] as List),
+            unknownFacts: List<String>.from(result['checklist'] as List),
+            checklist: List<String>.from(result['checklist'] as List),
+            completedChecklistIndices: const [],
+          ),
+        );
+        msg = 'Berkas $code tersimpan di Kasus Saya';
+      } else if (gate.toolName == 'update_case_status') {
+        await LocalStorage.applyConfirmedStatus(
+            result['caseCode'], result['newStatus'], revision);
+      } else if (gate.toolName == 'schedule_legal_reminder') {
+        final date = reminderInstant(result['targetDate']);
+        if (date == null) {
+          throw StateError('Tanggal pengingat belum dikonfirmasi');
+        }
+        final title = result['title'].toString();
+        final scheduled =
+            await LegalNotificationService.scheduleStatutoryReminder(
+          caseCode: 'HAKKU-AGENT-${gate.id}',
+          title: title,
+          body: result['note'].toString(),
+          reminderDate: date,
+        );
+        msg = scheduled
+            ? 'Pengingat dijadwalkan.'
+            : 'Pengingat gagal. Periksa izin notifikasi.';
+      } else if (gate.toolName == 'prepare_legal_document') {
+        if (mounted) {
+          context.push('/perangkat/dokumen', extra: result['prefill']);
+        }
+      } else if (gate.toolName == 'trigger_emergency_protocol') {
+        if (mounted) {
+          context.push('/darurat');
+        }
       }
-    } else if (gate.toolName == 'trigger_emergency_protocol') {
-      if (mounted) {
-        context.push('/darurat');
-      }
+    } catch (_) {
+      msg =
+          'Server sudah menyetujui aksi. Langkah di perangkat gagal. Periksa hasil di akun Anda.';
     }
-
-    if (!mounted) return;
+    if (!mounted || revision != LocalStorage.sessionRevision) return;
     setState(() {
       _gateStatuses[gate.id] = 'approved';
       _gateMessages[gate.id] = msg;
@@ -127,6 +150,10 @@ class _AgentWorkflowWidgetState extends State<AgentWorkflowWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final pending = widget.approvalGates
+        .where((g) =>
+            ['pending', 'executing'].contains(_gateStatuses[g.id] ?? g.status))
+        .length;
     final plan = widget.plan;
     final hasRealToolSteps = plan != null &&
         plan.steps.any((s) => s.toolName != 'legal_intake_analyzer');
@@ -169,7 +196,7 @@ class _AgentWorkflowWidgetState extends State<AgentWorkflowWidget> {
                         Expanded(
                           child: Text(
                             'Alur Agen: ${plan.completedSteps} selesai'
-                            '${plan.pendingApprovalCount > 0 ? ' · ${plan.pendingApprovalCount} butuh persetujuan' : ''}',
+                            '${pending > 0 ? ' · $pending butuh persetujuan' : ''}',
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w700,
@@ -205,8 +232,18 @@ class _AgentWorkflowWidgetState extends State<AgentWorkflowWidget> {
                       children: plan.steps.asMap().entries.map((entry) {
                         final idx = entry.key;
                         final step = entry.value;
-                        final isDone = step.status == 'completed' ||
+                        final gate = widget.approvalGates
+                            .where((g) => g.stepId == step.id)
+                            .firstOrNull;
+                        final outcome =
+                            gate == null ? null : _gateMessages[gate.id];
+                        final isDone = (gate != null &&
+                                _gateStatuses[gate.id] == 'approved') ||
+                            step.status == 'completed' ||
                             step.status == 'executed';
+                        final failed = step.status == 'failed' ||
+                            (gate != null &&
+                                _gateStatuses[gate.id] == 'rejected');
                         return Padding(
                           padding: EdgeInsets.only(top: idx == 0 ? 0 : 8),
                           child: Row(
@@ -215,7 +252,9 @@ class _AgentWorkflowWidgetState extends State<AgentWorkflowWidget> {
                               Icon(
                                 isDone
                                     ? Icons.check_circle_outline_rounded
-                                    : Icons.schedule_rounded,
+                                    : failed
+                                        ? Icons.error_outline_rounded
+                                        : Icons.schedule_rounded,
                                 size: 15,
                                 color: isDone
                                     ? const Color(0xFF059669)
@@ -236,7 +275,10 @@ class _AgentWorkflowWidgetState extends State<AgentWorkflowWidget> {
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      step.outputSummary,
+                                      outcome ??
+                                          (step.status == 'failed'
+                                              ? 'Gagal. ${step.outputSummary}'
+                                              : step.outputSummary),
                                       style: GoogleFonts.plusJakartaSans(
                                         fontSize: 11,
                                         color: HakkuColors.textMuted,

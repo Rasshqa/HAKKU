@@ -63,6 +63,9 @@ describe("Document Generator: Legal Document Drafts", () => {
     const somasiDoc = generateLegalDocument("somasi_warning", sampleFactSummary, sampleFields);
 
     assert.equal(somasiDoc.type, "somasi_warning");
+    assert.doesNotMatch(somasiDoc.fullText, /menimbulkan kerugian materiil dan immateriil/);
+    const custom = generateLegalDocument("somasi_warning", sampleFactSummary, {...sampleFields, responseDeadlineDays:14});
+    assert.match(custom.fullText, /14 \(empat belas\) hari kalender/);
     assert.ok(somasiDoc.fullText.includes("SOMASI / TEGURAN HUKUM TERTULIS"));
     assert.ok(somasiDoc.fullText.includes("Pasal 1238 Kitab Undang-Undang Hukum Perdata"));
     assert.ok(somasiDoc.fullText.includes("7 (tujuh) hari kalender"));

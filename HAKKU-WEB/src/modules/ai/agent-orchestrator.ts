@@ -1,6 +1,7 @@
+import { DEADLINE_META, agentDeadlineDate, formatDeadlineDate, matchesDeadline } from "../legal/deadline";
 import { z } from "zod";
 import { calculateCompensation, formatRupiah } from "../calculator/engine";
-import { EmploymentType, TerminationReason } from "../calculator/types";
+import { EmploymentType } from "../calculator/types";
 import { analyzeContractClauses } from "../contract/analyzer";
 import { ContractDomainType } from "../contract/types";
 import { LegalDocumentType } from "../document/types";
@@ -13,6 +14,14 @@ import { CaseStatus } from "../db/types";
 import {
   AgentActionCard,
   executeAgentIntents,
+  SeveranceSchema,
+  supportsCalculation,
+  contractMatches,
+  documentFactsMatch,
+  hasUnconfirmedInput,
+  hasSingleCaseCode,
+  localIntents,
+  clarification,
   extractActionIntentsFromReply,
   RawActionIntent,
   UserCaseBrief,
@@ -30,6 +39,7 @@ export type AgentStepStatus =
   | "completed"
   | "awaiting_approval"
   | "executed"
+  | "failed"
   | "rejected";
 
 export interface AgentPlanStep {
@@ -117,7 +127,7 @@ export const HAKKU_AGENT_TOOLS: OpenAIToolDefinition[] = [
     function: {
       name: "calculate_severance",
       description:
-        "Menghitung estimasi pesangon, UPMK, atau kompensasi PKWT secara deterministik sesuai PP No. 35/2021. Gunakan HANYA jika nominal gaji dan masa kerja disebut pengguna.",
+        "Menghitung estimasi pesangon, UPMK, atau kompensasi PKWT secara deterministik sesuai PP No. 35/2021. Gunakan HANYA jika pengguna mengonfirmasi dasar upah termasuk tunjangan tetap atau tanpa tunjangan, masa kerja, jenis kontrak dan alasan PHK.",
       parameters: {
         type: "object",
         properties: {
@@ -144,7 +154,7 @@ export const HAKKU_AGENT_TOOLS: OpenAIToolDefinition[] = [
           yearsOfService: { type: "number", description: "Masa kerja dalam tahun." },
           monthsOfService: { type: "number", description: "Sisa bulan masa kerja (0-11)." },
         },
-        required: ["monthlySalary", "yearsOfService"],
+        required: ["employmentType","terminationReason","monthlySalary","yearsOfService","monthsOfService"],
       },
     },
   },
@@ -166,7 +176,7 @@ export const HAKKU_AGENT_TOOLS: OpenAIToolDefinition[] = [
             description: "Kutipan isi pasal kontrak yang dikirim pengguna.",
           },
         },
-        required: ["clauseExcerpt"],
+        required: ["domain", "clauseExcerpt"],
       },
     },
   },
@@ -175,7 +185,7 @@ export const HAKKU_AGENT_TOOLS: OpenAIToolDefinition[] = [
     function: {
       name: "check_deadline",
       description:
-        "Menghitung tenggat waktu dan daluwarsa hukum (Bipartit 30 hari, Gugatan PHK 1 tahun, Somasi 7/14 hari, BPSK, SPKT Polri). Gunakan HANYA jika pengguna menanyakan batas waktu, tenggat, atau daluwarsa.",
+        "Menghitung tenggat waktu dan daluwarsa hukum (Bipartit 30 hari kerja, Gugatan PHK 1 tahun sejak mediasi/konsiliasi gagal, Somasi 7/14 hari, BPSK, SPKT Polri). Gunakan HANYA jika pengguna menanyakan batas waktu, tenggat, atau daluwarsa.",
       parameters: {
         type: "object",
         properties: {
@@ -190,10 +200,10 @@ export const HAKKU_AGENT_TOOLS: OpenAIToolDefinition[] = [
               "police_report",
             ],
           },
-          eventDateIso: { type: "string", description: "Tanggal kejadian YYYY-MM-DD jika ada." },
+          eventDateIso: { type: "string", description: "Tanggal awal YYYY-MM-DD dari pesan pengguna. Minta tanggal jika belum diketahui." },
           note: { type: "string", description: "Catatan singkat tenggat." },
         },
-        required: ["deadlineKind"],
+        required: ["deadlineKind", "eventDateIso"],
       },
     },
   },
@@ -202,7 +212,7 @@ export const HAKKU_AGENT_TOOLS: OpenAIToolDefinition[] = [
     function: {
       name: "find_legal_aid",
       description:
-        "Mencari direktori LBH gratis atau instansi pengaduan resmi terverifikasi (Disnaker, OJK, BPSK, Polri, SAPA). Gunakan HANYA jika pengguna meminta rekomendasi LBH, pengacara, atau kontak instansi pengaduan.",
+        "Mencari direktori LBH gratis atau instansi pengaduan resmi (Disnaker, OJK, BPSK, Polri, SAPA). Gunakan HANYA jika pengguna meminta rekomendasi LBH, pengacara, atau kontak instansi pengaduan.",
       parameters: {
         type: "object",
         properties: {
@@ -287,7 +297,7 @@ export const HAKKU_AGENT_TOOLS: OpenAIToolDefinition[] = [
         type: "object",
         properties: {
           title: { type: "string", description: "Judul pengingat hukum." },
-          daysFromNow: { type: "number", description: "Jumlah hari dari hari ini (1-365)." },
+          daysFromNow: { type: "number", description: "Jumlah hari dari hari ini kalender (1-365)." },
           note: { type: "string", description: "Catatan langkah saat tenggat tiba." },
         },
         required: ["title", "daysFromNow"],
@@ -318,8 +328,8 @@ const APPROVAL_GATED_TOOLS = new Set([
   "trigger_emergency_protocol",
 ]);
 
-const ROUND_1_TIMEOUT_MS = 18_000;
-const ROUND_2_TIMEOUT_MS = 15_000;
+const ROUND_1_TIMEOUT_MS = 7_000;
+const ROUND_2_TIMEOUT_MS = 5_000;
 
 /**
  * Penjaga relevansi tool sisi server (Consultation-First Guard):
@@ -333,6 +343,7 @@ export function isToolRelevantToUserRequest(
 ): boolean {
   const text = userText.trim();
   if (!text) return false;
+  if (!["trigger_emergency_protocol", "emergency_alert"].includes(toolName) && hasUnconfirmedInput(text)) return false;
 
   switch (toolName) {
     case "trigger_emergency_protocol":
@@ -345,13 +356,14 @@ export function isToolRelevantToUserRequest(
       );
 
     case "calculate_severance": {
+      if (!/pesangon|kompensasi|phk|pkwtt?|uang pisah/i.test(text)) return false;
       const hasNumericAmount =
         /\b\d[\d.,]*\s*(juta|jt|ribu|rb)\b|rp\s*\d|\b\d{6,}\b/i.test(text);
       const asksToCalculate =
         /(hitung(kan)?|kalkulator|simulasi|berapa\s+(estimasi\s+)?(pesangon|kompensasi|uang\s+pisah|hak\s+uang))/i.test(
           text
         );
-      return hasNumericAmount || asksToCalculate;
+      return hasNumericAmount && asksToCalculate;
     }
 
     case "analyze_contract": {
@@ -380,7 +392,8 @@ export function isToolRelevantToUserRequest(
 
     case "create_case_record":
     case "save_case_proposal":
-      return /(simpan|catat|arsip(kan)?|masukkan|buat\s+berkas)\s+.*(kasus|perkara|berkas|riwayat)/i.test(
+      return !/\b(?:jangan|tidak|batal|belum)\s+(?:pernah\s+)?(?:simpan|catat|arsip|masukkan|buat)/i.test(text) &&
+        /(simpan|catat|arsip(kan)?|masukkan|buat\s+berkas)\s+.*?(kasus|perkara|berkas|riwayat)/i.test(
         text
       );
 
@@ -462,42 +475,6 @@ const DOCUMENT_TITLES: Record<LegalDocumentType, string> = {
   legal_aid_chronology: "Lembar Kronologi Permohonan LBH",
 };
 
-const DEADLINE_META: Record<
-  "bipartite_30d" | "phk_lawsuit_1y" | "somasi_7d" | "somasi_14d" | "consumer_bpsk" | "police_report",
-  { title: string; days: number; basis: string }
-> = {
-  bipartite_30d: {
-    title: "Batas Perundingan Bipartit (30 Hari Kerja)",
-    days: 30,
-    basis: "Pasal 3 ayat (2) UU No. 2 Tahun 2004",
-  },
-  phk_lawsuit_1y: {
-    title: "Daluwarsa Gugatan PHK (1 Tahun)",
-    days: 365,
-    basis: "Pasal 82 UU No. 2 Tahun 2004",
-  },
-  somasi_7d: {
-    title: "Tenggat Tanggapan Somasi (7 Hari)",
-    days: 7,
-    basis: "Pasal 1238 KUHPerdata",
-  },
-  somasi_14d: {
-    title: "Tenggat Somasi & Penyelesaian (14 Hari)",
-    days: 14,
-    basis: "Pasal 1238 KUHPerdata",
-  },
-  consumer_bpsk: {
-    title: "Tindak Lanjut Pengaduan Konsumen (14 Hari)",
-    days: 14,
-    basis: "UU No. 8 Tahun 1999",
-  },
-  police_report: {
-    title: "Pengamanan Bukti & Laporan SPKT (3 Hari)",
-    days: 3,
-    basis: "KUHAP & UU ITE No. 1/2024",
-  },
-};
-
 const STATUS_LABELS: Record<CaseStatus, string> = {
   active: "Aktif Berjalan",
   awaiting_help: "Menunggu Bantuan",
@@ -517,12 +494,8 @@ function safeParseJsonObject(raw: string): Record<string, unknown> {
   }
 }
 
-function buildGoalSummary(lastUserMessage: string, assessment: ConsultationAssessment): string {
-  const clean = lastUserMessage.trim().replace(/\s+/g, " ");
-  if (clean.length <= 72) {
-    return clean;
-  }
-  return `Pendampingan ${assessment.categoryLabel}: ${clean.slice(0, 64)}...`;
+function buildGoalSummary(assessment: ConsultationAssessment): string {
+  return `Pendampingan ${assessment.categoryLabel}`;
 }
 
 function buildQueryString(params: Record<string, string | number | boolean | undefined>): string {
@@ -536,22 +509,12 @@ function buildQueryString(params: Record<string, string | number | boolean | und
   return qs ? `?${qs}` : "";
 }
 
-function formatDeadlineDate(daysFromBase: number, baseIso?: string): string {
-  const parsed = baseIso ? new Date(baseIso) : new Date();
-  const base = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
-  const target = new Date(base.getTime() + daysFromBase * 24 * 60 * 60 * 1000);
-  return target.toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
-
 async function executeReadOnlyTool(
   toolName: string,
   args: Record<string, unknown>,
   ctx: {
     userId?: string;
+    lastUserMessage: string;
     assessment: ConsultationAssessment;
     userCases: UserCaseBrief[];
   }
@@ -569,11 +532,11 @@ async function executeReadOnlyTool(
 
       if (ctx.userId && cases.length === 0) {
         try {
-          const repo = getCaseRepository();
+          const repo = getCaseRepository(ctx.userId);
           const records = await repo.listCases({ userId: ctx.userId, limit: 5 });
           cases = records.map((r) => ({
             caseCode: r.caseCode,
-            title: r.title,
+            title: "Berkas pribadi",
             category: r.category,
             categoryLabel: r.categoryLabel,
             status: r.status,
@@ -584,12 +547,15 @@ async function executeReadOnlyTool(
       }
 
       if (requestedCode) {
+        if (!hasSingleCaseCode(ctx.lastUserMessage, requestedCode)) {
+          return { stepTitle: "Arsip", outputSummary: "Konfirmasi kode perkara.", toolOutputJson: {found:false} };
+        }
         const matched = cases.find((c) => c.caseCode.toUpperCase() === requestedCode);
         if (matched) {
           return {
             stepTitle: `Kueri Basis Data Kasus (${matched.caseCode})`,
             outputSummary: `Ditemukan berkas ${matched.caseCode}: ${matched.title} (${matched.status}).`,
-            toolOutputJson: { found: true, case: matched },
+            toolOutputJson: { found: true, status: matched.status },
             actionCard: {
               id: `act_case_${matched.caseCode}`,
               type: "open_case",
@@ -610,30 +576,22 @@ async function executeReadOnlyTool(
           cases.length > 0
             ? `Membaca ${cases.length} berkas perkara tersimpan milik pengguna.`
             : "Belum ada berkas kasus tersimpan pada akun ini.",
-        toolOutputJson: { count: cases.length, cases },
+        toolOutputJson: { count: cases.length, cases: cases.map(({ status }) => ({status})) },
       };
     }
 
     case "calculate_severance": {
-      const schema = z.object({
-        employmentType: z.enum(["pkwtt", "pkwt"]).default("pkwtt"),
-        terminationReason: z.string().optional(),
-        monthlySalary: z.coerce.number().min(500000).max(500000000),
-        yearsOfService: z.coerce.number().min(0).max(50).default(0),
-        monthsOfService: z.coerce.number().min(0).max(11).default(0),
-      });
-      const parsed = schema.safeParse(args);
-      if (!parsed.success) {
+      const parsed = SeveranceSchema.safeParse({...args, type: "calculate_severance"});
+      if (!parsed.success || !supportsCalculation(ctx.lastUserMessage, parsed.data)) {
         return {
           stepTitle: "Kalkulasi Hak Pesangon PP 35/2021",
-          outputSummary: "Data gaji atau masa kerja belum lengkap untuk dihitung.",
+          outputSummary: clarification,
           toolOutputJson: { error: "Parameter gaji/masa kerja tidak valid." },
         };
       }
 
       const empType: EmploymentType = parsed.data.employmentType;
-      const reason = (parsed.data.terminationReason ||
-        (empType === "pkwt" ? "pkwt_end" : "efficiency_loss")) as TerminationReason;
+      const reason = parsed.data.terminationReason;
 
       const calc = calculateCompensation({
         employmentType: empType,
@@ -672,13 +630,13 @@ async function executeReadOnlyTool(
           type: "calculate_severance",
           badge: "KALKULATOR PP 35/2021",
           title: `Simulasi Hak: ${calc.reasonLabel}`,
-          summary: `Dihitung resmi dari upah ${formatRupiah(calc.monthlySalary)}/bulan (${empType.toUpperCase()}).`,
+          summary: `Estimasi dari upah ${formatRupiah(calc.monthlySalary)}/bulan (${empType.toUpperCase()}). Cuti, tunggakan dan sisa kontrak diasumsikan nol.`,
           metrics: [
             { label: "Estimasi Total Hak", value: formatRupiah(calc.grandTotal) },
             { label: "Masa Kerja", value: calc.tenureFormatted },
           ],
           primaryLabel: "Buka di Kalkulator",
-          webHref: `/kalkulator${buildQueryString(prefill)}`,
+          webHref: "/kalkulator",
           mobileRoute: "/perangkat/kalkulator",
           prefill,
         },
@@ -693,7 +651,7 @@ async function executeReadOnlyTool(
           ? args.domain
           : "pkwt_labor";
 
-      if (excerpt.length < 15) {
+      if (!contractMatches(args.domain, ctx.lastUserMessage) || excerpt.length < 20 || excerpt.length > 1800 || !ctx.lastUserMessage.includes(excerpt)) {
         return {
           stepTitle: "Audit Klausul Kontrak",
           outputSummary: "Teks pasal terlalu singkat untuk diaudit.",
@@ -733,18 +691,23 @@ async function executeReadOnlyTool(
 
     case "check_deadline": {
       const kind = (
-        typeof args.deadlineKind === "string" && args.deadlineKind in DEADLINE_META
+        typeof args.deadlineKind === "string" && Object.hasOwn(DEADLINE_META, args.deadlineKind)
           ? args.deadlineKind
-          : "somasi_7d"
-      ) as keyof typeof DEADLINE_META;
+          : null
+      ) as keyof typeof DEADLINE_META | null;
+      if (!kind) return {stepTitle:"Tenggat",outputSummary:"Pilih jenis tenggat.",toolOutputJson:{error:"Jenis tidak valid"}};
       const meta = DEADLINE_META[kind];
       const eventDateIso =
         typeof args.eventDateIso === "string" ? args.eventDateIso : undefined;
-      const targetDate = formatDeadlineDate(meta.days, eventDateIso);
+      const targetDate = formatDeadlineDate(kind, eventDateIso);
+      if (!targetDate || !eventDateIso || !ctx.lastUserMessage.includes(eventDateIso) || !matchesDeadline(kind, ctx.lastUserMessage)) {
+        return { stepTitle: "Tenggat", outputSummary: "Sebutkan jenis tenggat dan tanggal awal YYYY-MM-DD.", toolOutputJson: {error: "Tanggal atau aturan belum jelas."} };
+      }
       const prefill = {
+        targetDate: agentDeadlineDate(kind, eventDateIso)!.toISOString().slice(0, 10),
         kind,
-        days: meta.days,
-        ...(eventDateIso ? { startDate: eventDateIso } : {}),
+        ...(meta.days === 0 ? { years: 1 } : { days: meta.days }),
+        startDate: eventDateIso,
       };
 
       return {
@@ -752,7 +715,7 @@ async function executeReadOnlyTool(
         outputSummary: `${meta.title} — estimasi batas ${targetDate} (${meta.basis}).`,
         toolOutputJson: {
           title: meta.title,
-          days: meta.days,
+          ...(meta.days === 0 ? { years: 1 } : { days: meta.days }),
           targetDate,
           basis: meta.basis,
         },
@@ -761,19 +724,16 @@ async function executeReadOnlyTool(
           type: "check_deadline",
           badge: "TENGGAT HUKUM",
           title: meta.title,
-          summary:
-            typeof args.note === "string" && args.note.trim()
-              ? args.note.trim()
-              : `Batas waktu hukum berdasarkan ${meta.basis}.`,
+          summary: [meta.summary, meta.basis].join(" "),
           metrics: [
             { label: "Estimasi Batas", value: targetDate },
             { label: "Dasar Hukum", value: meta.basis },
           ],
           primaryLabel: "Buka Kalkulator Tenggat",
-          webHref: `/tenggat${buildQueryString(prefill)}`,
+          webHref: "/tenggat",
           mobileRoute: "/perangkat/tenggat",
           prefill,
-          reminderDays: Math.min(meta.days, 30),
+
           reminderTitle: meta.title,
         },
       };
@@ -827,9 +787,9 @@ async function executeReadOnlyTool(
 
     default:
       return {
-        stepTitle: `Evaluasi ${toolName}`,
-        outputSummary: "Langkah dievaluasi oleh sistem.",
-        toolOutputJson: { ok: true },
+        stepTitle: "Perangkat",
+        outputSummary: "Perangkat tidak tersedia.",
+        toolOutputJson: { error: "Perangkat tidak didukung." },
       };
   }
 }
@@ -844,18 +804,12 @@ function stageApprovalGate(
     userCases: UserCaseBrief[];
   }
 ): { stepTitle: string; outputSummary: string; gate: AgentApprovalGate } | null {
-  const gateId = `gate_${toolName}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  const gateId = crypto.randomUUID();
 
   switch (toolName) {
     case "create_case_record": {
-      const title =
-        typeof args.title === "string" && args.title.trim().length >= 4
-          ? args.title.trim().slice(0, 120)
-          : `Perkara ${ctx.assessment.categoryLabel}`;
-      const summary =
-        typeof args.summary === "string" && args.summary.trim().length >= 8
-          ? args.summary.trim().slice(0, 260)
-          : ctx.lastUserMessage.slice(0, 240);
+      const title = `Perkara ${ctx.assessment.categoryLabel}`;
+      const summary = ctx.lastUserMessage.slice(0, 4000);
 
       return {
         stepTitle: "Simpan Berkas Kasus ke Basis Data",
@@ -883,7 +837,6 @@ function stageApprovalGate(
             confirmedFacts: ctx.assessment.confirmedFacts,
             missingEvidence: ctx.assessment.missingEvidence,
             recommendedAction: ctx.assessment.recommendedAction,
-            articlesCited: ctx.assessment.articlesCited,
           },
           approveLabel: "Setujui & Simpan Kasus",
           rejectLabel: "Tolak",
@@ -898,18 +851,21 @@ function stageApprovalGate(
       const code =
         typeof args.caseCode === "string" ? args.caseCode.trim().toUpperCase() : "";
       const owned = ctx.userCases.find((c) => c.caseCode.toUpperCase() === code);
-      if (!owned) return null;
+      if (!owned || !hasSingleCaseCode(ctx.lastUserMessage, code)) return null;
+      if (!/\b(?:ubah|perbarui|jadikan|tutup|selesaikan|aktifkan)\b/i.test(ctx.lastUserMessage) ||
+          /\b(?:jangan|belum|bukan|tidak|atau)\b/i.test(ctx.lastUserMessage)) return null;
+      const requestedStatus: Record<CaseStatus, RegExp> = {
+        active: /\baktif(?:kan)?\b/i,
+        awaiting_help: /menunggu bantuan|awaiting_help/i,
+        resolved: /\bselesai(?:kan)?\b|resolved/i,
+        closed: /\btutup\w*\b|ditutup|closed/i,
+      };
+      const choices = Object.entries(requestedStatus).filter(([,pattern]) =>
+        pattern.test(ctx.lastUserMessage));
+      if (choices.length !== 1 || choices[0][0] !== args.status) return null;
 
-      const status: CaseStatus =
-        args.status === "awaiting_help" ||
-        args.status === "resolved" ||
-        args.status === "closed"
-          ? args.status
-          : "active";
-      const reason =
-        typeof args.reason === "string" && args.reason.trim()
-          ? args.reason.trim().slice(0, 180)
-          : `Perubahan status berkas ${owned.caseCode} menjadi ${STATUS_LABELS[status]}.`;
+      const status = choices[0][0] as CaseStatus;
+      const reason = `Ubah status ${owned.caseCode} menjadi ${STATUS_LABELS[status]}.`;
 
       return {
         stepTitle: `Ubah Status Kasus ${owned.caseCode}`,
@@ -943,18 +899,20 @@ function stageApprovalGate(
     }
 
     case "prepare_legal_document": {
-      const docType = (
-        typeof args.documentType === "string" && args.documentType in DOCUMENT_TITLES
-          ? args.documentType
-          : "somasi_warning"
-      ) as LegalDocumentType;
+      if (typeof args.documentType !== "string" || !Object.hasOwn(DOCUMENT_TITLES, args.documentType)) return null;
+      if (!documentFactsMatch(ctx.lastUserMessage, {
+        documentType: args.documentType,
+        recipientName: args.recipientName as string | undefined,
+        claimAmount: args.claimAmount as string | undefined,
+      })) return null;
+      const docType = args.documentType as LegalDocumentType;
       const docTitle = DOCUMENT_TITLES[docType];
       const recipientName =
         typeof args.recipientName === "string" ? args.recipientName.trim().slice(0, 120) : "";
       const summary =
-        typeof args.summary === "string" && args.summary.trim()
+        typeof args.summary === "string" && args.summary.trim() && ctx.lastUserMessage.includes(args.summary)
           ? args.summary.trim().slice(0, 260)
-          : "Menyusun draf surat hukum resmi format A4 siap cetak.";
+          : "";
       const claimAmount =
         typeof args.claimAmount === "string" ? args.claimAmount.trim().slice(0, 60) : "";
 
@@ -978,7 +936,7 @@ function stageApprovalGate(
           toolName: "prepare_legal_document",
           badge: "GERBANG PERSETUJUAN · DOKUMEN HUKUM",
           title: docTitle,
-          summary,
+          summary: summary || "Lengkapi kronologi pada draf sebelum mencetak surat.",
           riskLevel: "medium",
           impactDescription:
             "Surat hukum memiliki konsekuensi formil. Periksa pihak tujuan dan ringkasan fakta sebelum draf disiapkan.",
@@ -987,15 +945,22 @@ function stageApprovalGate(
           approveLabel: "Setujui & Buat Draf",
           rejectLabel: "Tolak",
           status: "pending",
-          webHref: `/dokumen${buildQueryString(prefill)}`,
+          webHref: "/dokumen",
           mobileRoute: "/perangkat/dokumen",
         },
       };
     }
 
     case "schedule_legal_reminder": {
+      if (!z.number().int().min(1).max(365).safeParse(args.daysFromNow).success) return null;
+      if (/\b(?:kerja|atau|jangan|batal|bukan)\b/i.test(ctx.lastUserMessage)) return null;
+      const intervals = [...ctx.lastUserMessage.matchAll(/\b(\d{1,3})\s*hari\b/gi)];
+      if (intervals.length !== 1) return null;
+      const requestedDays = intervals[0];
+      if (!requestedDays || Number(requestedDays[1]) !== args.daysFromNow) return null;
+      if (/\d{4}-\d{2}-\d{2}|hari\s+kerja/i.test(ctx.lastUserMessage)) return null;
       const title =
-        typeof args.title === "string" && args.title.trim()
+        typeof args.title === "string" && args.title.trim() && ctx.lastUserMessage.includes(args.title)
           ? args.title.trim().slice(0, 120)
           : "Pengingat Tenggat Hukum HAKKU";
       const daysFromNow = Math.max(
@@ -1003,10 +968,10 @@ function stageApprovalGate(
         Math.min(365, Math.round(Number(args.daysFromNow) || 7))
       );
       const note =
-        typeof args.note === "string" && args.note.trim()
+        typeof args.note === "string" && args.note.trim() && ctx.lastUserMessage.includes(args.note)
           ? args.note.trim().slice(0, 200)
           : "Pastikan dokumen dan tindak lanjut hukum telah dikirim sebelum batas waktu.";
-      const targetDate = formatDeadlineDate(daysFromNow);
+      const targetDate = new Date(Date.now() + daysFromNow * 86400000).toLocaleDateString("id-ID", {timeZone:"Asia/Jakarta"});
 
       return {
         stepTitle: "Jadwalkan Pengingat Tenggat Hukum",
@@ -1040,7 +1005,7 @@ function stageApprovalGate(
 
     case "trigger_emergency_protocol": {
       const reason =
-        typeof args.reason === "string" && args.reason.trim()
+        typeof args.reason === "string" && args.reason.trim() && ctx.lastUserMessage.includes(args.reason)
           ? args.reason.trim().slice(0, 180)
           : "Situasi mendesak/keselamatan terdeteksi. Konfirmasi untuk membuka layanan darurat 110 / SAPA 129.";
 
@@ -1091,7 +1056,8 @@ function buildHybridPlanFromIntents(
     userCases: UserCaseBrief[];
   }
 ): { steps: AgentPlanStep[]; approvalGates: AgentApprovalGate[]; filteredCards: AgentActionCard[] } {
-  const relevantIntents = intents.filter((intent) =>
+  const relevantIntents = intents.filter((intent, index) =>
+    intents.findIndex(item => item.type === intent.type) === index &&
     isToolRelevantToUserRequest(intent.type, ctx.lastUserMessage, ctx.assessment)
   );
 
@@ -1178,7 +1144,6 @@ function buildHybridPlanFromIntents(
         toolName: intent.type,
         category: "read_only",
         status: "completed",
-        durationMs: 3,
         outputSummary: matchingCard.summary,
       });
       filteredCards.push(matchingCard);
@@ -1225,7 +1190,6 @@ function buildHybridPlanFromIntents(
         toolName: card.type,
         category: "read_only",
         status: "completed",
-        durationMs: 3,
         outputSummary: card.summary,
       });
       filteredCards.push(card);
@@ -1243,8 +1207,7 @@ function buildHybridPlanFromIntents(
     toolName: "legal_intake_analyzer",
     category: "read_only",
     status: "completed",
-    durationMs: 2,
-    outputSummary: `Skor berkas ${ctx.assessment.strengthScore}/100 · ${ctx.assessment.articlesCited.length} pasal terverifikasi.`,
+    outputSummary: `Skor berkas ${ctx.assessment.strengthScore}/100 · ${ctx.assessment.articlesCited.length} rujukan awal.`,
   };
 
   return { steps: [intakeStep, ...realSteps], approvalGates, filteredCards };
@@ -1266,15 +1229,15 @@ export async function runHakkiAgentOrchestrator(params: {
   userCases: UserCaseBrief[];
   fallbackGenerateReply: () => Promise<string>;
 }): Promise<AgentOrchestratorResult> {
-  const goal = buildGoalSummary(params.lastUserMessage, params.assessment);
+  const started = Date.now();
+  const goal = buildGoalSummary(params.assessment);
   const intakeStep: AgentPlanStep = {
     id: "step_intake_classify",
     title: `Pemetaan Perkara (${params.assessment.categoryLabel})`,
     toolName: "legal_intake_analyzer",
     category: "read_only",
     status: "completed",
-    durationMs: 2,
-    outputSummary: `Skor berkas ${params.assessment.strengthScore}/100 · ${params.assessment.articlesCited.length} pasal terverifikasi.`,
+    outputSummary: `Skor berkas ${params.assessment.strengthScore}/100 · ${params.assessment.articlesCited.length} rujukan awal.`,
   };
 
   // Jalur 1: Native OpenAI Tool Calling melalui 9router (bounded max 2 round, paralel untuk read-only)
@@ -1297,7 +1260,12 @@ export async function runHakkiAgentOrchestrator(params: {
     });
 
     if (round1 && round1.toolCalls.length > 0) {
-      const boundedCalls = round1.toolCalls.slice(0, 4);
+      const boundedCalls = round1.toolCalls.filter(call =>
+        typeof call.id === "string" && /^[a-zA-Z0-9_-]{1,120}$/.test(call.id) &&
+        validToolArguments(call.function.name, call.function.arguments)
+      ).filter((call, index, calls) =>
+        calls.findIndex(c => c.id === call.id || c.function.name === call.function.name) === index
+      ).slice(0, 4);
 
       // Evaluasi & eksekusi seluruh tool calls secara paralel (read-only) sambil menahan aksi sensitif di HITL gate
       const callOutcomes = await Promise.all(
@@ -1378,9 +1346,15 @@ export async function runHakkiAgentOrchestrator(params: {
           // Eksekusi otonom paralel untuk read-only tool
           const execResult = await executeReadOnlyTool(toolName, parsedArgs, {
             userId: params.userId,
+            lastUserMessage: params.lastUserMessage,
             assessment: params.assessment,
             userCases: params.userCases,
-          });
+          }).catch(() => ({
+            stepTitle: "Pemeriksaan perangkat",
+            outputSummary: "Perangkat tidak tersedia. Periksa data dan coba kembali.",
+            toolOutputJson: { error: "Perangkat gagal dijalankan." },
+            actionCard: undefined,
+          }));
 
           return {
             step: {
@@ -1388,8 +1362,8 @@ export async function runHakkiAgentOrchestrator(params: {
               title: execResult.stepTitle,
               toolName,
               category: "read_only" as const,
-              status: "completed" as const,
-              durationMs: Math.max(1, Date.now() - t0),
+              status: "error" in execResult.toolOutputJson ? "failed" as const : "completed" as const,
+              durationMs: Date.now() - t0,
               outputSummary: execResult.outputSummary,
             },
             gate: null as AgentApprovalGate | null,
@@ -1445,40 +1419,42 @@ export async function runHakkiAgentOrchestrator(params: {
         }
       }
 
-      // Round 2: Sintesis jawaban final berdasarkan hasil nyata dari eksekusi tool
       const synthesisMessages: OpenAIChatMessage[] = [
         ...params.messages,
         {
           role: "assistant",
-          content: round1.content,
+          content: null,
           tool_calls: boundedCalls,
         },
         ...toolMessages,
       ];
 
-      const round2 = await callOpenAICompatibleWithTools({
+      const needsSynthesis = realSteps.length > 0 && !approvalGates.length &&
+        realSteps.every(step => step.status === "completed") &&
+        !actionCards.some(card => ["calculate_severance","check_deadline"].includes(card.type));
+      const round2 = needsSynthesis && Date.now() - started < 12000 ? await callOpenAICompatibleWithTools({
         baseUrl: params.baseUrl,
         apiKey: params.apiKey,
         model: params.model,
         messages: synthesisMessages,
         temperature: 0.25,
         maxTokens: params.maxOutputTokens,
-        timeoutMs: ROUND_2_TIMEOUT_MS,
+        timeoutMs: Math.max(1, Math.min(ROUND_2_TIMEOUT_MS, 12500 - (Date.now() - started))),
         tools: HAKKU_AGENT_TOOLS,
         toolChoice: "none",
-      });
+      }) : null;
 
       const finalSteps = realSteps.length > 0 ? [intakeStep, ...realSteps] : [];
-      const rawFinalText =
-        round2?.content ||
-        round1.content ||
-        buildDeterministicToolSummary(finalSteps, approvalGates);
+      const authoritative = buildDeterministicToolSummary(finalSteps, approvalGates);
+      const rawFinalText = approvalGates.length || finalSteps.some(step => step.status === "failed")
+        ? authoritative
+        : round2?.content || authoritative;
 
       const { cleanReply } = extractActionIntentsFromReply(rawFinalText);
       const completedSteps = finalSteps.filter((s) => s.status === "completed").length;
 
       return {
-        reply: cleanReply,
+        reply: consultationReply(cleanReply, params.lastUserMessage, actionCards),
         plan: {
           goal,
           mode: "native_tool_calling",
@@ -1509,7 +1485,7 @@ export async function runHakkiAgentOrchestrator(params: {
       const completedSteps = hybrid.steps.filter((s) => s.status === "completed").length;
 
       return {
-        reply: cleanReply,
+        reply: consultationReply(cleanReply, params.lastUserMessage, hybrid.filteredCards),
         plan: {
           goal,
           mode: "hybrid_orchestrator",
@@ -1527,7 +1503,8 @@ export async function runHakkiAgentOrchestrator(params: {
 
   // Jalur 2: Fallback (Gemini / Rule-Engine) tetap menjalankan Hybrid Orchestrator + HITL Gates
   const fallbackRaw = await params.fallbackGenerateReply();
-  const { cleanReply, intents } = extractActionIntentsFromReply(fallbackRaw);
+  const { cleanReply, intents: extracted } = extractActionIntentsFromReply(fallbackRaw);
+  const intents = extracted.length || !fallbackRaw.trim() ? extracted : localIntents(params.lastUserMessage);
   const rawCards = executeAgentIntents(intents, {
     assessment: params.assessment,
     lastUserMessage: params.lastUserMessage,
@@ -1541,7 +1518,7 @@ export async function runHakkiAgentOrchestrator(params: {
   const completedSteps = hybrid.steps.filter((s) => s.status === "completed").length;
 
   return {
-    reply: cleanReply,
+    reply: consultationReply(cleanReply, params.lastUserMessage, hybrid.filteredCards),
     plan: {
       goal,
       mode: "hybrid_orchestrator",
@@ -1554,4 +1531,60 @@ export async function runHakkiAgentOrchestrator(params: {
     actions: hybrid.filteredCards.slice(0, 2),
     usedNativeTools: false,
   };
+}
+
+function consultationReply(reply: string, question: string, cards: AgentActionCard[]) {
+  const calculation = cards.find(card => card.type === "calculate_severance");
+  const deadline = cards.find(card => card.type === "check_deadline");
+  const deadlineText = deadline
+    ? [deadline.title, deadline.summary, ...(deadline.metrics ?? []).map(m => m.label + ": " + m.value)].join("\n")
+    : "";
+  if (deadline && !calculation) return deadlineText;
+  if (calculation) {
+    return [calculation.summary, ...(calculation.metrics ?? []).map(item => item.label + ": " + item.value), deadlineText,
+      "Simulasi dari data Anda. Cuti, tunggakan dan sisa kontrak diasumsikan nol. Periksa dasar upah dan alasan PHK."].join("\n");
+  }
+  if (/hitung|berapa|simulasi|estimasi/i.test(question) && /pesangon|kompensasi|upmk/i.test(question)) return clarification;
+  if (/tenggat|batas waktu|kedaluwarsa|daluwarsa/i.test(question) && /bipartit|phk|bpsk|somasi/i.test(question)) {
+    return "Sebutkan jenis perkara, kejadian yang memulai perhitungan dan tanggalnya (YYYY-MM-DD). Pastikan tanggal awal dari dokumen perkara.";
+  }
+  return reply;
+}
+
+export function validToolArguments(toolName: string, raw: string) {
+  if (typeof raw !== "string" || raw.length > 12000) return false;
+  const tool = HAKKU_AGENT_TOOLS.find(entry => entry.function.name === toolName);
+  if (!tool) return false;
+  const schema = tool.function.parameters as {
+    properties?: Record<string,{type?: string, enum?: unknown[]}>, required?: string[]
+  };
+  try {
+    const input = JSON.parse(raw);
+    if (!input || Array.isArray(input) || typeof input !== "object") return false;
+    if (schema.required?.some(key => !Object.hasOwn(input, key))) return false;
+    if (toolName === "update_case_status" && !/^HK-\d{4}-[A-Z0-9]{4,20}$/i.test(input.caseCode)) return false;
+    if (toolName === "query_user_cases" && input.caseCode !== undefined && !/^HK-\d{4}-[A-Z0-9]{4,20}$/i.test(input.caseCode)) return false;
+    if (toolName === "calculate_severance" &&
+        !SeveranceSchema.safeParse({ ...input, type:"calculate_severance" }).success) return false;
+    if (toolName === "schedule_legal_reminder" &&
+        !z.number().int().min(1).max(365).safeParse(input.daysFromNow).success) return false;
+    if (toolName === "check_deadline" && !agentDeadlineDate(input.deadlineKind, input.eventDateIso)) return false;
+    const limits: Record<string, number> = {
+      clauseExcerpt: 1800, recipientName: 120, summary: toolName === "create_case_record" ? 4000 : 260,
+      claimAmount: 60, caseCode: 32, keyword: 80, note: 200, title: 120, reason: 180,
+    };
+    return Object.entries(input).every(([key, value]) => {
+      if (!schema.properties || !Object.hasOwn(schema.properties, key)) return false;
+      const spec = schema.properties[key];
+      if (typeof value === "string" && (value.length > (limits[key] ?? 120) || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value))) return false;
+      if (key === "clauseExcerpt" && typeof value === "string" && value.trim().length < 20) return false;
+      if (spec.enum && !spec.enum.includes(value)) return false;
+      if (spec.type === "array") return Array.isArray(value) && value.length <= 5 && value.every(v => typeof v === "string" && v.length <= 120);
+      if (spec.type === "integer") return Number.isSafeInteger(value);
+      if (typeof value === "number") return spec.type === "number" && Number.isFinite(value);
+      return typeof value === spec.type && typeof value === "string" && value.trim().length > 0;
+    });
+  } catch {
+    return false;
+  }
 }

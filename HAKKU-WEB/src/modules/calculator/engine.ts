@@ -59,7 +59,7 @@ export const TERMINATION_REASONS: TerminationReasonMeta[] = [
   },
   {
     id: "force_majeure",
-    label: "Keadaan Memaksa (Force Majeure)",
+    label: "Perusahaan Tutup karena Keadaan Memaksa",
     applicableTo: ["pkwtt"],
     pesangonMultiplier: 0.5,
     upmkMultiplier: 1.0,
@@ -172,14 +172,14 @@ export function getBaseUpmkMonths(totalServiceMonths: number): number {
  * Menghitung durasi masa kerja dari dua tanggal
  */
 export function calculateTenureFromDates(startDate: Date, endDate: Date): { years: number; months: number; totalMonths: number } {
-  if (endDate.getTime() <= startDate.getTime()) {
+  if (!Number.isFinite(startDate.getTime()) || !Number.isFinite(endDate.getTime()) || endDate.getTime() <= startDate.getTime()) {
     return { years: 0, months: 0, totalMonths: 0 };
   }
 
-  let years = endDate.getFullYear() - startDate.getFullYear();
-  let months = endDate.getMonth() - startDate.getMonth();
+  let years = endDate.getUTCFullYear() - startDate.getUTCFullYear();
+  let months = endDate.getUTCMonth() - startDate.getUTCMonth();
 
-  if (endDate.getDate() < startDate.getDate()) {
+  if (endDate.getUTCDate() < startDate.getUTCDate()) {
     months--;
   }
 
@@ -251,7 +251,7 @@ export function calculateCompensation(
         formula: `(${totalMonths} bulan / 12) × ${formatRupiah(salary)}`,
         legalBasis: "Pasal 15 & 16 PP No. 35 Tahun 2021",
         description:
-          "Wajib dibayarkan kepada pekerja PKWT dengan masa kerja minimal 1 bulan terus-menerus saat kontrak berakhir atau diperpanjang.",
+          "Simulasi untuk masa kerja terus-menerus minimal satu bulan. Periksa setiap perpanjangan, status pekerja asing dan ketentuan usaha mikro atau kecil.",
       });
     }
 
@@ -264,12 +264,12 @@ export function calculateCompensation(
         title: "Ganti Rugi Sisa Masa Kontrak",
         amount: remainingContractPenaltyAmount,
         formula: `${remainingMonths} bulan sisa × ${formatRupiah(salary)}`,
-        legalBasis: "Pasal 62 UU No. 13/2003 jo. Pasal 17 PP No. 35/2021",
+        legalBasis: "Periksa Pasal 62 UU No. 13/2003 dan pengecualian yang relevan.",
         description:
-          "Pihak yang mengakhiri kontrak sebelum jangka waktu berakhir wajib membayar upah pekerja hingga batas waktu berakhirnya jangka waktu perjanjian.",
+          "Contoh nilai sisa upah atas bulan penuh yang Anda masukkan. Periksa kontrak dan pengecualian bersama pendamping.",
       });
       legalNotes.push(
-        "Pengusaha yang memutuskan PKWT sebelum waktu berakhir wajib membayar ganti rugi sisa upah kontrak SEKALIGUS uang kompensasi PKWT atas masa kerja yang telah dijalani."
+        "Perhitungan memakai asumsi pemberi kerja mengakhiri kontrak lebih awal. Periksa pihak yang mengakhiri, alasan, sisa masa kontrak dan kemungkinan pengecualian. Tinjau uang kompensasi PKWT secara terpisah."
       );
     }
   } else {
@@ -329,7 +329,7 @@ export function calculateCompensation(
       formula: `(${formatRupiah(salary)} / 21 hari) × ${unusedLeaveDays} hari cuti`,
       legalBasis: "Pasal 40 ayat (4) huruf a PP No. 35 Tahun 2021",
       description:
-        "Penggantian cuti tahunan yang belum diambil dan belum gugur saat hubungan kerja berakhir.",
+        "Simulasi nilai cuti tersisa memakai pembagi 21 untuk pola lima hari kerja per minggu. Periksa hak cuti yang belum gugur.",
     });
   }
 
@@ -359,7 +359,7 @@ export function calculateCompensation(
 
   // Catatan Hukum Edukatif Tambahan
   legalNotes.push(
-    "Komponen upah yang dijadikan dasar perhitungan adalah Upah Pokok dan Tunjangan Tetap (Pasal 40 ayat 5 PP 35/2021)."
+    "Simulasi memakai upah bulanan yang Anda masukkan. Periksa upah pokok, tunjangan tetap dan pola pembayaran. Untuk cuti, asumsi pembagi 21 mengikuti contoh lima hari kerja per minggu."
   );
   if (input.employmentType === "pkwtt" && input.terminationReason === "resignation") {
     legalNotes.push(
@@ -367,7 +367,7 @@ export function calculateCompensation(
     );
   }
   legalNotes.push(
-    "Hasil simulasi ini merupakan hak normatif minimal undang-undang. Apabila Peraturan Perusahaan (PP) atau PKB mengatur nilai yang lebih tinggi, maka ketentuan yang lebih menguntungkan pekerja yang berlaku."
+    "Hasil ini merupakan estimasi. Periksa tanggal kejadian, perubahan peraturan, putusan pengadilan dan isi perjanjian kerja atau PKB bersama pendamping hukum."
   );
 
   return {

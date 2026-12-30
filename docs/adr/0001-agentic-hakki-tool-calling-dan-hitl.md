@@ -1,7 +1,7 @@
 # ADR-0001: Arsitektur Agentic Hakki dengan Tool Calling, Task Decomposition, dan Human-in-the-Loop
 
 ## Status
-Accepted
+Diperbarui melalui [ADR-0005](0005-persetujuan-server.md)
 
 ## Date
 2026-12-10

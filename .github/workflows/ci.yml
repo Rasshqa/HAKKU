@@ -44,6 +44,9 @@ jobs:
             npm install
           fi
 
+      - name: Check runtime dependency advisories
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Static Lint Analysis
         run: npm run lint
 
@@ -54,6 +57,20 @@ jobs:
         run: npm test
         env:
           TEST_DATABASE_URL: postgresql://postgres:hakku_test@localhost:${{ job.services.postgres.ports[5432] }}/hakku_test
+
+      - name: Approval concurrency and account isolation
+        env:
+          PGHOST: localhost
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+          PGUSER: postgres
+          PGPASSWORD: hakku_test
+          PGDATABASE: hakku_approvals
+          DATABASE_URL: postgresql://postgres:hakku_test@localhost:${{ job.services.postgres.ports[5432] }}/hakku_approvals
+          HAKKU_TEST_DB: postgresql://postgres:hakku_test@localhost:${{ job.services.postgres.ports[5432] }}/hakku_approvals
+        run: |
+          createdb hakku_approvals
+          psql -v ON_ERROR_STOP=1 -f src/modules/db/schema.sql -f src/modules/db/approvals.sql
+          node --import tsx --test tests/approval-postgres.test.ts
 
       - name: Production Build Verification
         run: npm run build

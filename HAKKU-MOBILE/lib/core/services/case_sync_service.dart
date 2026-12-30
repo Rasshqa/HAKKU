@@ -41,22 +41,13 @@ class CaseSyncService {
           'unknownFacts': record.unknownFacts,
           'clarifications': const [],
         },
-        'legalSource': {
-          'id': 'mobile_sync_${record.category}',
-          'title': 'Korpus Hukum Positif RI (${record.categoryLabel})',
-          'sourceUrl': 'https://peraturan.bpk.go.id',
-          'articles': const [],
-          'actionOptions': const [],
-          'uncertainties': record.unknownFacts,
-        },
         'checklistItems': record.checklist.asMap().entries.map((entry) {
           return {
             'id': 'item_${entry.key + 1}',
             'title': entry.value,
             'description': 'Langkah persiapan bukti dan dokumen resmi',
             'required': true,
-            'isCompleted':
-                record.completedChecklistIndices.contains(entry.key),
+            'isCompleted': record.completedChecklistIndices.contains(entry.key),
           };
         }).toList(),
       };
@@ -75,6 +66,7 @@ class CaseSyncService {
 
   /// Tarik daftar perkara dari Cloud DB HAKKU-WEB dan gabungkan ke Hive lokal
   static Future<int> syncFromCloud() async {
+    final session = LocalStorage.sessionRevision;
     if (!canSyncWithCloud) return 0;
     try {
       final res = await DioClient.instance.get(
@@ -82,7 +74,11 @@ class CaseSyncService {
         queryParameters: {'limit': 50},
         options: _authOptions(),
       );
-      if (res.statusCode != 200 || res.data is! Map) return 0;
+      if (session != LocalStorage.sessionRevision ||
+          res.statusCode != 200 ||
+          res.data is! Map) {
+        return 0;
+      }
 
       final data = res.data as Map<dynamic, dynamic>;
       final list = data['data'];
@@ -90,6 +86,7 @@ class CaseSyncService {
 
       var syncedCount = 0;
       for (final item in list) {
+        if (session != LocalStorage.sessionRevision) return 0;
         if (item is! Map) continue;
         final caseCode = item['caseCode']?.toString();
         if (caseCode == null || caseCode.isEmpty) continue;
@@ -110,10 +107,15 @@ class CaseSyncService {
             ApiEndpoints.caseDetail(caseCode),
             options: _authOptions(),
           );
+          if (session != LocalStorage.sessionRevision) return 0;
           final detailData = (detailRes.data as Map?)?['data'] as Map?;
-          final intake = detailData?['intake'] as Map?;
+          if (detailData == null ||
+              detailData['caseRecord']?['caseCode'] != caseCode) {
+            continue;
+          }
+          final intake = detailData['intake'] as Map?;
           final factsSummary = intake?['factsSummary'] as Map?;
-          final checklistsRaw = detailData?['checklists'] as List? ?? const [];
+          final checklistsRaw = detailData['checklists'] as List? ?? const [];
 
           final record = LocalCaseRecord(
             caseCode: caseCode,

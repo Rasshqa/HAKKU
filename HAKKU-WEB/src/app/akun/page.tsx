@@ -56,8 +56,8 @@ export default function AccountPage() {
             setCasesError("Gagal memuat daftar perkara dari server. Silakan muat ulang halaman.");
           }
         }
-      } catch (err) {
-        console.error("Gagal memuat sesi:", err);
+      } catch {
+        console.error("Gagal memuat sesi:");
         setCasesError("Terjadi gangguan koneksi saat memuat data perkara Anda.");
       } finally {
         setIsLoading(false);
@@ -76,8 +76,8 @@ export default function AccountPage() {
       }
       setSession(null);
       router.push("/");
-    } catch (err) {
-      console.error("Gagal keluar:", err);
+    } catch {
+      console.error("Gagal keluar:");
     } finally {
       setIsLoggingOut(false);
     }
@@ -206,7 +206,7 @@ export default function AccountPage() {
               Alur Pendampingan Terstruktur
             </h3>
             <p className="text-xs text-brand-muted mt-1 leading-relaxed">
-              Penguraian kronologi, telaah pasal, dan rekomendasi langkah hukum terverifikasi.
+              Penguraian kronologi, telaah pasal, dan rekomendasi langkah awal untuk ditinjau.
             </p>
           </Link>
 

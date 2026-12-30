@@ -7,7 +7,7 @@ import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 export const metadata: Metadata = {
   title: "Audit Matriks Bukti & Berita Acara Kejadian | HAKKU",
   description:
-    "Evaluasi kekuatan alat bukti hukum digital dan fisik Anda serta susun naskah Berita Acara Kronologis Kejadian resmi sesuai standar Pasal 184 KUHAP & UU ITE No. 1/2024.",
+    "Susun kronologi, inventarisasi dokumen, dan tinjau draf bukti bersama pendamping hukum.",
 };
 
 export default function BuktiPage() {
@@ -19,11 +19,11 @@ export default function BuktiPage() {
           <Breadcrumbs
             items={[
               { label: "Hukum Pembuktian", href: "/pendampingan" },
-              { label: "Audit Matriks Alat Bukti (Pasal 184 KUHAP)" },
+              { label: "Audit Matriks Alat Bukti (Pasal 235 UU 20/2025 (cek aturan peralihan))" },
             ]}
           />
           <span className="self-start sm:self-auto text-xs font-semibold text-[#1B365D] bg-[#E8EEF5] border border-[#1B365D]/25 px-2.5 py-1 rounded-full">
-            Hukum Pembuktian • Pasal 184 KUHAP
+            Hukum Pembuktian • Pasal 235 UU 20/2025 (cek aturan peralihan)
           </span>
         </div>
 
@@ -60,7 +60,7 @@ export default function BuktiPage() {
                 <span>Sahnya Bukti Elektronik (UU ITE)</span>
               </div>
               <p>
-                Berdasarkan <strong>Pasal 5 & 6 UU ITE No. 1/2024 jo. UU 11/2008</strong>, tangkapan layar chat WhatsApp, email, dan mutasi m-banking adalah alat bukti hukum yang sah yang memperluas alat bukti petunjuk dalam <strong>Pasal 184 KUHAP</strong>.
+                Berdasarkan <strong>Pasal 5 & 6 UU ITE No. 1/2024 jo. UU 11/2008</strong>, tangkapan layar chat WhatsApp, email, dan mutasi m-banking adalah alat bukti hukum yang sah yang memperluas alat bukti petunjuk dalam <strong>Pasal 235 UU 20/2025 (cek aturan peralihan)</strong>.
               </p>
             </div>
 

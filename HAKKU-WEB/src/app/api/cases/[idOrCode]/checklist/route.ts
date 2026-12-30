@@ -1,3 +1,4 @@
+import { readBoundedJson } from "@/lib/security";
 import { NextRequest, NextResponse } from "next/server";
 import { ToggleChecklistInputSchema } from "@/modules/db/types";
 import { getCaseRepository } from "@/modules/db/repository";
@@ -44,7 +45,7 @@ export async function PATCH(
       );
     }
 
-    const rawBody = await request.json().catch(() => null);
+    const rawBody = await readBoundedJson(request, 128 * 1024);
     const parseResult = ToggleChecklistInputSchema.safeParse(rawBody);
 
     if (!parseResult.success) {
@@ -54,7 +55,7 @@ export async function PATCH(
       );
     }
 
-    const repository = getCaseRepository();
+    const repository = getCaseRepository(sessionUser.id);
     const existingCase =
       (await repository.getCaseByCode(idOrCode)) ||
       (await repository.getCaseById(idOrCode));

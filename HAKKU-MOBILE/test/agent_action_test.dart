@@ -1,8 +1,33 @@
+import 'dart:convert';
+import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hakku_mobile/domain/ai/agent_action.dart';
 
 void main() {
+  test('web and mobile require the same decision receipts', () {
+    final fixtures =
+        jsonDecode(File('../docs/approval-fixtures.json').readAsStringSync())
+            as List;
+    for (final item in fixtures) {
+      final gate = AgentApprovalGate.fromJson(
+          {'id': 'test', 'toolName': item['toolName']});
+      final response = {
+        'gateId': 'test',
+        'toolName': gate.toolName,
+        'status': 'approved',
+        'result': item['result']
+      };
+      expect(gate.confirms('approve', response), item['valid'],
+          reason: gate.toolName);
+      expect(gate.confirms('reject', response), isFalse);
+    }
+  });
+
   group('AgentActionCard', () {
+    test('cancelled actions stay inactive while safety help remains available', () {
+      expect(AgentActionCard.buildOfflineFallback('Jangan hitung pesangon'), isEmpty);
+      expect(AgentActionCard.buildOfflineFallback('Jangan buat surat, saya diancam').single.isUrgent, isTrue);
+    });
     test('parses server JSON payload accurately', () {
       final card = AgentActionCard.fromJson({
         'id': 'act_calc_1',
@@ -85,6 +110,25 @@ void main() {
       expect(plan.pendingApprovalCount, 1);
       expect(gate.toolName, 'create_case_record');
       expect(gate.status, 'pending');
+      expect(gate.payload, isEmpty);
+      final receipt = {
+        'gateId': gate.id,
+        'toolName': gate.toolName,
+        'status': 'approved'
+      };
+      expect(gate.confirms('approve', receipt), isFalse);
+      expect(gate.confirms('reject', receipt), isFalse);
+      expect(gate.confirms('approve', null), isFalse);
+      expect(
+          gate.confirms('approve', {...receipt, 'gateId': 'other'}), isFalse);
+      expect(
+          gate.confirms(
+              'approve', {...receipt, 'toolName': 'update_case_status'}),
+          isFalse);
+      expect(
+          gate.confirms('reject', {...receipt, 'status': 'rejected'}), isTrue);
+      expect(
+          gate.confirms('other', {...receipt, 'status': 'rejected'}), isFalse);
       expect(gate.parameters.first.value, 'Ketenagakerjaan');
     });
   });

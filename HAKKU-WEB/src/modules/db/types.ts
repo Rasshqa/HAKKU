@@ -111,6 +111,24 @@ export const CreateCaseInputSchema = z.object({
     .max(50),
 });
 
+// Older Flutter archives use local category names and carry placeholder citations.
+// The API chooses the legal reference after parsing the case category.
+const legacyCategories = new Map([
+  ["digital_scam", "consumer_digital"],
+  ["consumer_dispute", "consumer_digital"],
+  ["general_civil", "general_dispute"],
+  ["other", "general_dispute"],
+]);
+
+export const CaseSubmissionSchema = CreateCaseInputSchema.omit({ legalSource: true }).extend({
+  factSummary: CreateCaseInputSchema.shape.factSummary.extend({
+    category: z.preprocess(
+      value => typeof value === "string" ? legacyCategories.get(value) ?? value : value,
+      CaseCategorySchema
+    ),
+  }),
+});
+
 export type CreateCaseInput = z.infer<typeof CreateCaseInputSchema>;
 
 export const ToggleChecklistInputSchema = z.object({

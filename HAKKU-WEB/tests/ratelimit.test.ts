@@ -93,9 +93,7 @@ import {
   AI_BUDGET_LIMITS,
   compressChatMessageForLlm,
   detectLowEffortSpam,
-  getCachedAiResponse,
   resetAiGuardStateForTest,
-  setCachedAiResponse,
 } from "../src/lib/ai-guard";
 
 describe("Consultation Interview Turn & Cost Limitation", () => {
@@ -106,7 +104,7 @@ describe("Consultation Interview Turn & Cost Limitation", () => {
     assert.equal(AI_BUDGET_LIMITS.globalPerHour, 20);
   });
 
-  it("ai-guard harus memblokir spam karakter/kata, mengompres riwayat lama, dan men-cache respons identik", () => {
+  it("ai-guard harus memblokir spam karakter/kata, mengompres riwayat lama", () => {
     resetAiGuardStateForTest();
     assert.equal(detectLowEffortSpam("aaaaaaaaaaaaaaaa"), true);
     assert.equal(
@@ -123,8 +121,6 @@ describe("Consultation Interview Turn & Cost Limitation", () => {
     assert.ok(compressed.length < 550);
     assert.equal(compressChatMessageForLlm(longOldMsg, true).length, 700);
 
-    setCachedAiResponse("intake", "cerita uji coba", { ok: true });
-    assert.deepEqual(getCachedAiResponse("intake", "  CERITA   UJI COBA "), { ok: true });
   });
 
   it("countUserTurns harus menghitung jumlah pesan user secara akurat", () => {

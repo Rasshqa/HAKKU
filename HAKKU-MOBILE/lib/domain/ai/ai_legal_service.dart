@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import '../../core/constants/api_endpoints.dart';
 import '../../core/storage/local_storage.dart';
-import '../legal/legal_corpus.dart';
 import 'agent_action.dart';
 
 /// Role pesan chat konsultasi hukum
@@ -63,7 +62,7 @@ Anda berbicara dengan bahasa Indonesia yang ramah, santun, lugas, dan mudah dipa
 MISI ANDA:
 1. Memvalidasi situasi warga dengan empati tanpa menghakimi.
 2. Membedah duduk perkara & menjelaskan hak-hak warga berdasarkan hukum positif Republik Indonesia.
-3. Mengutip dasar hukum yang sah & tepat (PP No. 35/2021, UU No. 13/2003, UU No. 1/2024 ITE, UU No. 27/2022 PDP, KUHPerdata, KUHP, POJK). Dilarang keras mengarang nomor pasal fiktif!
+3. Pisahkan ringkasan cerita, interpretasi sementara dan saran. Jangan kutip nomor pasal atau peraturan dari ingatan.
 4. Memberikan rekomendasi bukti-bukti krusial yang harus diamankan (chat WhatsApp, mutasi rekening, slip gaji, surat resmi).
 5. Memandu langkah nyata bertahap: Musyawarah Damai -> Bipartit -> Somasi Tertulis -> Pengaduan ke Instansi Berwenang (Disnaker/OJK/Kominfo/Polri) -> Pendampingan LBH.
 
@@ -72,10 +71,54 @@ PANTANGAN:
 - Selalu ingatkan bahwa konsultasi ini adalah telaah paralegal awal, bukan kuasa hukum beracara di persidangan.
 ''';
 
-  /// Menyamar data pribadi sensitif sebelum dikirim ke LLM eksternal (UU PDP)
+  static String reviewDirectReply(String reply) {
+    final citation = RegExp(
+      r'\b(?:pasal|ayat|uu(?:d)?|undang[- ]undang|pp|pojk|perpu|perppu|perpres|permen\w*|perma|putusan\s+(?:mk|ma)|kuh(?:ap|p(?:erdata)?))\b',
+      caseSensitive: false,
+    );
+    final lines = reply.split('\n');
+    final retained = lines
+        .where((line) => !citation
+            .hasMatch(line.replaceAll(RegExp(r'[*_\u200B-\u200D]'), '')))
+        .toList();
+    if (lines.length == retained.length) return reply;
+    return [
+      ...retained,
+      'Rujukan hukum yang belum dapat diperiksa disembunyikan. Periksa aturan dan tanggal kejadian bersama pendamping hukum.'
+    ].join('\n').trim();
+  }
+
   static String scrubPii(String input) {
-    var result = input;
+    var result = input
+        .replaceAll(
+            RegExp(r'[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]'),
+            '')
+        .replaceAllMapped(RegExp(r'[！-～]'),
+            (match) => String.fromCharCode(match[0]!.codeUnitAt(0) - 0xfee0))
+        .replaceAllMapped(RegExp(r'[٠-٩۰-۹]'),
+            (match) => (match[0]!.codeUnitAt(0) % 16).toString());
+    result = result.replaceAll(
+        RegExp(
+            r'\b(?:no\.?\s*(?:rek(?:ening)?|hp|telp)|norek|rekening|nik|npwp|ktp|kk|iban|bca|bni|bri|mandiri|bsi|cimb|danamon)\b\s*[:=#.-]?\s*(?:\+?62\s*)?(?:\d[ ().-]?){6,21}\d\b',
+            caseSensitive: false),
+        '[IDENTITAS_DISAMARKAN]');
+    result = result.replaceAll(
+      RegExp(
+          r'\b(?:otp|pin|password|kata sandi|kode verifikasi|token akses)(?:\s*[:=#-]\s*|\s+)[^,;\s]{4,120}',
+          caseSensitive: false),
+      '[RAHASIA_DISAMARKAN]',
+    );
+    result = result.replaceAll(
+        RegExp(r'\b\d{2}\.\d{3}\.\d{3}\.\d-\d{3}\.\d{3}\b'),
+        '[NPWP_DISAMARKAN]');
+    result = result.replaceAll(
+        RegExp(
+            r'\b(?:nomor rekening|rekening|rek\.?|bca|bri|bni|mandiri)\s*[:#-]?\s*\d[\d -]{7,18}\d\b',
+            caseSensitive: false),
+        '[REKENING_DISAMARKAN]');
     result = result.replaceAll(RegExp(r'\b\d{16}\b'), '[NIK_DISAMARKAN]');
+    result = result.replaceAll(
+        RegExp(r'\b(?:\d[ .-]?){14,17}\d\b'), '[IDENTITAS_DISAMARKAN]');
     result = result.replaceAll(
       RegExp(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b'),
       '[EMAIL_DISAMARKAN]',
@@ -84,10 +127,29 @@ PANTANGAN:
       RegExp(r'(?:\+62|62|0)8[1-9][0-9\-\s]{7,13}\b'),
       '[NOMOR_HP_DISAMARKAN]',
     );
+    result = result.replaceAll(
+      RegExp(
+          r'\b(?:nama(?: saya| lengkap| pihak| klien)?|alamat(?: saya| rumah| domisili)?|domisili|penerima|pengirim|pemilik akun|atas nama|a\.n\.|jalan|jl\.)(?:\s*[:=]\s*|\s+)[^,;!?\n"{}]{2,240}',
+          caseSensitive: false),
+      '[IDENTITAS_DISAMARKAN]',
+    );
+    result = result.replaceAll(
+        RegExp(r'(?:\+?62[ .-]?(?:\(0\))?|0)[ .-]?8[1-9](?:[ .-]?\d){7,12}\b'),
+        '[NOMOR_HP_DISAMARKAN]');
+    result = result.replaceAll(
+        RegExp(r'\b(?:HK|HAKKU)-\d{4}-[A-Z0-9]{4,20}\b', caseSensitive: false),
+        '[KODE_KASUS]');
+    result = result.replaceAll(
+      RegExp(
+          r'\b(?:nik|npwp|nomor rekening|rek\.?|nomor rek\.?|kk|ktp|nomor kartu|paspor)(?:\s*[:=#-]\s*|\s+)(?:[a-z]\s*)?\d[\d. -]{5,23}\d\b',
+          caseSensitive: false),
+      '[IDENTITAS_DISAMARKAN]',
+    );
     return result;
   }
 
   static Stream<String> streamReply({
+    String? sessionId,
     required List<ConsultationMessage> history,
     required String currentMessage,
     void Function(String status)? onStatusUpdate,
@@ -97,21 +159,30 @@ PANTANGAN:
     void Function(String notice)? onSessionLimitExceeded,
     CancelToken? cancelToken,
   }) async* {
+    final session = LocalStorage.sessionRevision;
     final apiKey = LocalStorage.getGeminiApiKey();
     final modelName = LocalStorage.getLlmModel();
 
     onStatusUpdate?.call('Menganalisis duduk perkara...');
     await Future.delayed(const Duration(milliseconds: 100));
 
-    // 1. Prioritas Utama: Hubungkan ke HAKKU Cloud AI Brain (9router Eris-Kiro -> fallback Gemini)
+    if (session != LocalStorage.sessionRevision ||
+        cancelToken?.isCancelled == true) {
+      return;
+    }
     if (modelName != 'offline-engine') {
       onStatusUpdate?.call('Menghubungkan ke Hakki AI Cloud (PII tersamar)...');
       final cloudResult = await _fetchFromHakkuCloud(
+        sessionId: sessionId,
         history: history,
         currentMessage: currentMessage,
         cancelToken: cancelToken,
       );
 
+      if (session != LocalStorage.sessionRevision ||
+          cancelToken?.isCancelled == true) {
+        return;
+      }
       if (cloudResult != null && cloudResult.reply.trim().isNotEmpty) {
         if (cloudResult.limitExceeded) {
           onSessionLimitExceeded?.call(
@@ -135,7 +206,10 @@ PANTANGAN:
       }
     }
 
-    // 2. Cadangan Cloud: Jika user mengonfigurasi Gemini API Key pribadi, gunakan streaming Gemini langsung
+    if (session != LocalStorage.sessionRevision ||
+        cancelToken?.isCancelled == true) {
+      return;
+    }
     if (modelName != 'offline-engine' &&
         apiKey != null &&
         apiKey.trim().isNotEmpty &&
@@ -155,20 +229,26 @@ PANTANGAN:
       try {
         await for (final chunk in controller.stream) {
           emittedAny = true;
-          yield chunk;
+          if (session != LocalStorage.sessionRevision) return;
+          yield* _emitWordStream(reviewDirectReply(chunk),
+              cancelToken: cancelToken);
         }
         if (emittedAny) return;
       } catch (_) {
-        onStatusUpdate?.call('Koneksi cloud terganggu, beralih ke mesin hukum offline...');
+        onStatusUpdate?.call(
+            'Koneksi cloud terganggu, beralih ke mesin hukum offline...');
       }
     }
 
-    // 3. Cadangan Terakhir: High-Precision Offline Legal Engine
-    onStatusUpdate?.call('Menyelaraskan dengan peraturan hukum positif RI...');
+    onStatusUpdate?.call('Menyiapkan panduan luring...');
     await Future.delayed(const Duration(milliseconds: 140));
 
     onStatusUpdate?.call('Menyusun telaah & rekomendasi taktis...');
-    final fullResponse = _generateLegalAnalysis(currentMessage, history);
+    if (session != LocalStorage.sessionRevision ||
+        cancelToken?.isCancelled == true) {
+      return;
+    }
+    final fullResponse = _generateLegalAnalysis(currentMessage);
     final offlineActions = AgentActionCard.buildOfflineFallback(currentMessage);
     if (offlineActions.isNotEmpty) {
       onActionsReceived?.call(offlineActions);
@@ -209,6 +289,7 @@ PANTANGAN:
         List<AgentApprovalGate> approvalGates,
         bool limitExceeded,
       })?> _fetchFromHakkuCloud({
+    String? sessionId,
     required List<ConsultationMessage> history,
     required String currentMessage,
     CancelToken? cancelToken,
@@ -234,10 +315,10 @@ PANTANGAN:
 
     final messagesPayload = <Map<String, String>>[
       for (final m in recent)
-        if (m.role == ChatRole.user || m.role == ChatRole.assistant)
+        if (m.role == ChatRole.user)
           {
-            'role': m.role == ChatRole.user ? 'user' : 'assistant',
-            'content': m.role == ChatRole.user ? scrubPii(m.content) : m.content,
+            'role': 'user',
+            'content': scrubPii(m.content),
           },
       if (!alreadyEndsWithCurrent)
         {
@@ -250,6 +331,7 @@ PANTANGAN:
       final response = await dio.post<Map<String, dynamic>>(
         ApiEndpoints.consultationChat,
         data: {
+          if (sessionId != null) 'sessionId': sessionId,
           'messages': messagesPayload,
           'mode': 'discussion',
         },
@@ -323,10 +405,11 @@ PANTANGAN:
   static Future<Map<String, dynamic>?> executeApprovedAction({
     required String gateId,
     required String decision, // 'approve' | 'reject'
-    required String toolName,
-    required Map<String, dynamic> payload,
   }) async {
+    if (decision != 'approve' && decision != 'reject') return null;
+    final revision = LocalStorage.sessionRevision;
     final token = LocalStorage.getGoogleIdToken();
+    if (token == null || token.isEmpty) return null;
     final dio = Dio(BaseOptions(
       baseUrl: ApiEndpoints.baseUrl,
       connectTimeout: const Duration(seconds: 10),
@@ -334,7 +417,7 @@ PANTANGAN:
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+        'Authorization': 'Bearer $token',
       },
     ));
 
@@ -344,10 +427,9 @@ PANTANGAN:
         data: {
           'gateId': gateId,
           'decision': decision,
-          'toolName': toolName,
-          'payload': payload,
         },
       );
+      if (revision != LocalStorage.sessionRevision) return null;
       final data = response.data;
       if (data != null && data['success'] == true && data['data'] is Map) {
         return Map<String, dynamic>.from(data['data'] as Map);
@@ -378,15 +460,16 @@ PANTANGAN:
     final contents = <Map<String, dynamic>>[];
 
     // Masukkan sliding history (maks 6 pesan terakhir) dengan penyamaran PII tanpa duplikasi pesan terakhir
-    final recent = history.length > 6 ? history.sublist(history.length - 6) : history;
+    final recent =
+        history.length > 6 ? history.sublist(history.length - 6) : history;
     final alreadyEndsWithCurrent = recent.isNotEmpty &&
         recent.last.role == ChatRole.user &&
         scrubPii(recent.last.content).trim() == currentMessage.trim();
-    for (final m in recent) {
+    for (final m in recent.where((m) => m.role == ChatRole.user)) {
       contents.add({
         'role': m.role.toApiRole(),
         'parts': [
-          {'text': m.role.toApiRole() == 'user' ? scrubPii(m.content) : m.content}
+          {'text': scrubPii(m.content)}
         ],
       });
     }
@@ -457,9 +540,6 @@ PANTANGAN:
                   final partText = parts[0]['text'] as String?;
                   if (partText != null) {
                     fullAccumulated.write(partText);
-                    if (!controller.isClosed) {
-                      controller.add(fullAccumulated.toString());
-                    }
                   }
                 }
               }
@@ -467,7 +547,11 @@ PANTANGAN:
           }
         },
         onDone: () {
-          if (!controller.isClosed) controller.close();
+          if (controller.isClosed) return;
+          if (fullAccumulated.isNotEmpty) {
+            controller.add(fullAccumulated.toString());
+          }
+          controller.close();
         },
         onError: (e) {
           if (!controller.isClosed) {
@@ -485,214 +569,125 @@ PANTANGAN:
     }
   }
 
-  /// Mesin Penalaran Hukum Offline (High-Precision Indonesian Legal Corpus)
-  static String _generateLegalAnalysis(
-    String userQuery,
-    List<ConsultationMessage> history,
-  ) {
+  static String _generateLegalAnalysis(String userQuery) {
     final lower = userQuery.toLowerCase();
+    const notice =
+        'Panduan luring. Periksa tanggal kejadian, aturan peralihan, '
+        'dan dokumen Anda bersama pendamping hukum.';
 
-    // 1. Ketenagakerjaan: PHK, Pesangon, Kontrak PKWT
+    if (lower.contains('pinjol') ||
+        lower.contains('debt collector') ||
+        RegExp(r'\bdc\b').hasMatch(lower) ||
+        lower.contains('sebar data') ||
+        lower.contains('kontak darurat') ||
+        lower.contains('teror') ||
+        lower.contains('ancam')) {
+      return '''$notice
+
+Jika ada ancaman langsung, utamakan keselamatan. Cari tempat aman dan hubungi polisi atau orang yang Anda percaya bila aman untuk melakukannya.
+
+Bukti yang bisa disimpan dengan aman
+• Pesan ancaman, nomor penagih dan waktu panggilan.
+• Nama aplikasi, perjanjian dan riwayat pengaduan.
+
+Langkah berikutnya
+Gunakan kanal resmi OJK untuk mengecek penyelenggara dan jalur pengaduan. Jangan memberikan OTP atau PIN. Penilaian atas ancaman atau penggunaan data memerlukan pemeriksaan isi pesan dan konteksnya. Apakah Anda sekarang berada di tempat aman?''';
+    }
+
     if (lower.contains('phk') ||
         lower.contains('pecat') ||
         lower.contains('pesangon') ||
         lower.contains('bipartit') ||
         lower.contains('disnaker')) {
-      return '''Saya memahami situasi ini berat bagi Anda. Mari kita telaah hak-hak hukum Anda secara objektif berdasarkan hukum ketenagakerjaan Republik Indonesia.
+      return '''$notice
 
-1. Posisi Hukum & Hak Anda:
-Pengusaha tidak dapat melakukan Pemutusan Hubungan Kerja (PHK) secara sepihak tanpa dasar alasan yang sah. Berdasarkan Pasal 40 PP No. 35 Tahun 2021 jo. UU No. 6 Tahun 2023, Anda berhak atas:
-• Uang Pesangon (UP) sebesar 1 hingga 9 kali upah bulanan (tergantung masa kerja).
-• Uang Penghargaan Masa Kerja (UPMK) jika Anda telah bekerja minimal 3 tahun.
-• Uang Penggantian Hak (UPH) atas sisa cuti tahunan yang belum gugur dan ongkos pulang.
+Apa alasan PHK dalam surat yang Anda terima, dan kapan surat itu diterima?
 
-2. Dasar Regulasi Positif:
-• Pasal 37–59 PP No. 35 Tahun 2021 (Formula perhitungan kompensasi PHK).
-• UU No. 2 Tahun 2004 (Tata cara penyelesaian perselisihan hubungan industrial).
+Dokumen yang perlu disiapkan
+• Kontrak PKWT atau PKWTT, tanggal mulai dan akhir bekerja.
+• Slip gaji yang memisahkan upah pokok, tunjangan tetap dan komponen lain.
+• Pemberitahuan PHK dan catatan perundingan Bipartit.
 
-3. Bukti Krusial yang Wajib Diamankan:
-• Perjanjian Kerja Waktu Tertentu/Tidak Tertentu (PKWT/PKWTT) atau SK Pengangkatan.
-• Bukti transfer upah / slip gaji 3 bulan terakhir.
-• Surat pemberitahuan PHK tertulis beserta alasan resminya.
-• Riwayat percakapan WhatsApp/email instruksi dari atasan atau HRD.
+Rujukan awal
+Periksa Pasal 40 PP No. 35 Tahun 2021 untuk komponen Uang Pesangon. Jenis kontrak, masa kerja dan alasan PHK dapat mengubah perhitungan.
 
-4. Langkah Taktis yang Disarankan:
-1. Jika Anda menolak PHK atau nominal pesangon di bawah ketentuan PP 35/2021, sampaikan surat penolakan tertulis paling lambat 7 hari kerja sejak surat diterima.
-2. Ajukan perundingan Bipartit secara musyawarah mufakat (jangka waktu maksimal 30 hari kerja).
-3. Jika Anda sudah tahu besaran gaji dan masa kerja, sebutkan di sini agar saya bantu hitungkan estimasi haknya.
-
-Ada yang ingin Anda tanyakan mengenai alasan PHK yang dicantumkan perusahaan?''';
+Langkah berikutnya
+Catat tanggal penerimaan surat dan tanyakan segera kepada Disnaker atau pendamping tentang tenggat penolakan. Apakah sudah ada perundingan tertulis?''';
     }
 
-    // 2. Ketenagakerjaan: Upah / Gaji Ditahan / Lembur Tak Dibayar
     if (lower.contains('gaji') ||
         lower.contains('upah') ||
         lower.contains('lembur') ||
         lower.contains('ijazah') ||
         lower.contains('tunjangan') ||
         lower.contains('thr')) {
-      return '''Hak atas upah dan imbalan kerja dilindungi secara tegas oleh undang-undang. Penahanan gaji atau ijazah tanpa persetujuan sah merupakan pelanggaran hak normatif pekerja.
+      return '''$notice
 
-1. Hak Normatif Anda:
-Upah yang belum dibayarkan tetap merupakan utang pengusaha yang wajib dilunasi. Pengusaha yang terlambat membayar upah dikenakan denda keterlambatan per hari berdasarkan ketentuan hukum.
+Catat periode kerja, jadwal pembayaran dan komponen upah atau dokumen yang dipersoalkan.
 
-2. Dasar Hukum Resmi:
-• Pasal 93 & Pasal 95 UU No. 13 Tahun 2003 tentang Ketenagakerjaan.
-• PP No. 36 Tahun 2021 jo. PP No. 51 Tahun 2023 tentang Pengupahan.
-• Penahanan ijazah tidak memiliki dasar hukum dalam UU Ketenagakerjaan dan dapat diadukan ke Pengawas Ketenagakerjaan.
+Bukti yang bisa disiapkan
+• Kontrak, slip gaji, bukti pembayaran dan rekap presensi.
+• Permintaan tertulis kepada perusahaan serta jawabannya.
 
-3. Bukti yang Perlu Dikumpulkan:
-• Kontrak kerja yang memuat besaran upah yang disepakati.
-• Mutasi rekening bank yang membuktikan nihilnya pembayaran pada tanggal gajian.
-• Rekap jam kerja lembur atau presensi kehadiran.
-• Catatan tertulis penagihan ke HRD atau atasan.
-
-4. Rekomendasi Tindakan:
-1. Kirimkan surat peringatan/somasi internal pertama meminta pelunasan hak normatif dalam waktu 3x24 jam.
-2. Catat seluruh respons tertulis HRD atau atasan sebagai dasar pengaduan.
-3. Apabila diabaikan, bawa bukti-bukti tersebut ke Kantor Dinas Tenaga Kerja (Disnaker) kabupaten/kota setempat untuk mediasi pengawasan kerja.
-
-Sudah berapa lama gaji tersebut tertunggak dan apakah ada tanggapan tertulis dari pihak perusahaan?''';
+Langkah berikutnya
+Minta rincian tertulis dari perusahaan. Bawa dokumen ke Disnaker atau serikat pekerja bila perlu. Apa yang belum dibayar atau dokumen apa yang masih ditahan?''';
     }
 
-    // 3. Pinjol, Intimidasi Debt Collector, & Penyebaran Data Pribadi
-    if (lower.contains('pinjol') ||
-        lower.contains('debt collector') ||
-        lower.contains('dc') ||
-        lower.contains('sebar data') ||
-        lower.contains('kontak darurat') ||
-        lower.contains('teror') ||
-        lower.contains('ancam')) {
-      return '''Menghadapi intimidasi atau ancaman penagihan memerlukan ketenangan dan langkah taktis yang tepat. Hukum Indonesia melarang keras penagihan dengan teror, ancaman kekerasan, maupun penyebaran data pribadi.
-
-1. Perlindungan Hukum Anda:
-• Penagihan hanya boleh dilakukan kepada debitur yang bersangkutan dan nomor kontak darurat resmi yang telah disetujui, maksimal pukul 20.00 waktu setempat.
-• Dilarang menggunakan ancaman kekerasan, mempermalukan, atau merugikan harkat martabat debitur.
-• Penyebaran data foto/KTP/kontak ke pihak ketiga di luar kontrak adalah tindak pidana.
-
-2. Dasar Hukum Tegas:
-• POJK No. 10/POJK.05/2022 & POJK No. 22 Tahun 2023 tentang Pelindungan Konsumen Sektor Jasa Keuangan.
-• Pasal 65 jo. Pasal 67 UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) — ancaman pidana hingga 5 tahun penjara.
-• Pasal 27B UU No. 1 Tahun 2024 (Revisi UU ITE) tentang larangan pengancaman elektronik.
-
-3. Tindakan Pengamanan Bukti:
-• Ambil tangkapan layar (screenshot) seluruh pesan ancaman, nomor telepon penagih, dan riwayat panggilan.
-• Simpan rekaman audio bila terjadi telepon bernada intimidasi.
-• Cek legalitas platform di situs resmi OJK (ojk.go.id atau WhatsApp OJK 081-157-157-157).
-
-4. Langkah Solutif:
-1. Jika pinjol ilegal: Jangan panik. Buat laporan resmi melalui Satgas PASTI OJK (waspadainvestasi@ojk.go.id) dan portal Patroli Siber Polri (patrolisiber.id).
-2. Jika pinjol legal OJK yang melanggar kode etik: Laporkan ke Kontak OJK 157 dan Asosiasi AFPI (afpi.or.id).
-3. Anda dapat menolak berkomunikasi di luar jalur resmi penagihan.
-
-Apakah pihak penagih sudah menghubungi kerabat atau kontak di luar daftar kontak darurat Anda?''';
-    }
-
-    // 4. Penipuan Digital, Belanja Online, Rekening Penampung
     if (lower.contains('penipuan') ||
         lower.contains('tipu') ||
         lower.contains('transfer') ||
         lower.contains('apk') ||
         lower.contains('rekening') ||
         lower.contains('scam')) {
-      return '''Penipuan transaksi digital merupakan kejahatan pidana. Bertindak cepat dalam 1x24 jam pertama sangat menentukan peluang pemblokiran rekening pelaku.
+      return '''$notice
 
-1. Hak & Kedudukan Hukum:
-Anda berhak menuntut pengembalian kerugian serta memproses pelaku secara pidana melalui instansi penegak hukum dan perbankan.
+Segera hubungi bank lewat kanal resminya untuk melaporkan transaksi dan menanyakan pilihan pengamanan dana. Hasil penanganan bergantung pada pemeriksaan bank.
 
-2. Dasar Hukum:
-• Pasal 28 ayat (1) jo. Pasal 45A ayat (1) UU No. 1 Tahun 2024 (ITE) tentang penipuan melalui media elektronik (ancaman pidana 6 tahun).
-• Pasal 378 Kitab Undang-Undang Hukum Pidana (KUHP) tentang Penipuan.
-• Peraturan Bank Indonesia tentang perlindungan nasabah dan pemblokiran rekening terindikasi tindak pidana.
+Simpan bukti
+• Catat waktu transfer, nomor referensi dan urutan komunikasi.
+• Simpan tangkapan layar serta tautan tanpa membuka kembali berkas mencurigakan.
 
-3. Langkah Cepat Wajib Dilakukan Sekarang:
-1. Hubungi call center bank yang Anda gunakan untuk transaksi, laporkan transaksi mencurigakan dan minta penerbitan formulir dispute/surat permohonan blokir.
-2. Hubungi bank tujuan penampung dana pelaku dengan menyertakan bukti transfer dan nomor rekening pelaku.
-3. Laporkan nomor rekening penipu ke situs resmi CekRekening.id milik Kementerian Kominfo agar rekening masuk daftar hitam nasional.
-4. Buat aduan ke portal resmi Kepolisian melalui patrolisiber.id atau SPKT Polres terdekat dengan membawa berkas kronologi tertulis.
+Rujukan awal
+Untuk transaksi elektronik, periksa apakah Pasal 28 ayat (1) dalam UU No. 1 Tahun 2024 relevan dengan isi informasi dan kerugian konsumen. Penilaian pidana memerlukan pemeriksaan tersendiri.
 
-4. Dokumen yang Harus Disiapkan:
-• Tangkapan layar chat tawaran/percakapan dari awal hingga pemblokiran.
-• Bukti mutasi transfer yang memuat nomor referensi bank dan jam transaksi.
-• Tautan (link) akun pelaku atau bukti aplikasi yang dikirimkan.
-
-Berapa nominal kerugian dan apakah transaksi tersebut baru saja terjadi hari ini?''';
+Langkah berikutnya
+Tanyakan prosedur pengaduan ke bank atau kepolisian. Periksa kanal resmi sebelum menggunakan CekRekening.id. Kapan transaksi terjadi dan apakah bank sudah merespons?''';
     }
 
-    // 5. Sewa Menyewa, Kontrak, & Tanah/Properti
     if (lower.contains('sewa') ||
-        lower.contains('kontrak') ||
+        lower.contains('kontrak sewa') ||
         lower.contains('rumah') ||
         lower.contains('tanah') ||
         lower.contains('deposit') ||
         lower.contains('usir')) {
-      return '''Perjanjian sewa-menyewa yang telah disepakati kedua belah pihak mengikat secara hukum sebagaimana undang-undang bagi yang membuatnya.
+      return '''$notice
 
-1. Posisi Hukum:
-• Pemilik tidak berhak mengusir atau memutus sewa sepihak selama masa perjanjian masih berlaku tanpa adanya pelanggaran klausul yang disepakati.
-• Uang deposit jaminan sewa wajib dikembalikan penuh saat masa kontrak berakhir, kecuali terdapat kerusakan fisik yang terbukti secara wajar.
+Periksa klausul tentang jangka waktu, pengakhiran sewa dan pengembalian deposit. Besaran pengembalian bergantung pada isi perjanjian, bukti pembayaran dan kondisi objek sewa.
 
-2. Dasar Hukum:
-• Pasal 1320 & 1338 KUHPerdata (Asas Pacta Sunt Servanda - kesepakatan mengikat sebagai UU).
-• Pasal 1548–1600 KUHPerdata (Peraturan khusus sewa-menyewa barang/tempat tinggal).
-• Pasal 1243 KUHPerdata tentang tuntutan ganti rugi wanprestasi (ingkar janji).
-
-3. Langkah Mitigasi & Penyelesaian:
-1. Periksa kembali pasal perjanjian sewa tertulis Anda (khususnya klausul pemutusan sepihak dan deposit).
-2. Dokumentasikan kondisi fisik tempat sewa (foto & video) sebagai bukti tidak ada kerusakan sepihak.
-3. Kirimkan surat pemberitahuan/somasi musyawarah secara tertulis.
-
-Apakah terdapat surat perjanjian sewa tertulis atau kesepakatan dilakukan melalui pesan teks?''';
+Langkah berikutnya
+Simpan salinan perjanjian, foto serah terima dan kuitansi. Bila aman, minta rincian tertulis untuk setiap potongan. Apa yang disepakati mengenai deposit dan kapan sewa berakhir?''';
     }
 
-    // 6. Sengketa Konsumen & Transaksi Barang/Jasa
     if (lower.contains('barang') ||
         lower.contains('rusak') ||
         lower.contains('garansi') ||
         lower.contains('konsumen') ||
         lower.contains('uang kembali') ||
         lower.contains('refund')) {
-      return '''Sebagai konsumen, Anda dilindungi oleh Undang-Undang Perlindungan Konsumen atas barang atau jasa yang tidak sesuai standar atau rusak bukan karena kesalahan pemakaian.
+      return '''$notice
 
-1. Hak Konsumen yang Dijamin:
-• Hak atas kenyamanan, keamanan, dan keselamatan dalam mengonsumsi barang/jasa.
-• Hak atas informasi yang benar, jelas, dan jujur mengenai kondisi dan jaminan barang.
-• Hak untuk mendapatkan kompensasi, ganti rugi, atau penggantian barang sejenis/pengembalian uang (refund) jika barang cacat tersembunyi.
+Kumpulkan bukti pembelian, uraian barang saat ditawarkan, ketentuan garansi dan foto kerusakan.
 
-2. Dasar Regulasi:
-• UU No. 8 Tahun 1999 tentang Perlindungan Konsumen (khususnya Pasal 4, 7, dan 19).
-• Larangan pencantuman Klausula Baku "Barang yang sudah dibeli tidak dapat ditukar/dikembalikan" (Pasal 18 UU No. 8/1999 batal demi hukum).
-
-3. Langkah Penyelesaian:
-1. Ajukan klaim komplain tertulis ke pihak penjual/pelaku usaha dengan melampirkan video unboxing dan struk/invoice pembelian.
-2. Jika pelaku usaha menolak beritikad baik, Anda dapat mengadukan ke Badan Penyelesaian Sengketa Konsumen (BPSK) daerah Anda atau melalui layanan konsumen Kementerian Perdagangan (kemendag.go.id).
-
-Bagaimana tanggapan terakhir penjual ketika Anda mengajukan klaim kerusakan barang tersebut?''';
+Langkah berikutnya
+Sampaikan keluhan tertulis kepada penjual dan simpan jawabannya. Bila perlu, tanyakan kepada BPSK setempat apakah sengketa Anda termasuk kewenangannya. Pilihan penyelesaian bergantung pada jenis transaksi dan bukti. Apa tanggapan terakhir penjual?''';
     }
 
-    // 7. Respon Analisis Mendalam Umum / Dinamis
-    final matchingSource = LegalCorpus.sources.firstWhere(
-      (s) => s.category == LegalCategory.civil,
-      orElse: () => LegalCorpus.sources.first,
-    );
+    return '''$notice
 
-    return '''Terima kasih telah berkonsultasi dengan HAKKU. Mari kita bedah persoalan ini dari kacamata hukum positif Republik Indonesia.
+Informasi yang tersedia belum cukup untuk memilih dasar hukum.
 
-1. Telaah Kasus:
-Persoalan yang Anda hadapi terindikasi memerlukan pembuktian fakta materiel yang runtut, kejelasan kedudukan hukum para pihak, dan inventarisasi kerugian yang timbul.
+Bila aman, buat catatan singkat berisi tanggal kejadian, hubungan para pihak dan tujuan Anda. Simpan dokumen asli. Hindari mencantumkan identitas lengkap atau nomor rekening di sini.
 
-2. Dasar Acuan Regulasi:
-• ${matchingSource.title} — ${matchingSource.fullTitle}
-• Ringkasan yuridis: ${matchingSource.summary}
-• Prinsip hukum acara: Barang siapa mendalilkan mempunyai hak, ia wajib membuktikannya dengan alat bukti yang sah.
-
-3. Rekomendasi Langkah Taktis:
-1. **Inventarisasi Dokumen:** Kumpulkan kronologi kejadian berurutan tanggal, bukti komunikasi tertulis, dan dokumen transaksi pendukung.
-2. **Upayakan Musyawarah Terukur:** Lakukan pendekatan damai dengan mengirimkan teguran tertulis yang mencantumkan batas waktu respons yang jelas (misalnya 7 hari kerja).
-3. **Siapkan Jalur Mediasi/Pengaduan:** Bila itikad baik ditolak, teruskan ke instansi berwenang atau konsultasikan dengan Lembaga Bantuan Hukum (LBH) terakreditasi.
-
-Agar saya dapat memberikan saran pasal yang lebih spesifik, bisakah Anda ceritakan:
-• Siapa pihak lawan dalam masalah ini?
-• Berapa perkiraan kerugian yang ditimbulkan?''';
+Peristiwa apa yang terjadi dan adakah surat dengan batas waktu yang perlu segera diperiksa?''';
   }
 }

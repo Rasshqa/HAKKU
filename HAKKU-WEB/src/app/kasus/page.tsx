@@ -72,8 +72,8 @@ export default function KasusIndexPage() {
       } else {
         throw new Error(json.error || "Format respons tidak valid.");
       }
-    } catch (err) {
-      console.error("Gagal memuat daftar perkara:", err);
+    } catch {
+      console.error("Gagal memuat daftar perkara:");
       setErrorMsg("Gagal memuat daftar perkara dari server. Silakan coba lagi.");
       setCases([]);
     } finally {

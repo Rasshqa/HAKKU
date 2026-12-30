@@ -25,7 +25,7 @@ describe("Agentic Hakki: 4 Prinsip Agentic AI (Orchestrator, Tools, Plan, HITL)"
 
   it("memecah tugas, mengeksekusi read-only tool otomatis, dan menahan aksi sensitif di Gerbang Persetujuan (HITL)", async () => {
     const userMessage =
-      "Saya di-PHK efisiensi, gaji 6 juta masa kerja 4 tahun. Tolong hitung pesangon saya dan siapkan surat bipartit ke PT Maju Jaya.";
+      "Saya di-PHK PKWTT efisiensi karena perusahaan mengalami kerugian, gaji 6 juta termasuk tunjangan tetap masa kerja 4 tahun. Hitung pesangon. Tolong hitung pesangon saya dan siapkan surat bipartit ke PT Maju Jaya.";
     const assessment = buildConsultationAssessment([], userMessage);
 
     const result = await runHakkiAgentOrchestrator({

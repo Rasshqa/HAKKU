@@ -1,8 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import '../constants/api_endpoints.dart';
 
-/// Dio HTTP client dengan interceptor logging & timeout
+/// Permintaan kasus dapat membawa token dan isi perkara.
 class DioClient {
   DioClient._();
 
@@ -21,23 +20,6 @@ class DioClient {
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-      },
-    ));
-
-    // Logging interceptor (debug builds only)
-    if (kDebugMode) {
-      dio.interceptors.add(LogInterceptor(
-        requestBody: false,
-        responseBody: false,
-        error: true,
-      ));
-    }
-
-    // Retry sederhana untuk network error
-    dio.interceptors.add(InterceptorsWrapper(
-      onError: (error, handler) {
-        // Kembalikan error tanpa retry — UI yang menangani fallback
-        handler.next(error);
       },
     ));
 

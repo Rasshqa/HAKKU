@@ -1,3 +1,4 @@
+import { readBoundedJson } from "@/lib/security";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import {
@@ -24,13 +25,13 @@ const CalculateCompensationSchema = z
       "pkwt_end",
       "pkwt_early_employer",
     ]),
-    monthlySalary: z.number().finite().min(0).max(10_000_000_000, "Gaji bulanan maksimal Rp 10 Miliar"),
-    yearsOfService: z.number().finite().min(0).max(60),
-    monthsOfService: z.number().finite().min(0).max(11),
-    unusedLeaveDays: z.number().finite().min(0).max(365).optional().default(0),
-    unpaidWagesMonths: z.number().finite().min(0).max(120).optional().default(0),
-    remainingContractMonths: z.number().finite().min(0).max(60).optional().default(0),
-    voluntarySeparationPay: z.number().finite().min(0).max(100_000_000_000).optional().default(0),
+    monthlySalary: z.number().finite().int().min(0).max(10_000_000_000, "Gaji bulanan maksimal Rp 10 Miliar"),
+    yearsOfService: z.number().finite().int().min(0).max(60),
+    monthsOfService: z.number().finite().int().min(0).max(11),
+    unusedLeaveDays: z.number().finite().int().min(0).max(365).optional().default(0),
+    unpaidWagesMonths: z.number().finite().int().min(0).max(120).optional().default(0),
+    remainingContractMonths: z.number().finite().int().min(0).max(60).optional().default(0),
+    voluntarySeparationPay: z.number().finite().int().min(0).max(100_000_000_000).optional().default(0),
   })
   .strict();
 
@@ -54,7 +55,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const rawBody = await request.json();
+    const rawBody = await readBoundedJson(request, 128 * 1024);
     const parseResult = CalculateCompensationSchema.safeParse(rawBody);
 
     if (!parseResult.success) {
@@ -68,14 +69,26 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const { employmentType, terminationReason, monthlySalary, yearsOfService, monthsOfService } = parseResult.data;
+    const reason = TERMINATION_REASONS.find(r => r.id === terminationReason);
+    const remaining = parseResult.data.remainingContractMonths;
+    const needsRemaining = terminationReason === "pkwt_early_employer";
+    if (!reason?.applicableTo.includes(employmentType) || !monthlySalary ||
+        (needsRemaining ? remaining === 0 : remaining > 0) ||
+        (employmentType === "pkwt" && (parseResult.data.unusedLeaveDays || parseResult.data.voluntarySeparationPay)) ||
+        !Number.isInteger(yearsOfService) || !Number.isInteger(monthsOfService) ||
+        yearsOfService + monthsOfService === 0) {
+      return NextResponse.json({
+        success: false, error: "Periksa jenis kontrak, alasan berakhirnya pekerjaan, upah dan masa kerja."
+      }, {status: 400});
+    }
     const result = calculateCompensation(parseResult.data);
 
     return NextResponse.json({
       success: true,
       data: result,
     });
-  } catch (error) {
-    console.error("[HAKKU Calculator API Error]:", error);
+  } catch {
     return NextResponse.json(
       {
         success: false,

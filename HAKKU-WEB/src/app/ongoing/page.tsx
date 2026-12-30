@@ -62,8 +62,8 @@ export default function OngoingCasesPage() {
       } else {
         throw new Error(json.error || "Respons server tidak valid.");
       }
-    } catch (err) {
-      console.error("Gagal memuat kasus berjalan:", err);
+    } catch {
+      console.error("Gagal memuat kasus berjalan:");
       setErrorMsg(
         "Gagal memuat daftar perkara berjalan dari server. Periksa koneksi internet Anda lalu coba lagi."
       );

@@ -13,8 +13,13 @@ export interface LegalSourceItem {
   sourceType: string;
   issuer: string;
   sourceUrl: string;
+  sourceLabel?: string;
+  // Dates apply to the linked instrument only, never to the entire topic.
+  linkedInstrumentId: string;
   legalStatus: "verified_current" | "historical" | "needs_review";
-  verifiedAt: string;
+  verifiedAt: string | null;
+  effectiveFrom: string | null;
+  instrumentIds: string[];
   category: CaseCategory;
   summary: string;
   articles: LegalArticle[];
@@ -32,15 +37,21 @@ export interface LegalSourceItem {
   uncertainties: string[];
 }
 
+// A version identifies a corpus snapshot, independent of legal sign-off.
+export const CORPUS_VERSION = "2026-12-review.4";
 export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
   labor: {
     id: "src_labor_ciptaker_pp36",
     title: "UU No. 13 Tahun 2003 jo. UU No. 6 Tahun 2023 (Klaster Ketenagakerjaan) & PP No. 36 Tahun 2021",
     sourceType: "Undang-Undang & Peraturan Pemerintah",
     issuer: "Pemerintah Republik Indonesia / Kemenaker",
-    sourceUrl: "https://jdih.kemnaker.go.id",
-    legalStatus: "verified_current",
-    verifiedAt: "2026-01-15",
+    sourceLabel: "UU 2/2004",
+    linkedInstrumentId: "uu2-2004",
+    sourceUrl: "https://www.peraturan.go.id/files/uu2-2004.pdf",
+    legalStatus: "needs_review",
+    verifiedAt: null,
+    effectiveFrom: "2006-01-14",
+    instrumentIds: ["uu13-2003", "uu6-2023", "pp36-2021", "pp51-2023", "uu2-2004", "pp35-2021"],
     category: "labor",
     summary:
       "Peraturan ketenagakerjaan mengatur perlindungan hak normatif pekerja mencakup ketepatan pembayaran upah, uang lembur, kompensasi akhir kontrak, dan tata cara perundingan bipartit saat terjadi perselisihan.",
@@ -59,7 +70,7 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
         officialContent:
           "Perselisihan hubungan industrial wajib diupayakan penyelesaiannya terlebih dahulu melalui perundingan bipartit secara musyawarah untuk mencapai mufakat.",
         explanation:
-          "Sebelum melapor ke Dinas Tenaga Kerja (Disnaker), pekerja dan perusahaan diwajibkan melakukan pertemuan bipartit maksimal 30 hari kerja dan membuat risalah perundingan.",
+          "Sebelum melapor ke Dinas Tenaga Kerja (Disnaker), pekerja dan perusahaan diwajibkan melakukan perundingan bipartit dan menyiapkan bukti upaya tersebut. Periksa waktu mulai dan risalah perundingan bersama pendamping.",
       },
       {
         articleLabel: "PP No. 35/2021 Pasal 15",
@@ -82,7 +93,7 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
       },
       {
         title: "Pengaduan Mediasi ke Dinas Tenaga Kerja (Disnaker)",
-        rationale: "Jika dalam 30 hari bipartit gagal atau perusahaan menolak berunding.",
+        rationale: "Jika dalam 30 hari kerja bipartit gagal atau perusahaan menolak berunding.",
         preparation: [
           "Bukti risalah perundingan bipartit yang buntu atau tanda terima surat bipartit yang diabaikan",
           "Identitas lengkap pekerja dan perusahaan",
@@ -128,9 +139,12 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
     title: "UU No. 1 Tahun 2024 jo. UU No. 11 Tahun 2008 (UU ITE) & UU No. 8 Tahun 1999 (Perlindungan Konsumen)",
     sourceType: "Undang-Undang Republik Indonesia",
     issuer: "Pemerintah Republik Indonesia / DPR RI",
-    sourceUrl: "https://jdih.komdigi.go.id",
-    legalStatus: "verified_current",
-    verifiedAt: "2026-01-10",
+    linkedInstrumentId: "uu1-2024-ite",
+    sourceUrl: "https://peraturan.go.id/files/uu-no-1-tahun-2024.pdf",
+    legalStatus: "needs_review",
+    verifiedAt: null,
+    effectiveFrom: "2024-01-02",
+    instrumentIds: ["uu1-2024-ite","uu11-2008","uu8-1999","uu1-2023"],
     category: "consumer_digital",
     summary:
       "Peraturan transaksi digital dan perlindungan konsumen melindungi pembeli dari praktik penipuan, manipulasi informasi elektronik, wanprestasi penyerahan barang, serta menjamin hak pengembalian dana.",
@@ -218,9 +232,13 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
     title: "KUHPerdata Buku III (Perikatan): Pasal 1320, 1338, 1243 & 1548 s.d. 1600",
     sourceType: "Kitab Undang-Undang Hukum Perdata",
     issuer: "Kodifikasi Hukum Keperdataan Indonesia",
-    sourceUrl: "https://jdihn.go.id",
-    legalStatus: "verified_current",
-    verifiedAt: "2026-01-12",
+    sourceLabel: "KUHPerdata",
+    linkedInstrumentId: "kuhperdata",
+    sourceUrl: "https://jdih.mahkamahagung.go.id/legal-product/kitab-undang-undang-hukum-perdata/download/dokumen",
+    legalStatus: "needs_review",
+    verifiedAt: null,
+    effectiveFrom: null,
+    instrumentIds: ["kuhperdata", "kuhperdata-1320", "kuhperdata-1238", "kuhperdata-1338", "kuhperdata-1243", "kuhperdata-1550"],
     category: "tenancy_contract",
     summary:
       "Perjanjian sewa menyewa mengikat para pihak layaknya undang-undang. Pemilik berkewajiban menjamin ketenteraman penyewa, dan penyewa berkewajiban merawat serta membayar sewa sesuai kesepakatan.",
@@ -299,9 +317,12 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
     title: "POJK No. 40 Tahun 2024 (LPBBTI) & UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)",
     sourceType: "Peraturan Otoritas Jasa Keuangan & Undang-Undang",
     issuer: "Otoritas Jasa Keuangan & Pemerintah RI",
-    sourceUrl: "https://www.ojk.go.id",
-    legalStatus: "verified_current",
-    verifiedAt: "2026-12-08",
+    linkedInstrumentId: "pojk40-2024",
+    sourceUrl: "https://ojk.go.id/id/regulasi/Pages/POJK-40-Tahun-2024-Layanan-Pendanaan-Bersama-Berbasis-Teknologi-Informasi.aspx",
+    legalStatus: "needs_review",
+    verifiedAt: null,
+    effectiveFrom: null,
+    instrumentIds: ["pojk40-2024","uu27-2022"],
     category: "finance_loans",
     summary:
       "Peraturan pinjaman daring (POJK 40/2024 yang menggantikan POJK 10/POJK.05/2022) mengatur batas etika penagihan, larangan penyebaran data pribadi ke pihak ketiga tanpa persetujuan, serta penindakan terhadap pinjol ilegal oleh Satgas PASTI.",
@@ -361,9 +382,13 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
     title: "Kompilasi Hukum Islam (Inpres 1/1991) & KUHPerdata Buku II (Hukum Waris)",
     sourceType: "Kompilasi Hukum Islam & KUHPerdata",
     issuer: "Mahkamah Agung RI / Pemerintah RI",
-    sourceUrl: "https://mahkamahagung.go.id",
-    legalStatus: "verified_current",
-    verifiedAt: "2026-01-10",
+    sourceLabel: "KUHPerdata",
+    linkedInstrumentId: "kuhperdata",
+    sourceUrl: "https://jdih.mahkamahagung.go.id/legal-product/kitab-undang-undang-hukum-perdata/download/dokumen",
+    legalStatus: "needs_review",
+    verifiedAt: null,
+    effectiveFrom: null,
+    instrumentIds: ["kuhperdata", "khi", "kuhperdata-830"],
     category: "family_inheritance",
     summary:
       "Mengatur kedudukan ahli waris, pembagian harta peninggalan setelah pelunasan utang pewaris, serta hak-hak keperdataan dalam perkawinan dan pengasuhan anak.",
@@ -411,9 +436,12 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
     title: "UU No. 5 Tahun 1960 (Undang-Undang Pokok Agraria / UUPA)",
     sourceType: "Undang-Undang Republik Indonesia",
     issuer: "Pemerintah Republik Indonesia / DPR RI",
-    sourceUrl: "https://www.atrbpn.go.id",
-    legalStatus: "verified_current",
-    verifiedAt: "2026-01-11",
+    linkedInstrumentId: "uu5-1960",
+    sourceUrl: "https://peraturan.go.id/id/uu-no-5-tahun-1960",
+    legalStatus: "needs_review",
+    verifiedAt: null,
+    effectiveFrom: "1960-09-24",
+    instrumentIds: ["uu5-1960","pp24-1997","pp18-2021"],
     category: "property_land",
     summary:
       "UUPA menetapkan bahwa Sertifikat Hak Milik (SHM) merupakan alat pembuktian yang kuat mengenai kepemilikan hak atas tanah dan batas-batasnya.",
@@ -461,9 +489,13 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
     title: "KUHPerdata Buku III: Pasal 1365 (Perbuatan Melawan Hukum / PMH) & Pasal 1243 (Wanprestasi)",
     sourceType: "Kitab Undang-Undang Hukum Perdata",
     issuer: "Kodifikasi Hukum Keperdataan Indonesia",
-    sourceUrl: "https://jdihn.go.id",
-    legalStatus: "verified_current",
-    verifiedAt: "2026-01-10",
+    sourceLabel: "KUHPerdata",
+    linkedInstrumentId: "kuhperdata",
+    sourceUrl: "https://jdih.mahkamahagung.go.id/legal-product/kitab-undang-undang-hukum-perdata/download/dokumen",
+    legalStatus: "needs_review",
+    verifiedAt: null,
+    effectiveFrom: null,
+    instrumentIds: ["kuhperdata", "kuhperdata-1365", "kuhperdata-1866", "hir-164"],
     category: "general_dispute",
     summary:
       "Aturan dasar hukum keperdataan Indonesia yang mewajibkan setiap pihak yang menimbulkan kerugian bagi orang lain akibat perbuatan melanggar hukum atau kelalaian untuk mengganti kerugian tersebut.",
@@ -518,12 +550,15 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
   },
   criminal_safety: {
     id: "src-criminal-safety",
-    title: "UU No. 1 Tahun 2023 (KUHP Baru) & KUHAP",
+    title: "UU 1/2023 (KUHP) dan UU 20/2025 (KUHAP)",
     sourceType: "Undang-Undang",
     issuer: "Pemerintah Republik Indonesia & DPR RI",
-    sourceUrl: "https://peraturan.bpk.go.id/Details/234935/uu-no-1-tahun-2023",
-    legalStatus: "verified_current",
-    verifiedAt: "2026-04-01",
+    linkedInstrumentId: "uu20-2025",
+    sourceUrl: "https://jdih.pu.go.id/internal/assets/assets/produk/UU/2025/12/2025uu20.pdf",
+    legalStatus: "needs_review",
+    verifiedAt: null,
+    effectiveFrom: "2026-01-02",
+    instrumentIds: ["uu20-2025","uu1-2023"],
     category: "criminal_safety",
     summary:
       "Mengatur tindak pidana terhadap nyawa, kemerdekaan orang (penculikan/penyekapan), penganiayaan, pengancaman, dan pencurian beserta hak pelapor/korban.",
@@ -537,10 +572,9 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
           "Segera hubungi Polisi (110) agar dilakukan pelacakan darurat dan penerbitan Laporan Polisi (LP).",
       },
       {
-        articleLabel: "Pasal 184 KUHAP",
-        topic: "Alat Bukti Sah Perkara Pidana",
-        officialContent:
-          "Alat bukti yang sah ialah keterangan saksi, keterangan ahli (termasuk Visum et Repertum), surat, petunjuk, dan keterangan terdakwa.",
+        articleLabel: "UU 20/2025 Pasal 235 ayat (1) huruf f",
+        topic: "Bukti elektronik",
+        officialContent: "Ringkasan: bukti elektronik termasuk dalam jenis alat bukti. Periksa keabsahan dan aturan peralihan menurut tanggal proses.",
         explanation:
           "Amankan rekaman CCTV, tangkapan layar ancaman, dan lakukan visum medis di rumah sakit bila ada kekerasan fisik.",
       },
@@ -571,9 +605,12 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
     title: "UU No. 22 Tahun 2009 tentang Lalu Lintas dan Angkutan Jalan",
     sourceType: "Undang-Undang",
     issuer: "Pemerintah Republik Indonesia",
-    sourceUrl: "https://peraturan.bpk.go.id/Details/38654/uu-no-22-tahun-2009",
-    legalStatus: "verified_current",
-    verifiedAt: "2026-04-01",
+    linkedInstrumentId: "uu22-2009",
+    sourceUrl: "https://peraturan.go.id/id/uu-no-22-tahun-2009",
+    legalStatus: "needs_review",
+    verifiedAt: null,
+    effectiveFrom: "2009-06-22",
+    instrumentIds: ["uu22-2009"],
     category: "traffic_accident",
     summary:
       "Mengatur kewajiban pertolongan korban kecelakaan, tanggung jawab ganti rugi pengemudi, serta klaim santunan Jasa Raharja.",
@@ -607,9 +644,12 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
     title: "UU No. 25 Tahun 2009 (Pelayanan Publik) & UU No. 30 Tahun 2014",
     sourceType: "Undang-Undang",
     issuer: "Pemerintah Republik Indonesia",
+    linkedInstrumentId: "uu25-2009",
     sourceUrl: "https://peraturan.bpk.go.id/Details/38748/uu-no-25-tahun-2009",
-    legalStatus: "verified_current",
-    verifiedAt: "2026-04-01",
+    legalStatus: "needs_review",
+    verifiedAt: null,
+    effectiveFrom: "2009-07-18",
+    instrumentIds: ["uu25-2009"],
     category: "public_admin",
     summary:
       "Melindungi warga dari maladministrasi, pungli, dan penundaan berlarut oleh instansi pemerintah.",
@@ -635,7 +675,7 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
       { title: "Bukti komunikasi instansi", description: "Bukti komunikasi atau penolakan tertulis instansi", required: false },
     ],
     uncertainties: [
-      "Gugatan pembatalan keputusan pejabat ke PTUN memiliki tenggat waktu 90 hari sejak keputusan diterima.",
+      "Periksa jalur upaya administratif dan tanggal keputusan diterima atau diumumkan. Awal perhitungan bisa berbeda menurut jenis sengketa dan kedudukan pihak.",
     ],
   },
   tax_business: {
@@ -643,9 +683,12 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
     title: "UU KUP & UU No. 20 Tahun 2016 tentang Merek",
     sourceType: "Undang-Undang",
     issuer: "Pemerintah Republik Indonesia",
+    linkedInstrumentId: "uu20-2016",
     sourceUrl: "https://peraturan.bpk.go.id/Details/37595/uu-no-20-tahun-2016",
-    legalStatus: "verified_current",
-    verifiedAt: "2026-04-01",
+    legalStatus: "needs_review",
+    verifiedAt: null,
+    effectiveFrom: null,
+    instrumentIds: ["uu20-2016","uu6-1983"],
     category: "tax_business",
     summary:
       "Mengatur hak keberatan pajak, perlindungan merek/hak cipta UMKM, serta penyelesaian sengketa kemitraan usaha.",
@@ -671,7 +714,7 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
       { title: "Bukti pelanggaran", description: "Bukti pelanggaran / perjanjian kemitraan usaha", required: true },
     ],
     uncertainties: [
-      "Tenggat pengajuan keberatan pajak adalah 3 bulan sejak tanggal surat ketetapan dikirim.",
+      "Untuk keberatan atas ketetapan pajak, periksa tanggal pengiriman, jenis ketetapan dan kemungkinan pengecualian sebelum menghitung tiga bulan. Untuk pemotongan atau pemungutan, periksa tanggal tindakan tersebut.",
     ],
   },
 };
@@ -679,6 +722,34 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
 /**
  * Mencocokkan korpus hukum berdasarkan kategori perkara
  */
+// Never persist client-provided citations or source URLs.
+export function caseLegalSource(category: CaseCategory) {
+  const source = matchLegalSources(category);
+  return {
+    id: source.id, title: source.title, sourceUrl: source.sourceUrl,
+    sourceLabel: source.sourceLabel ?? source.title,
+    linkedInstrumentId: source.linkedInstrumentId,
+    corpusVersion: CORPUS_VERSION, legalStatus: source.legalStatus,
+    instrumentIds: [...source.instrumentIds],
+    verifiedAt: source.verifiedAt, effectiveFrom: source.effectiveFrom,
+    // Both supported database schemas persist articles_cited as JSONB.
+    articles: source.articles.map(article => ({
+      ...article,
+      sourceRevision: {
+        corpusVersion: CORPUS_VERSION,
+        sourceId: source.id,
+        linkedInstrumentId: source.linkedInstrumentId,
+        instrumentIds: [...source.instrumentIds],
+        legalStatus: source.legalStatus,
+        verifiedAt: source.verifiedAt,
+        effectiveFrom: source.effectiveFrom,
+      },
+    })),
+    actionOptions: source.actionOptions.map(option => ({ ...option })),
+    uncertainties: source.uncertainties,
+  };
+}
+
 export function matchLegalSources(category: CaseCategory): LegalSourceItem {
   return VERIFIED_LEGAL_CORPUS[category] || VERIFIED_LEGAL_CORPUS.general_dispute;
 }

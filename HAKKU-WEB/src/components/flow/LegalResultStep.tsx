@@ -34,7 +34,7 @@ export function LegalResultStep({
           </span>
           <span className="flex items-center gap-1 text-[11px] text-brand-success font-medium">
             <ShieldCheck className="w-3.5 h-3.5" />
-            Sumber Terverifikasi Resmi
+            Rujukan Hukum
           </span>
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-brand-text">
@@ -52,8 +52,10 @@ export function LegalResultStep({
             <BookOpen className="w-4 h-4 text-brand-primary shrink-0" />
             <span>Dasar Hukum & Peraturan Perundang-undangan Terkait</span>
           </h3>
-          <span className="text-[11px] text-brand-muted hidden sm:inline">
-            Status: {legalSource.legalStatus === "verified_current" ? "Berlaku Sah (2026)" : "Tinjauan"}
+          <span className="text-[11px] text-brand-muted">
+            {legalSource.legalStatus === "verified_current" && legalSource.verifiedAt
+              ? `Ditinjau ${legalSource.verifiedAt}`
+              : "Perlu tinjauan hukum"}
           </span>
         </div>
 
@@ -66,6 +68,9 @@ export function LegalResultStep({
               </h4>
               <p className="text-xs text-brand-muted">
                 Penerbit: {legalSource.issuer}
+                {legalSource.effectiveFrom && (
+                  <span className="block">Berlaku sejak {legalSource.effectiveFrom} untuk {legalSource.linkedInstrumentId}. Periksa perubahan berikutnya.</span>
+                )}
               </p>
             </div>
             <a
@@ -74,13 +79,16 @@ export function LegalResultStep({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-primary hover:text-brand-primary-hover self-start sm:self-center"
             >
-              <span>Verifikasi di JDIH Resmi</span>
+              <span>{legalSource.sourceLabel ?? "Buka sumber resmi"}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>
 
           <p className="text-xs text-brand-text/80 leading-relaxed">
             {legalSource.summary}
+          </p>
+          <p className="text-xs text-brand-muted">
+            Tautan membuka salah satu rujukan. Periksa naskah asli, perubahan aturan dan tanggal berlakunya untuk perkara Anda.
           </p>
 
           {/* List Pasal & Penjelasan */}
@@ -98,11 +106,11 @@ export function LegalResultStep({
                     Topik: {art.topic}
                   </span>
                 </div>
-                <blockquote className="border-l-2 border-brand-primary pl-2.5 text-brand-text/90 italic bg-gray-50/60 py-1 rounded-r">
-                  &ldquo;{art.officialContent}&rdquo;
-                </blockquote>
+                <p className="border-l-2 border-brand-primary pl-2.5 text-brand-text/90 italic bg-gray-50/60 py-1 rounded-r">
+                  <strong>Ringkasan aturan</strong> {art.officialContent}
+                </p>
                 <p className="text-brand-muted leading-relaxed">
-                  <strong className="text-brand-text">Artinya bagi Anda:</strong> {art.explanation}
+                  <strong className="text-brand-text">Interpretasi awal — </strong> {art.explanation}
                 </p>
               </div>
             ))}

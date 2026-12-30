@@ -64,10 +64,10 @@ export async function resolveCanonicalUserIdByEmail(
        RETURNING id`,
       [safeUuid, name.trim() || "Pengguna HAKKU", normalizedEmail]
     );
-    return inserted.rows[0]?.id || safeUuid;
-  } catch (err) {
-    console.warn("[HAKKU AUTH] Failed to resolve canonical user UUID:", err);
-    return safeUuid;
+    if (!inserted.rows[0]) throw new Error("Missing account");
+    return inserted.rows[0].id;
+  } catch {
+    throw new Error("Account lookup unavailable");
   }
 }
 
@@ -77,13 +77,15 @@ async function verifyMobileGoogleBearerToken(
   try {
     const res = await fetch(
       `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(token)}`,
-      { cache: "no-store" }
+      { cache: "no-store", signal: AbortSignal.timeout(5000) }
     );
     if (!res.ok) return null;
     const payload = (await res.json()) as {
       sub?: string;
       email?: string;
       email_verified?: string | boolean;
+      exp?: string | number;
+      iss?: string;
       name?: string;
       picture?: string;
       aud?: string;
@@ -91,7 +93,9 @@ async function verifyMobileGoogleBearerToken(
 
     const isVerified =
       payload.email_verified === true || payload.email_verified === "true";
-    if (!payload.sub || !payload.email || !isVerified) {
+    if (!payload.sub || !payload.email || !isVerified ||
+        !["accounts.google.com","https://accounts.google.com"].includes(payload.iss ?? "") ||
+        !Number.isFinite(Number(payload.exp)) || Number(payload.exp) <= Date.now() / 1000) {
       return null;
     }
 
@@ -102,7 +106,7 @@ async function verifyMobileGoogleBearerToken(
     ].filter((v): v is string => Boolean(v));
 
     if (
-      allowedAudiences.length > 0 &&
+      allowedAudiences.length === 0 ||
       (!payload.aud || !allowedAudiences.includes(payload.aud))
     ) {
       return null;
@@ -137,10 +141,7 @@ export async function getServerSessionUser(
   const authHeader = req?.headers.get("authorization");
   if (authHeader && authHeader.toLowerCase().startsWith("bearer ")) {
     const token = authHeader.slice(7).trim();
-    if (token.length > 20) {
-      const mobileUser = await verifyMobileGoogleBearerToken(token);
-      if (mobileUser) return mobileUser;
-    }
+    return token.length > 20 ? verifyMobileGoogleBearerToken(token) : null;
   }
 
   // 2. Web HttpOnly Signed Session Cookie

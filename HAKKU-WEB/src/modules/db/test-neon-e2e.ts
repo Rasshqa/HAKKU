@@ -28,9 +28,11 @@ async function runE2ETest() {
 
   // 2. Test Neon Lakebase Postgres Persistence
   console.log("\n[2/3] Testing Neon Lakebase Postgres Persistence...");
-  const repo = new PostgresCaseRepository();
+  const userId = crypto.randomUUID();
+  const repo = new PostgresCaseRepository(userId);
   
   const sampleCaseInput: CreateCaseInput = {
+    userId,
     factSummary: {
       originalStory: testStory,
       category: aiResult.category,
@@ -54,7 +56,7 @@ async function runE2ETest() {
     legalSource: {
       id: "src_labor_pp36",
       title: "UU No. 13/2003 jo. UU No. 6/2023 & PP No. 36/2021",
-      sourceUrl: "https://jdih.kemnaker.go.id",
+      sourceUrl: "https://jdih.kemnaker.go.id/asset/data_puu/PP352021.pdf",
       articles: [
         {
           articleLabel: "PP No. 36/2021 Pasal 55",

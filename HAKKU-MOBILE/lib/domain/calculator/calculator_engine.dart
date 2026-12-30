@@ -38,10 +38,22 @@ class StatutoryCalculatorEngine {
     required double monthlySalary,
   }) {
     if (tenureMonths < 1) return 0;
-    return (tenureMonths / 12.0) * monthlySalary;
+    return ((tenureMonths / 12.0) * monthlySalary).roundToDouble();
   }
 
   /// Kalkulasi komprehensif seluruh komponen hak PHK
+  /// Count completed calendar months from the selected civil dates.
+  static int completedMonths(DateTime start, DateTime end) {
+    final span = (end.year - start.year) * 12 + end.month - start.month;
+    if (span <= 0) return 0;
+    return end.day < start.day ? span - 1 : span;
+  }
+
+  static DateTime startForMonths(DateTime end, int months) {
+    final last = DateTime.utc(end.year, end.month - months + 1, 0);
+    return DateTime(last.year, last.month, end.day.clamp(1, last.day));
+  }
+
   static CompensationBreakdown calculateSeverance({
     required ContractType contractType,
     required double monthlySalary,
@@ -51,9 +63,16 @@ class StatutoryCalculatorEngine {
     int unusedLeaveDays = 0,
     int remainingContractMonths = 0,
   }) {
-    final days = endDate.difference(startDate).inDays;
-    final tenureMonths = (days / 30.4167).floor();
-    final tenureYears = days / 365.25;
+    final tenureMonths = completedMonths(startDate, endDate);
+    final tenureYears = tenureMonths / 12;
+    if (unusedLeaveDays < 0 || unusedLeaveDays > 365 ||
+        remainingContractMonths < 0 || remainingContractMonths > 60 ||
+        monthlySalary > 10000000000 ||
+        monthlySalary <= 0 || !monthlySalary.isFinite ||
+        DateTime.utc(endDate.year, endDate.month, endDate.day)
+            .isBefore(DateTime.utc(startDate.year, startDate.month, startDate.day))) {
+      throw ArgumentError('Periksa upah dan tanggal kerja.');
+    }
 
     if (contractType == ContractType.pkwt) {
       final compensation = calculateContractCompensation(
@@ -74,11 +93,11 @@ class StatutoryCalculatorEngine {
     // PKWTT — Karyawan Tetap
     final baseUP = getBaseSeveranceMonths(tenureYears) * monthlySalary;
     final baseUPMK = getBaseLongServiceMonths(tenureYears) * monthlySalary;
-    final baseUPH = (unusedLeaveDays / 25.0) * monthlySalary;
+    final baseUPH = (unusedLeaveDays / 21.0) * monthlySalary;
 
-    final finalUP = baseUP * reason.upMultiplier;
-    final finalUPMK = baseUPMK * reason.upmkMultiplier;
-    final finalUPH = baseUPH;
+    final finalUP = (baseUP * reason.upMultiplier).roundToDouble();
+    final finalUPMK = (baseUPMK * reason.upmkMultiplier).roundToDouble();
+    final finalUPH = baseUPH.roundToDouble();
 
     return CompensationBreakdown(
       severancePay: finalUP,

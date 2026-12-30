@@ -118,8 +118,8 @@ export async function downloadElementAsPdf(
       pdf.save(filename);
       triggerConfetti({ particleCount: 75, spread: 70 });
       return true;
-    } catch (fallbackErr) {
-      console.error("[HAKKU PDF] Error generating fallback PDF:", fallbackErr);
+    } catch {
+      console.error("[HAKKU PDF] Error generating fallback PDF:");
       return false;
     }
   }

@@ -81,3 +81,4 @@ copilot/
 **/*.ai.md
 **/prompt*.md
 prompt*.md
+/android/.kotlin/

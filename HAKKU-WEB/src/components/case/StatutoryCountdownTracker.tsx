@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useSyncExternalStore } from "react";
+import { deadlineDate } from "@/modules/legal/deadline";
 import {
   Clock,
   AlertTriangle,
@@ -15,7 +16,6 @@ import {
 interface StatutoryCountdownTrackerProps {
   caseCode: string;
   category: string;
-  createdAt: string;
   onSwitchTab?: (tab: "overview" | "document" | "calculator" | "evidence") => void;
   className?: string;
 }
@@ -44,7 +44,6 @@ function subscribeTracker(callback: () => void) {
 export function StatutoryCountdownTracker({
   caseCode,
   category,
-  createdAt,
   onSwitchTab,
   className = "",
 }: StatutoryCountdownTrackerProps) {
@@ -54,16 +53,12 @@ export function StatutoryCountdownTracker({
       const timer = setInterval(callback, 60000);
       return () => clearInterval(timer);
     },
-    () => Date.now(),
+    () => Math.floor(Date.now()/60000)*60000,
     () => null
   );
 
   const isLaborCase = category === "labor";
   const storageKey = `hakku_tracker_${caseCode}`;
-
-  const defaultDeliveryDate = useMemo(() => {
-    return createdAt ? new Date(createdAt).toISOString().slice(0, 10) : "";
-  }, [createdAt]);
 
   const rawStorage = useSyncExternalStore(
     subscribeTracker,
@@ -80,6 +75,7 @@ export function StatutoryCountdownTracker({
   const trackerData = useMemo(() => {
     let parsed: {
       deliveryDateStr?: string;
+      bipartiteStart?: boolean;
       durationDays?: number;
       stepsCompleted?: { letterSent: boolean; receiptSaved: boolean; followupPrepared: boolean };
     } = {};
@@ -92,16 +88,17 @@ export function StatutoryCountdownTracker({
       }
     }
 
+    if (!parsed || typeof parsed !== "object") parsed = {};
     return {
-      deliveryDateStr: parsed.deliveryDateStr !== undefined ? parsed.deliveryDateStr : defaultDeliveryDate,
-      durationDays: typeof parsed.durationDays === "number" ? parsed.durationDays : 14,
+      deliveryDateStr: typeof parsed.deliveryDateStr === "string" && (!isLaborCase || parsed.bipartiteStart === true) ? parsed.deliveryDateStr : "",
+      durationDays: isLaborCase ? 30 : parsed.durationDays === 14 ? 14 : 7,
       stepsCompleted: parsed.stepsCompleted || {
-        letterSent: true,
+        letterSent: false,
         receiptSaved: false,
         followupPrepared: false,
       },
     };
-  }, [rawStorage, defaultDeliveryDate]);
+  }, [rawStorage, isLaborCase]);
 
   const deliveryDateStr = trackerData.deliveryDateStr;
   const durationDays = trackerData.durationDays;
@@ -115,6 +112,7 @@ export function StatutoryCountdownTracker({
   }) => {
     try {
       const next = {
+        bipartiteStart: isLaborCase,
         deliveryDateStr: updated.deliveryDateStr !== undefined ? updated.deliveryDateStr : deliveryDateStr,
         durationDays: updated.durationDays !== undefined ? updated.durationDays : durationDays,
         stepsCompleted: updated.stepsCompleted !== undefined ? updated.stepsCompleted : stepsCompleted,
@@ -144,24 +142,24 @@ export function StatutoryCountdownTracker({
 
   // Statutory Calculations
   const calculations = useMemo(() => {
-    if (!now || !deliveryDateStr) {
+    const deadline = deadlineDate(deliveryDateStr, durationDays, isLaborCase);
+    if (!now || !deadline) {
       return {
         daysElapsed: 0,
-        daysRemaining: durationDays,
+        daysRemaining: null,
         progressPercent: 0,
         isExpired: false,
-        deadlineFormatted: "Menghitung...",
+        deadlineFormatted: deliveryDateStr ? "Periksa tanggal atau cakupan kalender 2026–2027" : "Pilih tanggal awal",
       };
     }
 
-    const deliveryTime = new Date(deliveryDateStr).getTime();
-    const elapsedMs = now - deliveryTime;
-    const elapsedDays = Math.max(0, Math.floor(elapsedMs / (1000 * 60 * 60 * 24)));
-    const remaining = Math.max(0, durationDays - elapsedDays);
-    const progress = Math.min(100, Math.max(0, Math.round((elapsedDays / durationDays) * 100)));
-
-    const deadlineDate = new Date(deliveryTime + durationDays * 24 * 60 * 60 * 1000);
-    const deadlineFormatted = deadlineDate.toLocaleDateString("id-ID", {
+    const today = new Date(now).toLocaleDateString("sv-SE", {timeZone: "Asia/Jakarta"});
+    const todayMs = Date.parse(today);
+    const elapsedDays = Math.max(0, (todayMs - Date.parse(deliveryDateStr)) / 86400000);
+    const remaining = Math.max(0, (deadline.getTime() - todayMs) / 86400000);
+    const progress = Math.round(100 * elapsedDays / Math.max(1, elapsedDays + remaining));
+    const deadlineFormatted = deadline.toLocaleDateString("id-ID", {
+      timeZone: "UTC",
       weekday: "long",
       day: "numeric",
       month: "long",
@@ -172,10 +170,10 @@ export function StatutoryCountdownTracker({
       daysElapsed: elapsedDays,
       daysRemaining: remaining,
       progressPercent: progress,
-      isExpired: remaining === 0,
+      isExpired: todayMs > deadline.getTime(),
       deadlineFormatted,
     };
-  }, [now, deliveryDateStr, durationDays]);
+  }, [now, deliveryDateStr, durationDays, isLaborCase]);
 
   return (
     <div className={`bg-white border border-brand-border rounded-xl p-5 sm:p-6 space-y-6 shadow-xs ${className}`}>
@@ -184,7 +182,7 @@ export function StatutoryCountdownTracker({
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E8EEF5] text-[11px] font-bold text-brand-primary border border-[#1B365D]/25">
             <Clock className="w-3.5 h-3.5" />
-            <span>Pelacak Masa Tunggu Formil (UU 2/2004 & KUHPerdata 1238)</span>
+            <span>Pengingat perkara • Periksa tanggal awal</span>
           </div>
           <h3 className="text-base sm:text-lg font-bold text-brand-text">
             Status Perjalanan Dokumen & Batas Waktu Tanggapan
@@ -196,12 +194,12 @@ export function StatutoryCountdownTracker({
           {calculations.isExpired ? (
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-bold">
               <ShieldAlert className="w-4 h-4 text-red-600" />
-              <span>Batas Waktu Terpenuhi (Hak Lapor Aktif)</span>
+              <span>Estimasi waktu telah lewat</span>
             </div>
           ) : (
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
               <Clock className="w-4 h-4 text-amber-600" />
-              <span>Sisa {calculations.daysRemaining} Hari Kalender</span>
+              <span>{calculations.daysRemaining === null ? "Pilih tanggal" : `Sisa ${calculations.daysRemaining} hari kalender`}</span>
             </div>
           )}
         </div>
@@ -233,9 +231,9 @@ export function StatutoryCountdownTracker({
             <span className="text-[10px] font-bold tracking-wider uppercase text-[#1B365D]">Tahap 2 • Aktif</span>
             <Clock className={`w-4 h-4 ${calculations.isExpired ? "text-[#1B365D]" : "text-brand-primary"}`} />
           </div>
-          <h4 className="text-xs font-bold text-slate-900">Masa Tunggu {durationDays} Hari</h4>
+          <h4 className="text-xs font-bold text-slate-900">Estimasi {durationDays} hari {isLaborCase ? "kerja" : "kalender"}</h4>
           <p className="text-[11px] text-slate-600 leading-relaxed">
-            Hari ke-{calculations.daysElapsed} dari {durationDays}. Tenggat: <strong>{calculations.deadlineFormatted}</strong>.
+            Tenggat sementara: <strong>{calculations.deadlineFormatted}</strong>.
           </p>
         </div>
 
@@ -260,8 +258,8 @@ export function StatutoryCountdownTracker({
           </h4>
           <p className="text-[11px] text-slate-600 leading-relaxed">
             {calculations.isExpired
-              ? "Pihak lawan terbukti tidak merespons. Berhak lapor mediasi resmi."
-              : "Menunggu tenggat waktu 14 hari sebelum hak lapor terbuka."}
+              ? "Periksa hasil perundingan dan dokumen tanggapan."
+              : "Catat tanggapan. Segera cari bantuan jika keadaan mendesak."}
           </p>
         </div>
       </div>
@@ -286,7 +284,7 @@ export function StatutoryCountdownTracker({
       <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         <div>
           <label htmlFor="tracker-delivery-date" className="block font-semibold text-slate-700 mb-1">
-            Tanggal Surat Diterima Pihak Lawan:
+            {isLaborCase ? "Tanggal mulai perundingan" : "Tanggal teguran diterima"}
           </label>
           <input
             id="tracker-delivery-date"
@@ -299,17 +297,18 @@ export function StatutoryCountdownTracker({
 
         <div>
           <label htmlFor="tracker-duration-days" className="block font-semibold text-slate-700 mb-1">
-            Masa Tenggat Tanggapan Sesuai Surat:
+            {isLaborCase ? "Senin–Jumat, libur nasional 2026–2027" : "Contoh waktu respons, periksa isi teguran"}
           </label>
           <select
+            disabled={isLaborCase}
             id="tracker-duration-days"
             value={durationDays}
             onChange={(e) => handleDurationChange(Number(e.target.value))}
             className="w-full min-h-[44px] px-3 py-2 border border-slate-300 rounded-lg bg-white text-slate-800 focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/25"
           >
-            <option value={7}>7 Hari Kalender (Standar Somasi Teguran)</option>
-            <option value={14}>14 Hari Kalender (Standar Formil Pra-Litigasi)</option>
-            <option value={30}>30 Hari Kerja (Maksimal Bipartit UU 2/2004)</option>
+            <option value={7}>7 hari kalender</option>
+            <option value={14}>14 hari kalender</option>
+            {isLaborCase && <option value={30}>30 hari kerja (Pasal 3 UU 2/2004)</option>}
           </select>
         </div>
       </div>
@@ -378,10 +377,10 @@ export function StatutoryCountdownTracker({
           <div className="space-y-1">
             <span className="font-bold text-red-900 flex items-center gap-1.5">
               <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
-              <span>Pihak Lawan Mengabaikan Batas Waktu Formil</span>
+              <span>Periksa kembali tenggat dan tanggapan</span>
             </span>
             <p className="text-red-800/90 text-[11px] leading-relaxed">
-              Berdasarkan Pasal 3 ayat (2) UU No. 2/2004 atau Pasal 1238 KUHPerdata, penolakan atau ketiadaan jawaban membuktikan iktikad tidak baik. Anda kini memiliki kedudukan hukum kuat untuk memohon perundingan tripartit atau mediasi Posbankum.
+              Tanggal perkiraan telah lewat. Periksa risalah, bukti penerimaan dan tanggapan bersama pendamping hukum. Keterlambatan saja tidak membuktikan iktikad buruk.
             </p>
           </div>
           {onSwitchTab && (
@@ -399,7 +398,7 @@ export function StatutoryCountdownTracker({
         <div className="bg-[#E8EEF5]/70 border border-[#1B365D]/25 rounded-xl p-3.5 flex items-start gap-2.5 text-xs text-blue-900">
           <Info className="w-4 h-4 text-[#1B365D] shrink-0 mt-0.5" />
           <p className="text-[11px] text-[#1B365D]/90 leading-relaxed">
-            <strong>Petunjuk:</strong> Selama {calculations.daysRemaining} hari ke depan, jangan terpancing intimidasi verbal. Jika pihak lawan menghubungi lewat telepon, mintalah agar tanggapan dituangkan secara tertulis demi kepastian hukum.
+            <strong>Petunjuk:</strong> Jangan terpancing intimidasi verbal. Jika pihak lawan menghubungi lewat telepon, mintalah agar tanggapan dituangkan secara tertulis demi kepastian hukum.
           </p>
         </div>
       )}

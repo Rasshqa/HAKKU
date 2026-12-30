@@ -35,7 +35,7 @@ describe("Agentic Hakki: Action Extraction & Deterministic Execution", () => {
   it("menjalankan kalkulator pesangon secara deterministik dan membatasi maks 2 kartu", () => {
     const assessment = buildConsultationAssessment(
       [],
-      "Saya di-PHK efisiensi, gaji 6 juta masa kerja 4 tahun"
+      "Saya di-PHK PKWTT efisiensi karena perusahaan mengalami kerugian, gaji 6 juta termasuk tunjangan tetap masa kerja 4 tahun. Hitung pesangon"
     );
     const cards = executeAgentIntents(
       [
@@ -59,13 +59,13 @@ describe("Agentic Hakki: Action Extraction & Deterministic Execution", () => {
       ],
       {
         assessment,
-        lastUserMessage: "Saya di-PHK efisiensi, gaji 6 juta masa kerja 4 tahun",
+        lastUserMessage: "Saya di-PHK PKWTT efisiensi karena perusahaan mengalami kerugian, gaji 6 juta termasuk tunjangan tetap masa kerja 4 tahun. Hitung pesangon",
       }
     );
 
     assert.equal(cards.length, 2);
     assert.equal(cards[0].type, "calculate_severance");
-    assert.ok(cards[0].webHref.startsWith("/kalkulator?"));
+    assert.ok(cards[0].webHref === "/kalkulator");
     assert.ok(cards[0].metrics && cards[0].metrics[0].value.includes("Rp"));
   });
 

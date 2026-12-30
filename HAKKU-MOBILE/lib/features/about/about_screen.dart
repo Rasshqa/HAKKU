@@ -9,7 +9,7 @@ class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
   Future<void> _openJdih() async {
-    final uri = Uri.parse('https://jdih.kemnaker.go.id');
+    final uri = Uri.parse('https://jdih.kemnaker.go.id/asset/data_puu/PP352021.pdf');
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
@@ -46,24 +46,24 @@ class AboutScreen extends StatelessWidget {
           ),
         ),
         body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildHeroBanner(),
-            const SizedBox(height: 16),
-            _buildScopeAndDisclaimerCard(),
-            const SizedBox(height: 16),
-            _buildPrivacyCard(),
-            const SizedBox(height: 16),
-            _buildStatutorySourcesCard(),
-            const SizedBox(height: 24),
-            _buildFooterBadge(),
-            const SizedBox(height: 32),
-          ],
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildHeroBanner(),
+              const SizedBox(height: 16),
+              _buildScopeAndDisclaimerCard(),
+              const SizedBox(height: 16),
+              _buildPrivacyCard(),
+              const SizedBox(height: 16),
+              _buildStatutorySourcesCard(),
+              const SizedBox(height: 24),
+              _buildFooterBadge(),
+              const SizedBox(height: 32),
+            ],
+          ),
         ),
       ),
-    ),
     );
   }
 
@@ -138,8 +138,7 @@ class AboutScreen extends StatelessWidget {
         children: [
           const Row(
             children: [
-              Icon(Icons.shield_outlined,
-                  color: HakkuColors.primary, size: 20),
+              Icon(Icons.shield_outlined, color: HakkuColors.primary, size: 20),
               SizedBox(width: 8),
               Text(
                 'Ruang Lingkup & Batasan Hukum',
@@ -184,9 +183,8 @@ class AboutScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 6),
                 Text(
-                  '• Seluruh dasar hukum merujuk pasal lembaran negara JDIH resmi.\n'
-                  '• Sistem memisahkan secara tegas fakta pengguna dengan ketentuan normatif undang-undang.\n'
-                  '• Rumus kompensasi dan pesangon mengacu eksak ke PP No. 35 Tahun 2021.',
+                  '• Rujukan dan ringkasan hukum masih perlu ditinjau. Buka naskah asli untuk memeriksa pasal dan perubahannya.\n'
+                  '• Simulasi pesangon memakai asumsi upah dan alasan PHK yang Anda masukkan. Periksa hasil dengan pendamping hukum.',
                   style: TextStyle(
                     fontSize: 11,
                     color: HakkuColors.textMain,
@@ -228,7 +226,7 @@ class AboutScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           const Text(
-            'HAKKU mematuhi prinsip Pelindungan Data Pribadi (UU PDP):',
+            'Pengaturan privasi perangkat Anda',
             style: TextStyle(fontSize: 12, color: HakkuColors.textMain),
           ),
           const SizedBox(height: 8),
@@ -238,14 +236,14 @@ class AboutScreen extends StatelessWidget {
                 'Pengguna dapat mengkaji perkara dan menghitung pesangon tanpa wajib memasukkan NIK atau nomor rekening.',
           ),
           const _PrivacyItem(
-            title: 'Penyimpanan Offline-First & Terenkripsi AES-256',
+            title: 'Penyimpanan dan analisis daring',
             desc:
-                'Seluruh catatan kronologi, dokumen bukti, dan simulasi tersimpan terenkripsi di penyimpanan lokal perangkat Anda.',
+                'Arsip lokal memakai enkripsi Hive. Perkara yang disinkronkan tersimpan di server. Konsultasi daring dapat mengirim konteks ke penyedia AI atau Gemini. Hapus identitas sebelum mengirim.',
           ),
           const _PrivacyItem(
             title: 'Hak Atas Penghapusan (Right to Erasure)',
             desc:
-                'Anda berhak menghapus seluruh rekaman kronologi, checklist, dan riwayat perkara kapan pun secara permanen.',
+                'Hapus riwayat aplikasi di perangkat melalui pengaturan. Kelola salinan server dan berkas unduhan secara terpisah.',
           ),
           const SizedBox(height: 12),
           Builder(
@@ -271,7 +269,7 @@ class AboutScreen extends StatelessWidget {
                     builder: (dialogCtx) => AlertDialog(
                       title: const Text('Hapus Seluruh Data Permanen?'),
                       content: const Text(
-                        'Sesuai Hak Atas Penghapusan UU PDP No. 27/2022, seluruh berkas perkara, pengaturan, dan API key lokal pada perangkat ini akan dihapus permanen.',
+                        'Hapus data semua akun dari aplikasi di perangkat ini, termasuk perkara, riwayat dan pengaturan. Arsip server dan berkas ekspor tetap tersimpan.',
                       ),
                       actions: [
                         TextButton(
@@ -294,7 +292,7 @@ class AboutScreen extends StatelessWidget {
                       ScaffoldMessenger.of(ctx).showSnackBar(
                         const SnackBar(
                           content: Text(
-                            'Seluruh data perkara dan kunci lokal telah dihapus permanen.',
+                            'Data aplikasi dan token lokal dihapus. Arsip server tetap tersimpan.',
                           ),
                         ),
                       );
@@ -344,7 +342,7 @@ class AboutScreen extends StatelessWidget {
           const _LawSourceRow(
             title: 'Pinjaman Digital & Konsumen',
             regulations:
-                'UU No. 8/1999 (UUPK), POJK No. 10/POJK.05/2022, POJK No. 22/2023',
+                'UU No. 8/1999 (UUPK), POJK No. 40 Tahun 2024, POJK No. 22/2023',
           ),
           const _LawSourceRow(
             title: 'Sewa & Perdata Umum',
@@ -364,7 +362,7 @@ class AboutScreen extends StatelessWidget {
             onPressed: _openJdih,
             icon: const Icon(Icons.open_in_new, size: 14),
             label: const Text(
-              'Akses Jaringan Dokumentasi Hukum (JDIH)',
+              'Baca PP 35/2021 di JDIH Kemnaker',
               style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
             ),
           ),
@@ -405,7 +403,8 @@ class AboutScreen extends StatelessWidget {
                   mode: LaunchMode.externalApplication,
                 ),
                 icon: const Icon(Icons.camera_alt_outlined, size: 16),
-                label: const Text('@rasshqa.tsx', style: TextStyle(fontSize: 12)),
+                label:
+                    const Text('@rasshqa.tsx', style: TextStyle(fontSize: 12)),
               ),
               OutlinedButton.icon(
                 onPressed: () => launchUrl(
@@ -413,7 +412,8 @@ class AboutScreen extends StatelessWidget {
                   mode: LaunchMode.externalApplication,
                 ),
                 icon: const Icon(Icons.code, size: 16),
-                label: const Text('github.com/rasshqa', style: TextStyle(fontSize: 12)),
+                label: const Text('github.com/rasshqa',
+                    style: TextStyle(fontSize: 12)),
               ),
             ],
           ),

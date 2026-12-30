@@ -48,7 +48,7 @@ export default function TentangPage() {
               HAKKU <strong>bukan kantor advokat, bukan aparat penegak hukum, dan bukan lembaga peradilan</strong>. Informasi yang disajikan merupakan pemetaan awal berdasarkan peraturan perundang-undangan yang berlaku dan tidak menggantikan nasihat hukum advokat berlisensi.
             </p>
             <p>
-              Fokus layanan kami adalah membantu warga merapikan fakta kejadian, menghitung hak normatif secara terukur, menginventarisasi alat bukti sesuai Pasal 184 KUHAP & UU ITE, serta menyusun draf surat formil yang siap digunakan.
+              Fokus layanan kami adalah membantu warga merapikan fakta kejadian, menghitung hak normatif secara terukur, menginventarisasi alat bukti sesuai Pasal 235 UU 20/2025 (cek aturan peralihan) & UU ITE, serta menyusun draf surat formil yang siap digunakan.
             </p>
 
             <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 space-y-2 mt-2">
@@ -56,7 +56,7 @@ export default function TentangPage() {
                 Standar Akurasi & Verifikasi Regulasi
               </span>
               <ul className="list-disc list-inside space-y-1 text-xs text-brand-text">
-                <li>Seluruh rujukan pasal ditautkan pada dokumen peraturan resmi dalam jaringan JDIH nasional.</li>
+                <li>Tautan yang tersedia membuka sumber untuk sebagian rujukan. Periksa pasal, perubahan dan tanggal berlaku bersama pendamping hukum.</li>
                 <li>Sistem memisahkan secara tegas antara fakta yang disampaikan pengguna dan ketentuan normatif undang-undang.</li>
                 <li>Perhitungan kompensasi dan tenggat waktu mengacu pada rumus baku peraturan perundang-undangan.</li>
               </ul>
@@ -75,17 +75,21 @@ export default function TentangPage() {
 
           <div className="space-y-3 text-xs sm:text-sm text-brand-text/90 leading-relaxed">
             <p>
-              Mengacu pada Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP), HAKKU menerapkan prinsip minimisasi data dan kendali penuh oleh pemilik perkara:
+              Analisis daring dapat mengirim pesan pengguna, kategori dan hasil alat ke penyedia AI, termasuk penyedia cadangan. Data yang disamarkan otomatis masih dapat dikenali dari konteks. Hapus identitas dan rahasia sebelum mengirim. Permintaan melalui 9router dapat diteruskan ke penyedia lain. Gemini dapat digunakan sebagai cadangan. Masa simpan bergantung pada penyedia dan paket layanan.
+            </p>
+            <p>
+              Layanan Gemini gratis dapat memakai masukan dan jawaban untuk pengembangan produk serta peninjauan manusia. Paket berbayar dapat menyimpan log sementara untuk pemantauan penyalahgunaan. Lihat{" "}
+              <a className="underline" href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">ketentuan Gemini API</a>.
             </p>
             <ul className="list-disc list-inside space-y-1.5 text-xs text-brand-muted">
               <li>
                 <strong className="text-brand-text">Minimisasi Data Identitas:</strong> Pengguna dapat melakukan telaah perkara dan simulasi pesangon tanpa wajib mencantumkan NIK atau nomor rekening pribadi.
               </li>
               <li>
-                <strong className="text-brand-text">Akses Berbasis Kode Referensi:</strong> Setiap berkas yang disimpan memiliki kode referensi unik dan dapat diperbarui statusnya sewaktu-waktu.
+                <strong className="text-brand-text">Akses arsip</strong> Hanya akun pemilik yang dapat membuka berkas di server. Kode perkara membantu pencarian dalam akun.
               </li>
               <li>
-                <strong className="text-brand-text">Hak Penghapusan Permanen (Right to Erasure):</strong> Pemilik berkas dapat menghapus seluruh rekaman kronologi, checklist, dan riwayat perkara secara permanen langsung dari ruang perkara.
+                <strong className="text-brand-text">Penghapusan perkara</strong> Hapus perkara dari arsip akun melalui halaman kasus. Kelola riwayat peramban, ekspor, cadangan dan data pada layanan lain secara terpisah.
               </li>
             </ul>
           </div>
@@ -102,7 +106,7 @@ export default function TentangPage() {
 
           <div className="space-y-3 text-xs sm:text-sm text-brand-text/90 leading-relaxed">
             <p>
-              Rujukan hukum di dalam sistem dikurasi dari lembaran negara dan Jaringan Dokumentasi dan Informasi Hukum (JDIH) instansi terkait:
+              Daftar ini berisi rujukan awal. Ringkasan aplikasi merupakan interpretasi yang masih perlu ditelaah. Periksa naskah resmi, perubahan dan tanggal berlaku sebelum mengambil tindakan.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="p-3 bg-gray-50 border border-brand-border rounded-lg">
@@ -115,11 +119,11 @@ export default function TentangPage() {
               </div>
               <div className="p-3 bg-gray-50 border border-brand-border rounded-lg">
                 <span className="font-bold text-brand-text block">Jasa Keuangan & Perlindungan Konsumen</span>
-                <span className="text-brand-muted text-[11px]">UU No. 8/1999 (UUPK), POJK No. 10/POJK.05/2022, POJK No. 22/2023</span>
+                <span className="text-brand-muted text-[11px]">UU No. 8/1999 (UUPK), POJK No. 40 Tahun 2024, POJK No. 22/2023</span>
               </div>
               <div className="p-3 bg-gray-50 border border-brand-border rounded-lg">
                 <span className="font-bold text-brand-text block">Hukum Perdata, Acara & Bantuan Hukum</span>
-                <span className="text-brand-muted text-[11px]">KUHPerdata Buku III, Pasal 184 KUHAP, UU No. 16/2011</span>
+                <span className="text-brand-muted text-[11px]">KUHPerdata Buku III, Pasal 235 UU 20/2025 (cek aturan peralihan), UU No. 16/2011</span>
               </div>
             </div>
           </div>

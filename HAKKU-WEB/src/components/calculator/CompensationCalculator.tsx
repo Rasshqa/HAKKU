@@ -67,6 +67,23 @@ export function CompensationCalculator({
   useEffect(() => {
     if (typeof window === "undefined") return;
     const sp = new URLSearchParams(window.location.search);
+    const key = "hakku_prefill_calculate_severance";
+    try {
+      const draft = sessionStorage.getItem(key);
+      if (draft) {
+        sessionStorage.removeItem(key);
+        const data = JSON.parse(draft);
+        if (Number.isFinite(data.savedAt) && Date.now() - data.savedAt < 15 * 60_000) {
+          for (const field of ["type", "reason", "salary", "years", "months"]) {
+            if (typeof data[field] === "number" || typeof data[field] === "string") {
+              sp.set(field, String(data[field]));
+            }
+          }
+        }
+      }
+    } catch {
+      // Calculator remains usable if storage is blocked.
+    }
     const qType = sp.get("type");
     const qReason = sp.get("reason");
     const qSalary = Number(sp.get("salary"));
@@ -93,23 +110,33 @@ export function CompensationCalculator({
     }
   }, []);
 
-  // Sync date range to years/months
+  // Compare YYYY-MM-DD inputs as civil dates in UTC.
   const handleDateChange = (start: string, end: string) => {
     setStartDateStr(start);
     setEndDateStr(end);
-    if (!start || !end) return;
-    const s = new Date(start);
-    const e = new Date(end);
-    if (e >= s) {
+    if (!start || !end || end <= start) {
+      setYearsOfService(0);
+      setMonthsOfService(0);
+      return;
+    }
+    const s = new Date(start + "T00:00:00Z");
+    const e = new Date(end + "T00:00:00Z");
+    if (Number.isFinite(s.getTime()) && Number.isFinite(e.getTime()) && e > s && s.toISOString().slice(0,10) === start && e.toISOString().slice(0,10) === end) {
       const tenure = calculateTenureFromDates(s, e);
       setYearsOfService(tenure.years);
       setMonthsOfService(tenure.months);
+    } else {
+      setYearsOfService(0);
+      setMonthsOfService(0);
     }
   };
 
   // Switch employment type helper
   const handleTypeSwitch = (type: EmploymentType) => {
     setEmploymentType(type);
+    setUnusedLeaveDays(0);
+    setVoluntarySeparationPay(0);
+    setRemainingContractMonths(0);
     if (type === "pkwt") {
       setTerminationReason("pkwt_end");
     } else {
@@ -132,10 +159,10 @@ export function CompensationCalculator({
       monthlySalary,
       yearsOfService,
       monthsOfService,
-      unusedLeaveDays,
+      unusedLeaveDays: employmentType === "pkwtt" ? unusedLeaveDays : 0,
       unpaidWagesMonths,
-      remainingContractMonths,
-      voluntarySeparationPay,
+      remainingContractMonths: terminationReason === "pkwt_early_employer" ? remainingContractMonths : 0,
+      voluntarySeparationPay: terminationReason === "resignation" ? voluntarySeparationPay : 0,
     };
     return calculateCompensation(input);
   }, [
@@ -254,7 +281,7 @@ export function CompensationCalculator({
               Kalkulator Pesangon & Kompensasi PHK (PP 35/2021)
             </h2>
             <p className="text-xs sm:text-sm text-brand-muted max-w-2xl leading-relaxed">
-              Hitung estimasi hak normatif Anda secara presisi dan deterministik berdasarkan Peraturan Pemerintah No. 35 Tahun 2021 (Uang Pesangon, UPMK, Penggantian Hak Cuti, dan Kompensasi PKWT).
+              Masukkan upah, masa kerja dan alasan berakhirnya hubungan kerja. Periksa pula dampak Putusan MK 168/PUU-XXI/2023 bersama pendamping hukum. Periksa estimasi, komponen yang belum dihitung dan aturan yang berlaku pada tanggal kejadian bersama pendamping hukum.
             </p>
           </div>
 
@@ -516,7 +543,7 @@ export function CompensationCalculator({
                     className="w-full text-xs px-3 py-2 border border-amber-300 rounded bg-white text-brand-text"
                   />
                   <p className="text-[10px] text-amber-800">
-                    Sesuai Pasal 62 UU Ketenagakerjaan, pengusaha wajib membayar upah hingga batas waktu kontrak selesai.
+                    Simulasi ini memakai sisa bulan penuh jika pemberi kerja mengakhiri kontrak lebih awal. Periksa alasan pengakhiran dan pengecualian bersama pendamping.
                   </p>
                 </div>
               )}
@@ -640,7 +667,7 @@ export function CompensationCalculator({
                               result.monthlySalary
                             )}. Sehubungan dengan ${
                               result.reasonLabel
-                            }, saya memohon perundingan bipartit terkait pemenuhan hak normatif senilai total ${formatRupiah(
+                            }, saya memohon perundingan bipartit terkait pemeriksaan bersama atas estimasi senilai ${formatRupiah(
                               result.grandTotal
                             )} sesuai PP No. 35 Tahun 2021.`,
                             category: "labor",
@@ -659,7 +686,7 @@ export function CompensationCalculator({
                                 (b) =>
                                   `${b.title}: ${formatRupiah(b.amount)} (${b.formula}, ${b.legalBasis}).`
                               ),
-                              `Total estimasi hak normatif sesuai PP No. 35/2021: ${formatRupiah(
+                              `Estimasi awal untuk ditinjau bersama: ${formatRupiah(
                                 result.grandTotal
                               )}.`,
                             ],

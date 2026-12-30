@@ -163,18 +163,19 @@ class _LoginScreenState extends State<LoginScreen> {
         setState(() {
           _isLoading = false;
           _mascotMood = HakkiMood.welcoming;
-          _mascotSpeech = 'Login Google dibatalkan. Anda dapat mencoba lagi kapan saja.';
+          _mascotSpeech =
+              'Login Google dibatalkan. Anda dapat mencoba lagi kapan saja.';
           _errorMessage = 'Proses masuk dengan Google dibatalkan.';
         });
         return;
       }
 
       final googleAuth = await account.authentication;
-      await LocalStorage.setGoogleIdToken(googleAuth.idToken);
 
       await LocalStorage.setLoggedIn(
         true,
         email: account.email,
+        googleIdToken: googleAuth.idToken,
         displayName: account.displayName ?? account.email.split('@').first,
         photoUrl: account.photoUrl,
       );
@@ -194,7 +195,8 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() {
         _isLoading = false;
         _mascotMood = HakkiMood.welcoming;
-        _mascotSpeech = 'Autentikasi Google belum terkonfigurasi di perangkat ini.';
+        _mascotSpeech =
+            'Autentikasi Google belum terkonfigurasi di perangkat ini.';
         _errorMessage =
             'Login Google gagal (${e.code}). Pastikan SHA-1 & OAuth Client ID Android sudah terdaftar di Google Cloud Console, atau gunakan Mode Lokal di bawah.';
       });
@@ -275,7 +277,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     _buildPolicySection(
                       '2. Minimisasi & Penyamaran Data Pribadi',
-                      'Data pribadi sensitif (NIK, email, nomor HP) disamarkan secara otomatis sebelum pemrosesan analisis hukum. HAKKU tidak pernah meminta PIN bank, OTP, atau kata sandi keuangan.',
+                      'Konsultasi daring mengirim pesan dan riwayat pengguna ke server. Penyedia AI atau Gemini dengan kunci Anda dapat memproses dan menyimpan teks sesuai kebijakannya. Penyamaran otomatis dapat melewatkan identitas. Hapus nama, alamat dan nomor pribadi sebelum mengirim.',
                     ),
                     _buildPolicySection(
                       '3. Batasan Layanan (Legal Disclaimer)',
@@ -283,7 +285,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     _buildPolicySection(
                       '4. Hak Atas Penghapusan (Right to Erasure)',
-                      'Anda dapat menghapus seluruh data perkara dan pengaturan lokal secara permanen kapan saja melalui menu Tentang & Privasi.',
+                      'Hapus data lokal semua akun melalui Tentang & Privasi. Arsip server dan berkas ekspor tetap tersimpan.',
                     ),
                   ],
                 ),
@@ -360,7 +362,8 @@ class _LoginScreenState extends State<LoginScreen> {
               constraints: const BoxConstraints(maxWidth: 440),
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -381,16 +384,20 @@ class _LoginScreenState extends State<LoginScreen> {
                     // Security Badge
                     Center(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 5),
                         decoration: BoxDecoration(
                           color: HakkuColors.primaryLight,
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: HakkuColors.primary.withValues(alpha: 0.3)),
+                          border: Border.all(
+                              color:
+                                  HakkuColors.primary.withValues(alpha: 0.3)),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.shield_outlined, size: 14, color: HakkuColors.primary),
+                            const Icon(Icons.shield_outlined,
+                                size: 14, color: HakkuColors.primary),
                             const SizedBox(width: 6),
                             Text(
                               'Autentikasi Aman • Akses Warga',
@@ -440,7 +447,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: HakkuColors.primaryHover, width: 2),
+                        border: Border.all(
+                            color: HakkuColors.primaryHover, width: 2),
                         boxShadow: HakkuColors.neoShadow(
                           color: HakkuColors.primaryHover,
                           offset: 4,
@@ -451,7 +459,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.shield_outlined, size: 16, color: HakkuColors.primary),
+                              const Icon(Icons.shield_outlined,
+                                  size: 16, color: HakkuColors.primary),
                               const SizedBox(width: 8),
                               Text(
                                 'Akses Penuh Akun Warga:',
@@ -487,11 +496,13 @@ class _LoginScreenState extends State<LoginScreen> {
                         decoration: BoxDecoration(
                           color: HakkuColors.dangerLight,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: HakkuColors.danger, width: 1.2),
+                          border:
+                              Border.all(color: HakkuColors.danger, width: 1.2),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.error_outline, size: 16, color: HakkuColors.danger),
+                            const Icon(Icons.error_outline,
+                                size: 16, color: HakkuColors.danger),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -511,7 +522,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     // Privacy Policy & Terms Consent (UU PDP No. 27/2022)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
@@ -536,7 +548,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           Expanded(
                             child: Padding(
-                              padding: const EdgeInsets.only(top: 10, right: 6, bottom: 6),
+                              padding: const EdgeInsets.only(
+                                  top: 10, right: 6, bottom: 6),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [

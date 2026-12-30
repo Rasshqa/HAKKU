@@ -19,7 +19,7 @@ export { formatRupiah };
 
 /**
  * Menghitung skor kesiapan pembuktian hukum (0 - 100) dan mengidentifikasi celah bukti
- * Berdasarkan standar pembuktian Pasal 184 KUHAP jo. Pasal 5-6 UU ITE No. 1/2024
+ * Berdasarkan standar pembuktian Pasal 235 UU 20/2025 (cek aturan peralihan) jo. Pasal 5-6 UU ITE No. 1/2024
  */
 export function evaluateEvidenceReadiness(
   input: EvidenceAuditInput
@@ -28,7 +28,7 @@ export function evaluateEvidenceReadiness(
   const strengths: string[] = [];
   const missingCriticalItems: string[] = [];
   const statutoryLegalBasis: string[] = [
-    "Pasal 184 ayat (1) KUHAP (Alat Bukti yang Sah)",
+    "Pasal 235 UU 20/2025 (cek aturan peralihan)",
     "Pasal 5 & 6 UU ITE No. 1 Tahun 2024 jo. UU No. 11/2008 (Kekuatan Hukum Dokumen Elektronik)",
     "Pasal 1866 Kitab Undang-Undang Hukum Perdata (Alat Bukti Perdata)",
   ];
@@ -43,11 +43,11 @@ export function evaluateEvidenceReadiness(
   if (hasTransactionProof) {
     score += 30;
     strengths.push(
-      "Tersedia bukti transaksi/kontrak sah sebagai dasar kerugian materiil."
+      "Anda menandai bukti transaksi atau kontrak sebagai tersedia."
     );
   } else {
     missingCriticalItems.push(
-      "Belum ada bukti transaksi resmi (mutasi bank / struk transfer / bukti bayar / kontrak tertulis). Ini adalah bukti pokok yang wajib ditunjukkan."
+      "Belum ada bukti transaksi resmi (mutasi bank / struk transfer / bukti bayar / kontrak tertulis)."
     );
   }
 
@@ -58,7 +58,7 @@ export function evaluateEvidenceReadiness(
   if (hasCommunicationProof) {
     score += 25;
     strengths.push(
-      "Tersedia rekaman jejak komunikasi digital (chat WhatsApp/email) yang membuktikan adanya janji/kesepakatan."
+      "Tersedia rekaman jejak komunikasi digital (chat WhatsApp/email) untuk menelusuri isi kesepakatan."
     );
   } else {
     missingCriticalItems.push(
@@ -96,12 +96,12 @@ export function evaluateEvidenceReadiness(
     );
 
     const eventsWithEvidence = input.events.filter(
-      (ev) => ev.associatedEvidenceCodes && ev.associatedEvidenceCodes.length > 0
+      (ev) => ev.associatedEvidenceCodes?.some(code => availableEvidences.some(item => item.code === code))
     );
     if (eventsWithEvidence.length > 0) {
       score += 10;
       strengths.push(
-        "Peristiwa dalam kronologi telah ditautkan secara konkret dengan kode alat bukti fisik (P-1, P-2, dsb.)."
+        "Ada peristiwa yang ditautkan ke bukti tersedia."
       );
     } else {
       proceduralAdvice.push(
@@ -121,24 +121,24 @@ export function evaluateEvidenceReadiness(
 
   if (score >= 75) {
     readinessLevel = "ready_for_filing";
-    readinessLabel = "Kesiapan Pembuktian Tinggi (Siap Dilaporkan / Dimediasi)";
+    readinessLabel = "Banyak unsur berkas tercatat. Periksa keaslian dan kelengkapannya.";
     readinessColor = "text-[#1B365D] bg-[#E8EEF5] border-[#1B365D]/25";
     proceduralAdvice.push(
-      "Berkas bukti Anda telah memenuhi syarat formil minimum untuk dibawa ke SPKT Kepolisian, Disnaker, BPSK, atau konsultasi LBH."
+      "Cocokkan dokumen asli dengan syarat instansi tujuan. Minta bantuan LBH bila perlu."
     );
   } else if (score >= 50) {
     readinessLevel = "needs_more_evidence";
     readinessLabel = "Kesiapan Menengah (Perlu Tambahan Bukti Pendukung)";
     readinessColor = "text-amber-800 bg-amber-50 border-amber-300";
     proceduralAdvice.push(
-      "Lengkapi poin bukti yang masih kurang di atas sebelum melapor agar laporan Anda tidak ditolak atau diminta melengkapi berkas berulang kali."
+      "Lengkapi poin bukti yang masih kurang di atas bila aman."
     );
   } else {
     readinessLevel = "insufficient";
-    readinessLabel = "Bukti Belum Cukup (Rentan Gugur / Ditolak)";
+    readinessLabel = "Masih banyak bagian berkas yang perlu dilengkapi";
     readinessColor = "text-rose-800 bg-rose-50 border-rose-300";
     proceduralAdvice.push(
-      "Jangan terburu-buru melapor sebelum memiliki bukti transfer dan rekaman percakapan tertulis. Amankan mutasi bank dan backup chat WA terlebih dahulu."
+      "Utamakan keselamatan. Mintalah bantuan segera jika terancam. Simpan bukti yang tersedia bila aman."
     );
   }
 
@@ -190,17 +190,15 @@ function generateFormalReportText(
 
   const eventsFormatted = input.events
     .map((ev, i) => {
-      const evidenceTags =
-        ev.associatedEvidenceCodes && ev.associatedEvidenceCodes.length > 0
-          ? ` [Bukti: ${ev.associatedEvidenceCodes.join(", ")}]`
-          : "";
+      const codes = ev.associatedEvidenceCodes?.filter(code => evidences.some(item => item.code === code));
+      const evidenceTags = codes?.length ? ` [Bukti: ${codes.join(", ")}]` : "";
       return `   ${i + 1}. Tanggal: ${ev.date}${ev.time ? ` (Pukul ${ev.time})` : ""}\n      Peristiwa: ${ev.eventTitle}\n      Uraian: ${ev.description}${evidenceTags}`;
     })
     .join("\n\n");
 
   const evidenceTableFormatted = evidences
     .map((e) => {
-      return `   • [${e.code}] ${e.title}\n     - Jenis       : ${EVIDENCE_TYPE_LABELS[e.type]}\n     - Keterangan  : ${e.description}\n     - Nilai Bukti : ${e.weight === "primary" ? "Bukti Utama (Kuat)" : "Bukti Pendukung"}\n     - Penyimpanan : ${e.storageLocation}`;
+      return `   • [${e.code}] ${e.title}\n     - Jenis       : ${EVIDENCE_TYPE_LABELS[e.type]}\n     - Keterangan  : ${e.description}\n     - Nilai Bukti : ${e.weight === "primary" ? "Bukti Utama" : "Bukti Pendukung"}\n     - Penyimpanan : ${e.storageLocation}`;
     })
     .join("\n\n");
 
@@ -211,7 +209,7 @@ const todayFormatted = new Intl.DateTimeFormat("id-ID", {
   }).format(new Date());
 
   return `LAPORAN KRONOLOGI KEJADIAN & MATRIKS ALAT BUKTI
-(Standar Pembuktian Pasal 184 KUHAP jo. Pasal 5 UU ITE No. 1/2024)
+(Standar Pembuktian Pasal 235 UU 20/2025 (cek aturan peralihan) jo. Pasal 5 UU ITE No. 1/2024)
 
 Perihal: Laporan Kronologis Dugaan Pelanggaran Hukum / Kerugian: ${input.caseTitle}
 

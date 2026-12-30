@@ -429,7 +429,7 @@ function generateSomasiDocument(
     recipientAddress,
     salutation: "Dengan Hormat,",
     openingParagraph: `Dengan surat ini kami sampaikan kepada Bapak/Ibu ${recipientName}, bahwa sehubungan dengan adanya kewajiban perdata yang belum dipenuhi kepada ${senderName}, maka melalui surat ini kami menyampaikan SOMASI / TEGURAN HUKUM TERTULIS berdasarkan Pasal 1238 Kitab Undang-Undang Hukum Perdata (KUHPerdata) jo. Pasal 1243 KUHPerdata.`,
-    legalBasisParagraph: `Bahwa tindakan penundaan atau tidak dipenuhinya perikatan secara sepihak tersebut merupakan perbuatan cidera janji (wanprestasi) yang menimbulkan kerugian materiil dan immateriil bagi pihak yang berhak.`,
+    legalBasisParagraph: `Menurut kami, kewajiban yang dijelaskan di bawah ini belum terpenuhi. Mohon berikan tanggapan tertulis beserta dokumen pendukung bila terdapat perbedaan pendapat.`,
     detailIntroText: `Maka, kami memberikan kesempatan untuk menyelesaikan kewajiban tersebut secara patut dengan batas ketentuan pada :`,
     detailRows: [
       {
@@ -454,8 +454,8 @@ function generateSomasiDocument(
       factSummary.knownFacts.length > 0
         ? factSummary.knownFacts
         : [
-            "Menyelesaikan seluruh kewajiban pembayaran / pengembalian dana secara utuh",
-            "Menyerahkan bukti penyelesaian tertulis sebelum tenggat waktu berakhir",
+            "[Uraikan kewajiban, tanggal dan bukti yang mendasari teguran.]",
+            "[Tulis permintaan penyelesaian yang sesuai dengan perjanjian.]",
           ],
     closingParagraph: `Demikianlah surat somasi / teguran hukum tertulis ini kami sampaikan agar diselesaikan sebelum ditempuh upaya hukum lebih lanjut. Atas perhatiannya kami ucapkan terima kasih.`,
     signatoryRole: "Pemberi Somasi",

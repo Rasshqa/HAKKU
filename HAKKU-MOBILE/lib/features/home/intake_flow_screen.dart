@@ -18,6 +18,8 @@ class IntakeFlowScreen extends StatefulWidget {
 }
 
 class _IntakeFlowScreenState extends State<IntakeFlowScreen> {
+  final _session = LocalStorage.sessionRevision;
+  bool get _sameSession => _session == LocalStorage.sessionRevision;
   int _currentStep = 0;
   late final TextEditingController _storyController;
   CaseFactSummary? _analysis;
@@ -65,6 +67,7 @@ class _IntakeFlowScreenState extends State<IntakeFlowScreen> {
   }
 
   void _persistDraft() {
+    if (!mounted || !_sameSession) return;
     final text = _storyController.text;
     if (text.trim().isEmpty) {
       LocalStorage.clearIntakeDraft();
@@ -98,8 +101,9 @@ class _IntakeFlowScreenState extends State<IntakeFlowScreen> {
         ],
       ),
     );
-    if (confirmed == true && mounted) {
+    if (confirmed == true && mounted && _sameSession) {
       await LocalStorage.clearIntakeDraft();
+      if (!mounted || !_sameSession) return;
       setState(() {
         _storyController.clear();
         _analysis = null;
@@ -144,7 +148,7 @@ class _IntakeFlowScreenState extends State<IntakeFlowScreen> {
     setState(() => _isAnalyzing = true);
 
     final result = await IntakeEngine.analyzeStoryWithCloudAI(story);
-    if (!mounted) return;
+    if (!mounted || !_sameSession) return;
 
     if (result.requiresEmergencyEscalation) {
       setState(() => _isAnalyzing = false);
@@ -161,7 +165,7 @@ class _IntakeFlowScreenState extends State<IntakeFlowScreen> {
   }
 
   Future<void> _saveCase() async {
-    if (_analysis == null || _isSaving || _hasSaved) return;
+    if (!mounted || !_sameSession || _analysis == null || _isSaving || _hasSaved) return;
 
     setState(() => _isSaving = true);
     HapticFeedback.lightImpact();
@@ -194,11 +198,13 @@ class _IntakeFlowScreenState extends State<IntakeFlowScreen> {
       );
 
       await LocalStorage.saveCase(record);
+      if (!mounted || !_sameSession) return;
       await LocalStorage.clearIntakeDraft();
+      if (!mounted || !_sameSession) return;
       // Sinkronkan ke cloud HAKKU-WEB bila terhubung akun Google
       final syncedCloud = await CaseSyncService.pushCaseToCloud(record);
 
-      if (mounted) {
+      if (mounted && _sameSession) {
         setState(() {
           _isSaving = false;
           _hasSaved = true;
@@ -223,7 +229,7 @@ class _IntakeFlowScreenState extends State<IntakeFlowScreen> {
       }
     } catch (e) {
       setState(() => _isSaving = false);
-      if (mounted) {
+      if (mounted && _sameSession) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             duration: Duration(seconds: 3),

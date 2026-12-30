@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback, useId } from "react";
-import { Scale, BookOpen, CheckCircle2, MessageSquare, Heart } from "lucide-react";
+import { BookOpen, CheckCircle2, MessageSquare, Heart } from "lucide-react";
 import { HakkiMood } from "./HakkiKancil";
 
 export interface HakkiDuoInteractiveProps {
@@ -21,7 +21,7 @@ const HAKKI_CLICK_TIPS = [
   "Ada intimidasi pinjol ilegal? Amankan bukti teror dan laporkan ke Satgas PASTI OJK.",
   "PHK sepihak wajib didahului perundingan bipartit tertulis menurut UU No. 2 Tahun 2004.",
   "Kuitansi, kontrak, dan bukti transfer adalah fondasi pembuktian perdata yang kuat.",
-  "Semua data Anda terlindungi prinsip privasi UU PDP No. 27 Tahun 2022.",  
+  "Hapus data pribadi sebelum mengirim cerita ke layanan AI.",
 ];
 
 export function HakkiDuoInteractive({

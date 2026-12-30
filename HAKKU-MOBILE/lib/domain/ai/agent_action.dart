@@ -127,7 +127,7 @@ class AgentActionCard {
           id: 'offline_emergency',
           type: 'emergency_alert',
           badge: 'DARURAT KESELAMATAN',
-          title: 'Bantuan Darurat 24 Jam',
+          title: 'Buka bantuan darurat',
           summary:
               'Prioritaskan keselamatan diri Anda. Hubungi Polri 110 atau SAPA 129 segera.',
           metrics: [
@@ -141,6 +141,11 @@ class AgentActionCard {
           isUrgent: true,
         ),
       );
+      return cards;
+    }
+
+    if (RegExp(r'\b(?:jangan|batal|ralat|koreksi|misalnya|andaikan|asumsikan|mungkin|belum yakin)\b')
+        .hasMatch(lower)) {
       return cards;
     }
 
@@ -217,8 +222,9 @@ class AgentPlanStep {
       toolName: (json['toolName'] ?? '').toString(),
       category: (json['category'] ?? 'read_only').toString(),
       status: (json['status'] ?? 'completed').toString(),
-      durationMs:
-          json['durationMs'] is num ? (json['durationMs'] as num).toInt() : null,
+      durationMs: json['durationMs'] is num
+          ? (json['durationMs'] as num).toInt()
+          : null,
       outputSummary: (json['outputSummary'] ?? '').toString(),
     );
   }
@@ -256,8 +262,9 @@ class AgentPlan {
     return AgentPlan(
       goal: (json['goal'] ?? '').toString(),
       mode: (json['mode'] ?? 'hybrid_orchestrator').toString(),
-      totalSteps:
-          json['totalSteps'] is num ? (json['totalSteps'] as num).toInt() : steps.length,
+      totalSteps: json['totalSteps'] is num
+          ? (json['totalSteps'] as num).toInt()
+          : steps.length,
       completedSteps: json['completedSteps'] is num
           ? (json['completedSteps'] as num).toInt()
           : steps.where((s) => s.status == 'completed').length,
@@ -311,6 +318,48 @@ class AgentApprovalGate {
     this.reminderTitle,
   });
 
+  bool confirms(String decision, Map<String, dynamic>? receipt) {
+    if (decision != 'approve' && decision != 'reject') return false;
+    if (receipt == null ||
+        receipt['gateId'] != id ||
+        receipt['toolName'] != toolName) {
+      return false;
+    }
+    final result = receipt['result'];
+    if (decision == 'reject') {
+      return receipt['status'] == 'rejected' && result == null;
+    }
+    if (receipt['status'] != 'approved' || result is! Map) return false;
+    switch (toolName) {
+      case 'create_case_record':
+      case 'update_case_status':
+        final code = result['caseCode'];
+        if (code is! String ||
+            !RegExp(r'^HK-\d{4}-[A-Z0-9]{3,20}$').hasMatch(code)) {
+          return false;
+        }
+        return toolName == 'create_case_record'
+            ? result['knownFacts'] is List && result['checklist'] is List
+            : const {'active', 'awaiting_help', 'resolved', 'closed'}
+                .contains(result['newStatus']);
+      case 'prepare_legal_document':
+        return result['webHref'] == '/dokumen' &&
+            result['mobileRoute'] == '/perangkat/dokumen' &&
+            result['prefill'] is Map &&
+            result['prefill']['docType'] is String;
+      case 'schedule_legal_reminder':
+        return result['targetDate'] is String &&
+            RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(result['targetDate']) &&
+            result['icsContent'] is String &&
+            result['icsContent'].startsWith('BEGIN:VCALENDAR');
+      case 'trigger_emergency_protocol':
+        return result['webHref'] == '/darurat' &&
+            result['mobileRoute'] == '/darurat';
+      default:
+        return false;
+    }
+  }
+
   factory AgentApprovalGate.fromJson(Map<String, dynamic> json) {
     final rawParams = json['parameters'];
     final params = <AgentActionMetric>[];
@@ -324,12 +373,6 @@ class AgentApprovalGate {
       }
     }
 
-    Map<String, dynamic> payload = {};
-    final rawPayload = json['payload'];
-    if (rawPayload is Map) {
-      payload = Map<String, dynamic>.from(rawPayload);
-    }
-
     return AgentApprovalGate(
       id: (json['id'] ?? 'gate_${DateTime.now().millisecondsSinceEpoch}')
           .toString(),
@@ -341,7 +384,6 @@ class AgentApprovalGate {
       riskLevel: (json['riskLevel'] ?? 'medium').toString(),
       impactDescription: (json['impactDescription'] ?? '').toString(),
       parameters: params,
-      payload: payload,
       approveLabel: (json['approveLabel'] ?? 'Setujui & Jalankan').toString(),
       rejectLabel: (json['rejectLabel'] ?? 'Tolak').toString(),
       status: (json['status'] ?? 'pending').toString(),

@@ -55,7 +55,7 @@ export default function RujukanPage() {
             </span>
             <span className="flex items-center gap-1 text-xs text-brand-success font-medium">
               <ShieldCheck className="w-3.5 h-3.5" />
-              Terverifikasi Nasional (2026)
+              Direktori Nasional
             </span>
           </div>
 
@@ -153,6 +153,9 @@ export default function RujukanPage() {
 
                   <p className="text-xs text-brand-muted leading-relaxed">
                     {svc.description}
+                    <span className="block mt-2">
+                      {svc.verifiedAt ? `Kontak dicek ${svc.verifiedAt}` : "Periksa kontak di situs lembaga."}
+                    </span>
                   </p>
 
                   <div className="text-xs text-brand-text/80 space-y-1 pt-1">

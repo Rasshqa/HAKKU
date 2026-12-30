@@ -32,7 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _ScenarioCase(
       code: 'KASUS 02',
       title: 'Penipuan Transaksi Digital',
-      statute: 'UU ITE No. 1/2024 · Pasal 378 KUHP',
+      statute: 'UU ITE · KUHP sesuai waktu kejadian',
       description:
           'Rekening dibobol, barang belanja online fiktif, atau transfer tanpa pengiriman.',
       prompt:
@@ -50,7 +50,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _ScenarioCase(
       code: 'KASUS 04',
       title: 'Intimidasi Pinjaman Online',
-      statute: 'POJK 10/2022 · UU PDP 27/2022',
+      statute: 'POJK 40/2024 · UU PDP 27/2022',
       description:
           'Penyebaran data pribadi, ancaman kontak darurat, atau bunga di atas batas OJK.',
       prompt:
@@ -800,7 +800,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _buildToolPillCard(
           icon: Icons.checklist_rtl_rounded,
           title: 'Audit Matriks Bukti Sah',
-          subtitle: 'Kualifikasi alat bukti KUHAP 184 & UU ITE 1/2024',
+          subtitle: 'Alat bukti dan aturan peralihan KUHAP',
           badge: 'SKOR 0-100%',
           onTap: () => context.go('/perangkat/bukti'),
           isWide: true,

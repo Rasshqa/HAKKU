@@ -29,9 +29,17 @@ async function runMigration() {
     const sql = fs.readFileSync(schemaPath, "utf-8");
 
     console.log("[Neon Migration] Executing schema DDL...");
-    await client.query(sql);
+    await client.query("BEGIN");
+    const existing = await client.query(
+      "SELECT to_regclass('public.cases') AS current_cases, to_regclass('legacy_v1.cases') AS legacy_cases"
+    );
+    if (!existing.rows[0].current_cases && !existing.rows[0].legacy_cases) {
+      await client.query(sql);
+    }
+    await client.query(fs.readFileSync(path.join(__dirname, "approvals.sql"), "utf8"));
 
-    console.log("[Neon Migration] All tables and indexes successfully created on Neon!");
+    await client.query("COMMIT");
+    console.log("[HAKKU Migration] Database migration complete.");
 
     // Verifikasi tabel yang telah dibuat
     const res = await client.query(`
@@ -46,8 +54,8 @@ async function runMigration() {
 
     client.release();
     await pool.end();
-  } catch (err) {
-    console.error("[Neon Migration] Migration failed:", err);
+  } catch {
+    console.error("[Neon Migration] Migration failed:");
     process.exit(1);
   }
 }

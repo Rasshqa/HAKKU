@@ -92,6 +92,8 @@ export async function GET(request: NextRequest) {
       name?: string;
       picture?: string;
       aud?: string;
+      iss?: string;
+      exp?: string | number;
     };
 
     const isVerified =
@@ -101,6 +103,9 @@ export async function GET(request: NextRequest) {
       !profile.sub ||
       !profile.email ||
       !isVerified ||
+      !["accounts.google.com", "https://accounts.google.com"].includes(profile.iss ?? "") ||
+      !Number.isFinite(Number(profile.exp)) ||
+      Number(profile.exp) <= Date.now() / 1000 ||
       profile.aud !== clientId
     ) {
       return redirectWithError(origin, "unverified_google_account");

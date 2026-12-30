@@ -7,6 +7,52 @@ import 'package:hakku_mobile/features/consultation/consultation_screen.dart';
 
 void main() {
   group('AiLegalService Unit Tests', () {
+    test('unverified direct Gemini references are withheld', () {
+      final result = AiLegalService.reviewDirectReply(
+          'Simpan bukti.\n**Pasal** 9999 UU 123/2099 menjamin kemenangan.');
+      expect(result, contains('Simpan bukti.'));
+      expect(result, isNot(contains('9999')));
+      expect(result, contains('disembunyikan'));
+    });
+    test('masks compact field labels and formatted phone numbers', () {
+      final redacted = AiLegalService.scrubPii(
+        'Nama saya:Warga Uji, alamat saya:Rumah Sintetis, +62 812.5555.1111, HK-2027-ABCDEF',
+      );
+      expect(redacted, isNot(matches(RegExp('Warga|Rumah|812|ABCDEF'))));
+      expect(
+          AiLegalService.scrubPii('Paspor: A12345678, rekening: 000000001111'),
+          isNot(contains('12345678')));
+      final variants = AiLegalService.scrubPii(
+          'norek: １２３４５６７８, NIK ٣١٧٤٠٥١٢٠٣٩٠٠٠١, w\u2060arga@example.test, gaji 6 juta');
+      expect(variants, isNot(matches(RegExp('1234|3174|example|３|٣'))));
+      expect(variants, contains('gaji 6 juta'));
+      final extra = AiLegalService.scrubPii(
+          'OTP:512678, password: latihan-rahasia, 12345678\u200B90123456');
+      expect(extra, isNot(contains('512678')));
+      expect(extra, isNot(contains('latihan-rahasia')));
+      expect(extra, isNot(contains('12345678')));
+    });
+
+    test('outgoing messages mask synthetic identifiers and keep pay facts', () {
+      const story = 'Nama saya Warga Sintetis, alamat rumah Jalan Merah, '
+          '3174051203900001, 12.345.678.9-123.456, demo@example.test, '
+          '081234567890, rekening 1234567890, penerima Warga Uji; '
+          'upah 6 juta termasuk tunjangan tetap';
+      final redacted = AiLegalService.scrubPii(story);
+      for (final value in [
+        'Warga',
+        'Merah',
+        '317405',
+        '12.345',
+        'demo@',
+        '081234',
+        '1234567890'
+      ]) {
+        expect(redacted, isNot(contains(value)));
+      }
+      expect(redacted, contains('upah 6 juta termasuk tunjangan tetap'));
+    });
+
     test('streamReply streams chunks with accurate labor law references',
         () async {
       final history = <ConsultationMessage>[];
@@ -32,7 +78,9 @@ void main() {
       expect(finalOutput, contains('Bipartit'));
     });
 
-    test('streamReply handles digital fraud and cites ITE law', () async {
+    test(
+        'offline fraud guidance flags uncertainty and preserves reporting steps',
+        () async {
       final chunks = <String>[];
       final stream = AiLegalService.streamReply(
         history: [],
@@ -44,9 +92,23 @@ void main() {
       }
 
       final finalOutput = chunks.last;
+      expect(finalOutput, contains('aturan peralihan'));
+      expect(finalOutput, isNot(contains('Pasal 378')));
+      expect(finalOutput, isNot(contains('1x24')));
       expect(finalOutput, contains('Pasal 28'));
       expect(finalOutput, contains('UU No. 1 Tahun 2024'));
       expect(finalOutput, contains('CekRekening.id'));
+    });
+
+    test('offline collection guidance prioritizes safety without a verdict',
+        () async {
+      final output = await AiLegalService.streamReply(
+        history: [],
+        currentMessage: 'Gaji saya dipotong dan saya diancam penagih pinjol',
+      ).last;
+      expect(output, contains('tempat aman'));
+      expect(output, isNot(contains('10/POJK')));
+      expect(output, isNot(contains('adalah tindak pidana')));
     });
 
     test('streamReply stops streaming when cancelled with CancelToken',
@@ -105,7 +167,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     });
 
-    testWidgets('ConsultationScreen sends query and displays streaming response',
+    testWidgets(
+        'ConsultationScreen sends query and displays streaming response',
         (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1080, 1920);
       tester.view.devicePixelRatio = 2.0;
@@ -133,7 +196,8 @@ void main() {
       await tester.pump();
 
       // Verify user bubble appears
-      expect(find.text('Perusahaan tidak mau bayar pesangon PHK'), findsOneWidget);
+      expect(
+          find.text('Perusahaan tidak mau bayar pesangon PHK'), findsOneWidget);
 
       // Advance clock to allow stream chunks to arrive
       for (int i = 0; i < 15; i++) {

@@ -85,6 +85,14 @@ describe("Evidence Module: Legal Evidence Matrix & Incident Report", () => {
     ],
   };
 
+  it("only available, matching exhibits contribute linkage points", () => {
+    const missing = { ...completeSampleInput, events: completeSampleInput.events.map(event => ({
+      ...event, associatedEvidenceCodes: ["P-404"]
+    })) };
+    assert.equal(evaluateEvidenceReadiness(missing).readinessScore, 90);
+    assert.equal(evaluateEvidenceReadiness(completeSampleInput).readinessScore, 100);
+  });
+
   it("harus memberikan skor tinggi (>= 75) dan status ready_for_filing bila berkas lengkap", () => {
     const evaluation = evaluateEvidenceReadiness(completeSampleInput);
 
@@ -116,7 +124,8 @@ describe("Evidence Module: Legal Evidence Matrix & Incident Report", () => {
     const text = evaluation.formattedReportText;
 
     assert.ok(text.includes("LAPORAN KRONOLOGI KEJADIAN & MATRIKS ALAT BUKTI"));
-    assert.ok(text.includes("Pasal 184 KUHAP"));
+    assert.ok(text.includes("Pasal 235 UU 20/2025"));
+    assert.ok(text.includes("peralihan"));
     assert.ok(text.includes("Pasal 5 UU ITE"));
     assert.ok(text.includes("Rian Hidayat"));
     assert.ok(text.includes("Rp 4.500.000"));

@@ -62,7 +62,7 @@ class _EvidenceScreenState extends State<EvidenceScreen> {
     switch (_selectedCategoryCode) {
       case 'criminal_safety':
         return {
-          'basis': 'Pasal 184 KUHAP & KUHP Baru (UU No. 1 Tahun 2023).',
+          'basis': 'Pasal 235 UU 20/2025 (cek aturan peralihan) & KUHP Baru (UU No. 1 Tahun 2023).',
           'writtenTitle': 'Visum et Repertum & Laporan Polisi (STTLP)',
           'writtenSub': 'Surat keterangan medis visum, surat laporan SPKT, bukti identitas korban',
           'digitalTitle': 'Rekaman CCTV, Chat Ancaman, & Lokasi Terakhir',
@@ -323,7 +323,7 @@ ${res.missingItems.isEmpty ? 'Seluruh unsur pembuktian utama telah terpenuhi.' :
                     const SizedBox(height: 8),
                     if (_savedCases.isNotEmpty) ...[
                       DropdownButtonFormField<String>(
-                        value: _selectedCaseCode,
+                        initialValue: _selectedCaseCode,
                         isExpanded: true,
                         decoration: const InputDecoration(
                           labelText: 'Pilih dari Kasus Saya',
@@ -350,7 +350,7 @@ ${res.missingItems.isEmpty ? 'Seluruh unsur pembuktian utama telah terpenuhi.' :
                       const SizedBox(height: 10),
                     ],
                     DropdownButtonFormField<String>(
-                      value: DisputeCategory.values.any((d) => d.code == _selectedCategoryCode)
+                      initialValue: DisputeCategory.values.any((d) => d.code == _selectedCategoryCode)
                           ? _selectedCategoryCode
                           : DisputeCategory.labor.code,
                       isExpanded: true,
@@ -447,6 +447,13 @@ ${res.missingItems.isEmpty ? 'Seluruh unsur pembuktian utama telah terpenuhi.' :
                       ],
                     ),
                     const SizedBox(height: 14),
+                    const Text(
+                      'Kelengkapan berkas dihitung dari dokumen tertulis (35), '
+                      'bukti digital (25), bukti keuangan (25), dan saksi (15). '
+                      'Periksa keaslian dan relevansinya bersama pendamping hukum.',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                    const SizedBox(height: 8),
                     // Animated Progress Bar
                     TweenAnimationBuilder<double>(
                       tween: Tween<double>(begin: 0, end: result.score / 100.0),
@@ -470,7 +477,7 @@ ${res.missingItems.isEmpty ? 'Seluruh unsur pembuktian utama telah terpenuhi.' :
 
               const SizedBox(height: 16),
 
-              // Checklist Alat Bukti KUHAP 184 & KUHPerdata 1866
+              // Checklist Alat Bukti KUHAP & KUHPerdata 1866
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(

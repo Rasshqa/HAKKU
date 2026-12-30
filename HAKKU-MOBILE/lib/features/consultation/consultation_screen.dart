@@ -23,6 +23,7 @@ class ConsultationScreen extends StatefulWidget {
 /// Penyimpanan sesi aktif di memori proses aplikasi (bertahan saat berpindah halaman,
 /// otomatis hilang hanya saat aplikasi ditutup penuh).
 class _ActiveMobileConsultationStore {
+  static int revision = -1;
   static String? sessionId;
   static List<ConsultationMessage>? messages;
   static bool isSessionSaved = false;
@@ -42,6 +43,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
   final _msgController = TextEditingController();
   final _scrollController = ScrollController();
   late String _sessionId;
+  final _revision = LocalStorage.sessionRevision;
   bool _isSessionSaved = false;
   bool _hasAutoSaved = false;
   final List<ConsultationMessage> _messages = [];
@@ -60,6 +62,8 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
       ];
 
   void _syncActiveSessionStore() {
+    if (_revision != LocalStorage.sessionRevision) return;
+    _ActiveMobileConsultationStore.revision = _revision;
     _ActiveMobileConsultationStore.sessionId = _sessionId;
     _ActiveMobileConsultationStore.messages = List<ConsultationMessage>.from(_messages);
     _ActiveMobileConsultationStore.isSessionSaved = _isSessionSaved;
@@ -69,6 +73,9 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
   @override
   void initState() {
     super.initState();
+    if (_ActiveMobileConsultationStore.revision != _revision) {
+      _ActiveMobileConsultationStore.clear();
+    }
     final hasIncomingInitial = widget.initialMessage != null &&
         widget.initialMessage!.trim().isNotEmpty;
 
@@ -132,6 +139,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
         ? '${firstPrompt.substring(0, 52)}...'
         : firstPrompt;
 
+    if (_revision != LocalStorage.sessionRevision) return;
     await LocalStorage.saveConsultationSession({
       'id': _sessionId,
       'title': title,
@@ -393,6 +401,7 @@ class _ConsultationScreenState extends State<ConsultationScreen> {
 
     try {
       final stream = AiLegalService.streamReply(
+        sessionId: _sessionId,
         history: _messages,
         currentMessage: trimmed,
         onStatusUpdate: (status) {

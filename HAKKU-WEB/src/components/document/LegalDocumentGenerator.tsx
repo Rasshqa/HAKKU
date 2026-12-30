@@ -230,6 +230,16 @@ export function LegalDocumentGenerator({
 
       // Auto-prefill dari Agentic Hakki (query params / sessionStorage)
       const sp = new URLSearchParams(window.location.search);
+      const draft = sessionStorage.getItem("hakku_prefill_prepare_document");
+      if (draft) {
+        sessionStorage.removeItem("hakku_prefill_prepare_document");
+        const data = JSON.parse(draft);
+        if (Date.now() - data.savedAt < 15 * 60_000) {
+          for (const key of ["docType", "recipient", "summary", "amount"]) {
+            if (typeof data[key] === "string") sp.set(key, data[key]);
+          }
+        }
+      }
       const validTypes: LegalDocumentType[] = [
         "bipartite_request",
         "disnaker_tripartite",
@@ -380,10 +390,10 @@ export function LegalDocumentGenerator({
               <FileText className="w-4 h-4 text-brand-primary" aria-hidden="true" />
               <span>Tata Naskah Surat Resmi Indonesia</span>
               <span aria-hidden="true">·</span>
-              <span>Siap Cetak A4 & PDF</span>
+              <span>Periksa nama, tanggal, dan isi draf sebelum mencetak atau mengirim.</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-brand-text tracking-tight">
-              Generator Draf Surat Hukum Resmi
+              Penyusun Draf Surat Hukum
             </h2>
             <p className="text-xs sm:text-sm text-brand-muted max-w-2xl leading-relaxed">
               Susun naskah surat resmi sesuai kaidah tata naskah Indonesia (dilengkapi pilihan Kop Instansi/Organisasi maupun Surat Perorangan, penomoran sejajar, hingga blok tanda tangan kanan bawah).
@@ -772,7 +782,7 @@ export function LegalDocumentGenerator({
                 >
                   <span>Batas Waktu Tanggapan Somasi</span>
                   <span className="text-[10px] text-brand-muted">
-                    Pasal 1238 KUHPerdata
+                    Pilihan pengirim, sesuaikan perjanjian
                   </span>
                 </label>
                 <select
@@ -787,7 +797,7 @@ export function LegalDocumentGenerator({
                   className="w-full text-xs px-3 py-2 border border-brand-border rounded-lg bg-white text-brand-text"
                 >
                   <option value={3}>3 (tiga) hari kalender - Mendesak</option>
-                  <option value={7}>7 (tujuh) hari kalender - Standar Formil</option>
+                  <option value={7}>7 (tujuh) hari kalender</option>
                   <option value={14}>14 (empat belas) hari kalender</option>
                 </select>
               </div>
@@ -810,7 +820,7 @@ export function LegalDocumentGenerator({
                 }`}
               >
                 <Eye className="w-3.5 h-3.5" />
-                <span>Pratinjau Kertas A4</span>
+                <span>Pratinjau draf A4</span>
               </button>
               <button
                 type="button"

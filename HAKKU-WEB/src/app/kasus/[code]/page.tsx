@@ -94,8 +94,8 @@ function CaseWorkspaceContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ itemKey, isCompleted: newStatus }),
       });
-    } catch (err) {
-      console.warn("Gagal sinkronisasi checklist ke server:", err);
+    } catch {
+      console.warn("Gagal sinkronisasi checklist ke server:");
     }
   };
 
@@ -392,7 +392,6 @@ function CaseWorkspaceContent() {
               <StatutoryCountdownTracker
                 caseCode={caseRecord.caseCode}
                 category={caseRecord.category}
-                createdAt={caseRecord.createdAt}
                 onSwitchTab={setWorkspaceTab}
               />
 
@@ -431,7 +430,7 @@ function CaseWorkspaceContent() {
             <div className="bg-white border border-brand-border rounded-xl p-6 space-y-4 shadow-xs">
               <h2 className="text-sm font-bold text-brand-text flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-brand-success" />
-                <span>Fakta yang Dikonfirmasi ({intake.factsSummary.knownFacts.length})</span>
+                <span>Keterangan dalam berkas ({intake.factsSummary.knownFacts.length})</span>
               </h2>
               <ul className="space-y-2 text-xs text-brand-text">
                 {intake.factsSummary.knownFacts.map((fact, idx) => (

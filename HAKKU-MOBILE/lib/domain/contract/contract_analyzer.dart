@@ -172,7 +172,7 @@ class ContractAnalyzer {
       severity: ClauseRiskSeverity.highRisk,
       severityLabel: 'Melanggar UU PDP & POJK',
       legalBasis:
-          'Pasal 20 & 65 UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) jo. POJK No. 10/POJK.05/2022',
+          'Pasal 20 & 65 UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) jo. POJK No. 40 Tahun 2024',
       explanation:
           'Penyelenggara layanan pinjaman hanya diizinkan mengakses Kamera, Mikrofon, dan Lokasi (Camilan). Pengambilan daftar kontak telepon dan penyebaran data pribadi kepada pihak ketiga dilarang keras dan diancam pidana.',
       recommendedRevision:

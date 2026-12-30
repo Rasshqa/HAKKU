@@ -38,28 +38,43 @@ const List<LegalDeadlineRule> kIndonesianLegalDeadlines = [
     id: 'phi_phk',
     title: 'Daluwarsa Gugatan PHK ke PHI',
     category: 'Ketenagakerjaan',
-    days: 365,
-    statutoryBasis: 'Pasal 82 UU No. 2 Tahun 2004 (PPHI)',
+    days: 0,
+    statutoryBasis: 'Pasal 82 UU 2/2004 jo. Putusan MK 132/PUU-XXIII/2025',
     summary:
-        'Gugatan pekerja atas pemutusan hubungan kerja hanya dapat diajukan dalam tenggang waktu 1 tahun sejak keputusan PHK diterima.',
+        'Hitung satu tahun sejak mediasi atau konsiliasi berakhir tanpa kesepakatan. Periksa tanggal risalah bersama penasihat hukum.',
+  ),
+  LegalDeadlineRule(
+    id: 'somasi_7d',
+    title: 'Contoh tanggapan somasi 7 hari',
+    category: 'Perdata & Kontrak',
+    days: 7,
+    statutoryBasis: 'Rekomendasi, sesuaikan isi teguran',
+    summary: 'Ikuti waktu respons yang tertulis pada surat.',
+  ),
+  LegalDeadlineRule(
+    id: 'police_report',
+    title: 'Pengingat pengamanan bukti 3 hari',
+    category: 'Pidana & ITE',
+    days: 3,
+    statutoryBasis: 'Saran praktis',
+    summary: 'Segera cari bantuan bila terancam.',
   ),
   LegalDeadlineRule(
     id: 'somasi',
-    title: 'Tenggat Somasi / Teguran Wanprestasi',
+    title: 'Contoh tanggapan somasi 14 hari',
     category: 'Perdata & Kontrak',
     days: 14,
-    statutoryBasis: 'Pasal 1238 KUHPerdata',
-    summary:
-        'Tenggat waktu lazim (7–14 hari kalender) bagi pihak lawan untuk memenuhi prestasi sebelum dinyatakan lalai secara hukum.',
+    statutoryBasis: 'Rekomendasi, sesuaikan isi teguran',
+    summary: 'Contoh 14 hari. Ikuti ketentuan dan tanggal dalam surat Anda.',
   ),
   LegalDeadlineRule(
     id: 'delik_aduan',
     title: 'Daluwarsa Delik Aduan Pidana',
     category: 'Pidana & ITE',
-    days: 180,
-    statutoryBasis: 'Pasal 24 ayat (1) UU No. 1 Tahun 2023 (KUHP Baru)',
+    days: 0,
+    statutoryBasis: 'Pasal 29 ayat (1) huruf a UU 1/2023',
     summary:
-        'Pengaduan tindak pidana delik aduan (seperti pencemaran nama baik) wajib diajukan paling lambat 6 bulan sejak korban mengetahui.',
+        'Bagi pengadu di Indonesia, hitung 6 bulan sejak mengetahui tindak pidana. Untuk pengadu yang tinggal di luar Indonesia, periksa aturan 9 bulan.',
   ),
   LegalDeadlineRule(
     id: 'ptun',
@@ -68,16 +83,16 @@ const List<LegalDeadlineRule> kIndonesianLegalDeadlines = [
     days: 90,
     statutoryBasis: 'Pasal 55 UU No. 5/1986 jo. UU No. 51/2009',
     summary:
-        'Gugatan terhadap Keputusan Pejabat Tata Usaha Negara diajukan paling lambat 90 hari sejak keputusan diterima atau diumumkan.',
+        'Periksa upaya administratif yang berlaku sebelum memilih tanggal awal. Gunakan estimasi 90 hari hanya setelah memastikan keputusan yang menjadi dasar gugatan.',
   ),
   LegalDeadlineRule(
     id: 'pajak',
     title: 'Batas Keberatan Pajak (DJP)',
     category: 'Pajak & Usaha',
-    days: 90,
+    days: 0,
     statutoryBasis: 'Pasal 25 ayat (3) UU KUP jo. UU HPP No. 7/2021',
     summary:
-        'Surat keberatan pajak wajib diajukan dalam jangka waktu 3 bulan sejak tanggal Surat Ketetapan Pajak dikirim.',
+        'Pilih tanggal pengiriman ketetapan atau tanggal pemotongan maupun pemungutan. Periksa pengecualian sebelum memakai estimasi tiga bulan.',
   ),
   LegalDeadlineRule(
     id: 'bpsk',
@@ -91,8 +106,78 @@ const List<LegalDeadlineRule> kIndonesianLegalDeadlines = [
   ),
 ];
 
+// SKB 1497/2025 and 1205/2026. Collective leave varies by workplace.
+const nationalHolidays = <String>{
+  '2026-01-01',
+  '2026-01-16',
+  '2026-02-17',
+  '2026-03-19',
+  '2026-03-21',
+  '2026-03-22',
+  '2026-04-03',
+  '2026-04-05',
+  '2026-05-01',
+  '2026-05-14',
+  '2026-05-27',
+  '2026-05-31',
+  '2026-06-01',
+  '2026-06-16',
+  '2026-08-17',
+  '2026-08-25',
+  '2026-12-25',
+  '2027-01-01',
+  '2027-01-05',
+  '2027-02-06',
+  '2027-03-08',
+  '2027-03-10',
+  '2027-03-11',
+  '2027-03-26',
+  '2027-03-28',
+  '2027-05-01',
+  '2027-05-06',
+  '2027-05-17',
+  '2027-05-20',
+  '2027-06-01',
+  '2027-06-06',
+  '2027-08-15',
+  '2027-08-17',
+  '2027-12-25',
+  '2027-12-26',
+};
+
+DateTime? computeDeadline(DateTime start, LegalDeadlineRule rule) {
+  var date = DateTime.utc(start.year, start.month, start.day);
+  const months = {'phi_phk': 12, 'delik_aduan': 6, 'pajak': 3};
+  final offset = months[rule.id];
+  if (offset != null) {
+    final end = DateTime.utc(start.year, start.month + offset + 1, 0);
+    return DateTime.utc(end.year, end.month, start.day.clamp(1, end.day));
+  }
+  var remaining = rule.days;
+  while (remaining > 0) {
+    date = date.add(const Duration(days: 1));
+    if (rule.isWorkingDays && (start.year < 2026 || date.year > 2027)) {
+      return null;
+    }
+    if (rule.isWorkingDays &&
+        (date.weekday > 5 ||
+            nationalHolidays
+                .contains(date.toIso8601String().substring(0, 10)))) {
+      continue;
+    }
+    remaining--;
+  }
+  return date;
+}
+
+DateTime todayJakarta() {
+  final now = DateTime.now().toUtc().add(const Duration(hours: 7));
+  return DateTime.utc(now.year, now.month, now.day);
+}
+
 class DeadlineCalculatorScreen extends StatefulWidget {
-  const DeadlineCalculatorScreen({super.key});
+  final Map<String, dynamic>? prefill;
+  const DeadlineCalculatorScreen({super.key, this.prefill});
 
   @override
   State<DeadlineCalculatorScreen> createState() =>
@@ -103,28 +188,37 @@ class _DeadlineCalculatorScreenState extends State<DeadlineCalculatorScreen> {
   LegalDeadlineRule _selectedRule = kIndonesianLegalDeadlines.first;
   DateTime? _eventDate;
 
-  DateTime _computeDeadline(DateTime start, LegalDeadlineRule rule) {
-    if (!rule.isWorkingDays) {
-      return start.add(Duration(days: rule.days));
-    }
-    var current = start;
-    var added = 0;
-    while (added < rule.days) {
-      current = current.add(const Duration(days: 1));
-      if (current.weekday != DateTime.saturday &&
-          current.weekday != DateTime.sunday) {
-        added++;
-      }
-    }
-    return current;
+  @override
+  void initState() {
+    super.initState();
+    final data = widget.prefill;
+    if (data == null) return;
+    const ids = {
+      'bipartite_30d': 'bipartite',
+      'phk_lawsuit_1y': 'phi_phk',
+      'somasi_7d': 'somasi_7d',
+      'somasi_14d': 'somasi',
+      'consumer_bpsk': 'bpsk',
+      'police_report': 'police_report',
+    };
+    final id = ids[data['kind']];
+    if (id == null) return;
+    _selectedRule =
+        kIndonesianLegalDeadlines.singleWhere((rule) => rule.id == id);
+    final raw = data['startDate'];
+    if (raw is! String || !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(raw)) return;
+    final date = DateTime.tryParse('${raw}T00:00:00Z');
+    if (date == null || !date.toIso8601String().startsWith(raw)) return;
+    if (date.year < 2015 || date.year > todayJakarta().year + 1) return;
+    _eventDate = date;
   }
 
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: _eventDate ?? DateTime.now(),
+      initialDate: _eventDate ?? todayJakarta(),
       firstDate: DateTime(2015),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      lastDate: DateTime.utc(todayJakarta().year + 1, 12, 31),
       locale: const Locale('id', 'ID'),
     );
     if (picked != null) {
@@ -136,10 +230,8 @@ class _DeadlineCalculatorScreenState extends State<DeadlineCalculatorScreen> {
   Widget build(BuildContext context) {
     final df = DateFormat('d MMMM yyyy', 'id_ID');
     final deadline =
-        _eventDate != null ? _computeDeadline(_eventDate!, _selectedRule) : null;
-    final daysRemaining = deadline != null
-        ? deadline.difference(DateTime.now()).inDays
-        : null;
+        _eventDate != null ? computeDeadline(_eventDate!, _selectedRule) : null;
+    final daysRemaining = deadline?.difference(todayJakarta()).inDays;
 
     return Scaffold(
       backgroundColor: HakkuColors.background,
@@ -170,7 +262,7 @@ class _DeadlineCalculatorScreenState extends State<DeadlineCalculatorScreen> {
                 ),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
-                  value: _selectedRule.id,
+                  initialValue: _selectedRule.id,
                   isExpanded: true,
                   items: kIndonesianLegalDeadlines
                       .map((r) => DropdownMenuItem(
@@ -191,7 +283,7 @@ class _DeadlineCalculatorScreenState extends State<DeadlineCalculatorScreen> {
                 ),
                 const SizedBox(height: 14),
                 const Text(
-                  'Tanggal Kejadian / Surat Diterima',
+                  'Tanggal awal sesuai keterangan',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
@@ -228,7 +320,7 @@ class _DeadlineCalculatorScreenState extends State<DeadlineCalculatorScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  _selectedRule.summary,
+                  '${_selectedRule.summary} Estimasi sejak hari berikutnya. Hari kerja memakai Senin–Jumat dan libur nasional 2026–2027 saja. Periksa kalender instansi dan tanggal awal.',
                   style: const TextStyle(
                     fontSize: 13,
                     color: HakkuColors.textMuted,
@@ -237,8 +329,10 @@ class _DeadlineCalculatorScreenState extends State<DeadlineCalculatorScreen> {
                 ),
                 const Divider(height: 24),
                 if (deadline == null)
-                  const Text(
-                    'Pilih tanggal kejadian di atas untuk menghitung batas waktu hukum resmi.',
+                  Text(
+                    _eventDate == null
+                        ? 'Pilih tanggal awal untuk menghitung estimasi.'
+                        : 'Kalender hari kerja hanya mencakup 2026–2027.',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -246,9 +340,13 @@ class _DeadlineCalculatorScreenState extends State<DeadlineCalculatorScreen> {
                     ),
                   )
                 else ...[
-                  const Text(
-                    'Batas Waktu / Jatuh Tempo Resmi:',
-                    style: TextStyle(fontSize: 12, color: HakkuColors.textMuted),
+                  Text(
+                    _selectedRule.id.startsWith('somasi') ||
+                            _selectedRule.id == 'police_report'
+                        ? 'Contoh pengingat'
+                        : 'Estimasi tenggat hukum',
+                    style:
+                        TextStyle(fontSize: 12, color: HakkuColors.textMuted),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -262,7 +360,7 @@ class _DeadlineCalculatorScreenState extends State<DeadlineCalculatorScreen> {
                   const SizedBox(height: 6),
                   Text(
                     daysRemaining! < 0
-                        ? 'Tenggat telah lewat ${daysRemaining.abs()} hari. Segera konsultasikan opsi hukum alternatif.'
+                        ? 'Tanggal estimasi telah lewat ${daysRemaining.abs()} hari. Periksa langkah lanjutan bersama pendamping.'
                         : 'Tersisa $daysRemaining hari kalender dari hari ini.',
                     style: TextStyle(
                       fontSize: 13,

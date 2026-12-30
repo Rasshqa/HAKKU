@@ -1,4 +1,4 @@
-/// Korpus peraturan perundang-undangan RI terverifikasi — tersedia offline
+/// Korpus peraturan perundang-undangan RI untuk tinjauan — tersedia offline
 class LegalCorpus {
   LegalCorpus._();
 
@@ -6,6 +6,7 @@ class LegalCorpus {
     // Ketenagakerjaan
     LegalSource(
       id: 'pp35-2021',
+      effectiveFrom: '2021-02-02',
       title: 'PP No. 35 Tahun 2021',
       fullTitle:
           'Peraturan Pemerintah Nomor 35 Tahun 2021 tentang Perjanjian Kerja Waktu Tertentu, Alih Daya, Waktu Kerja dan Waktu Istirahat, dan Pemutusan Hubungan Kerja',
@@ -13,45 +14,48 @@ class LegalCorpus {
       summary:
           'Mengatur kompensasi PKWT, hak pesangon, UPMK, UPH, dan multiplier alasan PHK.',
       keyArticles: [
-        'Pasal 15 — Kompensasi PKWT',
-        'Pasal 17 — Ganti Rugi Sisa Kontrak',
+        'Pasal 15 dan 16 — Syarat dan simulasi kompensasi PKWT',
+        'Pasal 17 — Periksa kompensasi PKWT menurut masa kerja yang telah dijalani saat kontrak berakhir lebih awal',
         'Pasal 40 — Uang Pesangon (UP), UPMK, UPH',
         'Pasal 43-52 — Multiplier alasan PHK',
       ],
-      verifiedDate: '2021-02-25',
-      isActive: true,
-      url: 'https://peraturan.bpk.go.id/Details/162437/pp-no-35-tahun-2021',
+      verifiedDate: null,
+      isActive: null,
+      url: 'https://jdih.kemnaker.go.id/asset/data_puu/PP352021.pdf',
     ),
     LegalSource(
       id: 'uu2-2004',
+      effectiveFrom: '2006-01-14',
       title: 'UU No. 2 Tahun 2004',
       fullTitle:
           'Undang-Undang Nomor 2 Tahun 2004 tentang Penyelesaian Perselisihan Hubungan Industrial',
       category: LegalCategory.labor,
       summary:
-          'Mengatur prosedur penyelesaian PHI: bipartit (14 hari kerja), mediasi, konsiliasi, arbitrase, dan gugatan ke PHI.',
+          'Mengatur prosedur penyelesaian PHI: bipartit (30 hari kerja), mediasi, konsiliasi, arbitrase, dan gugatan ke PHI.',
       keyArticles: [
-        'Pasal 3 — Perundingan Bipartit (14 hari kerja)',
-        'Pasal 4 — Mediasi ke Disnaker',
+        'Pasal 3 — Perundingan Bipartit (30 hari kerja)',
+        'Pasal 4 — Pencatatan ke Disnaker jika perundingan gagal',
+        'Pasal 82 jo. Putusan MK 132/PUU-XXIII/2025 — Hitung satu tahun sejak mediasi atau konsiliasi gagal untuk gugatan PHK.',
       ],
-      verifiedDate: '2004-01-14',
-      isActive: true,
-      url: 'https://peraturan.bpk.go.id/Details/40944/uu-no-2-tahun-2004',
+      verifiedDate: null,
+      isActive: null,
+      url: 'https://www.peraturan.go.id/files/uu2-2004.pdf',
     ),
     LegalSource(
       id: 'uu13-2003',
+      effectiveFrom: '2003-03-25',
       title: 'UU No. 13 Tahun 2003',
       fullTitle: 'Undang-Undang Nomor 13 Tahun 2003 tentang Ketenagakerjaan',
       category: LegalCategory.labor,
       summary:
           'Undang-undang induk ketenagakerjaan Indonesia. Sebagian pasal diubah oleh UU Cipta Kerja.',
       keyArticles: [
-        'Pasal 81 — Hak cuti tahunan 12 hari kerja',
+        'Pasal 79 — Periksa ketentuan cuti tahunan dan perubahan undang-undang',
         'Pasal 156 — Kompensasi PHK',
       ],
-      verifiedDate: '2003-03-25',
-      isActive: true,
-      url: 'https://peraturan.bpk.go.id/Details/43013/uu-no-13-tahun-2003',
+      verifiedDate: null,
+      isActive: null,
+      url: 'https://jdih.kemenkeu.go.id/api/download/fulltext/2003/13TAHUN2003UU.htm',
     ),
     // Perdata
     LegalSource(
@@ -66,13 +70,14 @@ class LegalCorpus {
         'Pasal 1238 — Dasar somasi tertulis',
         'Pasal 1243 — Ganti rugi akibat kelalaian',
       ],
-      verifiedDate: '1847-04-30',
-      isActive: true,
-      url: 'https://peraturan.bpk.go.id/Details/44697',
+      verifiedDate: null,
+      isActive: null,
+      url: 'https://jdih.mahkamahagung.go.id/legal-product/kitab-undang-undang-hukum-perdata/download/dokumen',
     ),
     // ITE & Digital
     LegalSource(
       id: 'uu1-2024-ite',
+      effectiveFrom: '2024-01-02',
       title: 'UU No. 1 Tahun 2024 (ITE)',
       fullTitle:
           'Undang-Undang Nomor 1 Tahun 2024 tentang Perubahan Kedua atas UU ITE',
@@ -83,13 +88,14 @@ class LegalCorpus {
         'Pasal 5 — Kedudukan dokumen/informasi elektronik sebagai alat bukti',
         'Pasal 28 — Larangan penyebaran berita bohong',
       ],
-      verifiedDate: '2024-01-02',
-      isActive: true,
-      url: 'https://peraturan.bpk.go.id/Details/274793/uu-no-1-tahun-2024',
+      verifiedDate: null,
+      isActive: null,
+      url: 'https://peraturan.go.id/files/uu-no-1-tahun-2024.pdf',
     ),
     // Bantuan Hukum
     LegalSource(
       id: 'uu16-2011-lbh',
+      effectiveFrom: '2011-11-02',
       title: 'UU No. 16 Tahun 2011 (Bantuan Hukum)',
       fullTitle:
           'Undang-Undang Nomor 16 Tahun 2011 tentang Bantuan Hukum',
@@ -100,9 +106,9 @@ class LegalCorpus {
         'Pasal 1 — Definisi bantuan hukum',
         'Pasal 4 — Hak penerima bantuan hukum',
       ],
-      verifiedDate: '2011-10-02',
-      isActive: true,
-      url: 'https://peraturan.bpk.go.id/Details/39444/uu-no-16-tahun-2011',
+      verifiedDate: null,
+      isActive: null,
+      url: 'https://peraturan.bpk.go.id/Details/39234/uu-no-16-tahun-2011',
     ),
   ];
 
@@ -139,8 +145,13 @@ class LegalSource {
   final LegalCategory category;
   final String summary;
   final List<String> keyArticles;
-  final String verifiedDate;
-  final bool isActive;
+  // Publication and enactment dates cannot establish a review date.
+  final String? verifiedDate;
+  final String? effectiveFrom;
+  final String reviewStatus;
+  static const String corpusVersion = '2026-12-review.4';
+  String? get lastReviewedAt => verifiedDate;
+  final bool? isActive;
   final String url;
 
   const LegalSource({
@@ -151,6 +162,8 @@ class LegalSource {
     required this.summary,
     required this.keyArticles,
     required this.verifiedDate,
+    this.effectiveFrom,
+    this.reviewStatus = 'needs_review',
     required this.isActive,
     required this.url,
   });

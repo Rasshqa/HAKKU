@@ -1,5 +1,7 @@
+import { readBoundedJson } from "@/lib/security";
 import { NextRequest, NextResponse } from "next/server";
-import { CreateCaseInputSchema, CaseStatus } from "@/modules/db/types";
+import { CaseSubmissionSchema, CaseStatus } from "@/modules/db/types";
+import { caseLegalSource } from "@/modules/legal/corpus";
 import { getCaseRepository } from "@/modules/db/repository";
 import { getServerSessionUser } from "@/lib/auth/server";
 import { enforceRateLimit } from "@/lib/rate-limiter";
@@ -26,7 +28,7 @@ export async function POST(request: NextRequest) {
   if (sizeError) return sizeError;
 
   try {
-    const rawBody = await request.json().catch(() => null);
+    const rawBody = await readBoundedJson(request, 128 * 1024);
 
     if (!rawBody) {
       return NextResponse.json(
@@ -57,7 +59,7 @@ export async function POST(request: NextRequest) {
       userId: sessionUser.id,
     };
 
-    const parseResult = CreateCaseInputSchema.safeParse(bodyWithUser);
+    const parseResult = CaseSubmissionSchema.safeParse(bodyWithUser);
 
     if (!parseResult.success) {
       return NextResponse.json(
@@ -69,8 +71,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const repository = getCaseRepository();
-    const savedCase = await repository.createCase(parseResult.data);
+    const repository = getCaseRepository(sessionUser.id);
+    const savedCase = await repository.createCase({
+      ...parseResult.data,
+      legalSource: caseLegalSource(parseResult.data.factSummary.category),
+    });
 
     return NextResponse.json(
       {
@@ -134,7 +139,7 @@ export async function GET(request: NextRequest) {
       ? Math.min(Math.max(1, parseInt(limitParam, 10) || 20), 100)
       : 20;
 
-    const repository = getCaseRepository();
+    const repository = getCaseRepository(sessionUser.id);
     const cases = await repository.listCases({
       limit,
       status: statusParam,

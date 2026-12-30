@@ -1,0 +1,106 @@
+[
+  {
+    "id": "bipartite",
+    "days": 30,
+    "months": 0,
+    "working": true,
+    "start": "2026-12-24",
+    "expected": "2027-02-09"
+  },
+  {
+    "id": "phi_phk",
+    "days": 0,
+    "months": 12,
+    "working": false,
+    "start": "2024-02-29",
+    "expected": "2025-02-28"
+  },
+  {
+    "id": "somasi",
+    "days": 14,
+    "months": 0,
+    "working": false,
+    "start": "2026-12-24",
+    "expected": "2027-01-07"
+  },
+  {
+    "id": "delik_aduan",
+    "days": 0,
+    "months": 6,
+    "working": false,
+    "start": "2026-08-31",
+    "expected": "2027-02-28"
+  },
+  {
+    "id": "ptun",
+    "days": 90,
+    "months": 0,
+    "working": false,
+    "start": "2026-12-01",
+    "expected": "2027-03-01"
+  },
+  {
+    "id": "pajak",
+    "days": 0,
+    "months": 3,
+    "working": false,
+    "start": "2026-11-30",
+    "expected": "2027-02-28"
+  },
+  {
+    "id": "bpsk",
+    "days": 21,
+    "months": 0,
+    "working": true,
+    "start": "2026-08-14",
+    "expected": "2026-09-16"
+  },
+  {
+    "id": "somasi_7d",
+    "days": 7,
+    "months": 0,
+    "working": false,
+    "start": "2026-12-25",
+    "expected": "2027-01-01"
+  },
+  {
+    "id": "police_report",
+    "days": 3,
+    "months": 0,
+    "working": false,
+    "start": "2026-12-31",
+    "expected": "2027-01-03"
+  },
+  {
+    "id": "delik_aduan",
+    "days": 0,
+    "months": 6,
+    "working": false,
+    "start": "2023-08-31",
+    "expected": "2024-02-29"
+  },
+  {
+    "id": "pajak",
+    "days": 0,
+    "months": 3,
+    "working": false,
+    "start": "2023-11-30",
+    "expected": "2024-02-29"
+  },
+  {
+    "id": "ptun",
+    "days": 90,
+    "months": 0,
+    "working": false,
+    "start": "2024-02-29",
+    "expected": "2024-05-29"
+  },
+  {
+    "id": "phi_phk",
+    "days": 0,
+    "months": 12,
+    "working": false,
+    "start": "2023-03-01",
+    "expected": "2024-03-01"
+  }
+]

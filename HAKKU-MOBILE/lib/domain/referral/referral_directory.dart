@@ -9,7 +9,7 @@ class ReferralDirectory {
       serviceType: ReferralServiceType.lbh,
       jurisdiction: 'Nasional (18 Kantor Bantuan Hukum se-Indonesia)',
       website: 'https://ylbhi.or.id',
-      phone: '(021) 3145518',
+
       addressSummary:
           'Jl. Diponegoro No. 74, Menteng, Jakarta Pusat (dan cabang daerah)',
       feePolicy: 'Cuma-cuma (Gratis bagi warga tidak mampu)',
@@ -22,8 +22,8 @@ class ReferralDirectory {
         'general_dispute',
         'family_inheritance',
       ],
-      isVerified: true,
-      verifiedAt: '2026-01-10',
+      isVerified: false,
+      verifiedAt: null,
     ),
     ReferralOrganization(
       id: 'ref_posbankum_pn_pa',
@@ -42,8 +42,8 @@ class ReferralDirectory {
         'property_land',
         'general_dispute',
       ],
-      isVerified: true,
-      verifiedAt: '2026-01-12',
+      isVerified: false,
+      verifiedAt: null,
     ),
     ReferralOrganization(
       id: 'ref_kemnaker_disnaker',
@@ -52,14 +52,14 @@ class ReferralDirectory {
       serviceType: ReferralServiceType.pemerintah,
       jurisdiction:
           'Kantor Disnaker Kabupaten / Kota setempat & Portal SIAPkerja',
-      website: 'https://kemnaker.go.id',
-      phone: '1500715',
+      website: "https://lapormenaker.kemnaker.go.id/index.html",
+      phone: '0211500630',
       feePolicy: 'Layanan Publik Resmi',
       description:
           'Fasilitasi mediasi perselisihan hak, perselisihan kepentingan, perselisihan PHK, dan perselisihan antar serikat pekerja.',
       categories: ['labor'],
       isVerified: true,
-      verifiedAt: '2026-01-15',
+      verifiedAt: "2026-12-29",
     ),
     ReferralOrganization(
       id: 'ref_satgas_pasti_ojk',
@@ -67,14 +67,14 @@ class ReferralDirectory {
           'Kontak OJK 157 & Satgas Pemberantasan Aktivitas Keuangan Ilegal (Satgas PASTI)',
       serviceType: ReferralServiceType.lembagaKhusus,
       jurisdiction: 'Nasional',
-      website: 'https://konsumen.ojk.go.id',
+      website: "https://ojk.go.id/id/berita-dan-kegiatan/publikasi/Pages/Jadwal-Operasional-Kontak-157.aspx",
       phone: '157',
       feePolicy: 'Layanan Publik Resmi',
       description:
           'Saluran resmi pengaduan konsumen jasa keuangan, pinjaman online ilegal, penagihan melanggar etika, dan permohonan pemblokiran rekening penipuan keuangan.',
       categories: ['finance_loans', 'consumer_digital'],
       isVerified: true,
-      verifiedAt: '2026-01-14',
+      verifiedAt: "2026-12-29",
     ),
     ReferralOrganization(
       id: 'ref_patroli_siber_cekrekening',
@@ -86,8 +86,8 @@ class ReferralDirectory {
       description:
           'Pusat pelaporan kejahatan siber, penipuan transaksi elektronik, phising, dan registrasi rekening bank penampung tindak pidana untuk dibekukan.',
       categories: ['consumer_digital', 'finance_loans'],
-      isVerified: true,
-      verifiedAt: '2026-01-10',
+      isVerified: false,
+      verifiedAt: null,
     ),
     ReferralOrganization(
       id: 'ref_bpsk',
@@ -99,22 +99,22 @@ class ReferralDirectory {
       description:
           'Menyelesaikan sengketa antara konsumen dan pelaku usaha melalui konsiliasi, mediasi, atau arbitrase di luar peradilan umum.',
       categories: ['consumer_digital', 'general_dispute'],
-      isVerified: true,
-      verifiedAt: '2026-01-11',
+      isVerified: false,
+      verifiedAt: null,
     ),
     ReferralOrganization(
       id: 'ref_sapa_129',
       name: 'Layanan Sahabat Perempuan dan Anak (SAPA 129 KemenPPPA)',
       serviceType: ReferralServiceType.pemerintah,
       jurisdiction: 'Nasional',
-      website: 'https://kemenpppa.go.id',
+      website: "https://laporsapa129.kemenpppa.go.id/",
       phone: '129',
       feePolicy: 'Layanan Publik Resmi',
       description:
           'Penanganan pengaduan kekerasan terhadap perempuan dan anak, mediasi kekeluargaan, bantuan hukum cuma-cuma, dan rujukan rumah aman.',
       categories: ['family_inheritance', 'general_dispute'],
       isVerified: true,
-      verifiedAt: '2026-01-12',
+      verifiedAt: "2026-12-29",
     ),
     ReferralOrganization(
       id: 'ref_bpn_agraria',
@@ -123,13 +123,13 @@ class ReferralDirectory {
       jurisdiction:
           'Kantor Pertanahan Kabupaten/Kota Seluruh Indonesia & Aplikasi Sentuh Tanahku',
       website: 'https://www.atrbpn.go.id',
-      phone: '138',
+
       feePolicy: 'Layanan Publik Resmi',
       description:
           'Pengecekan keabsahan sertipikat tanah, pendaftaran hak, mediasi sengketa batas tanah dan tumpang tindih kepemilikan tanah.',
       categories: ['property_land'],
-      isVerified: true,
-      verifiedAt: '2026-01-13',
+      isVerified: false,
+      verifiedAt: null,
     ),
   ];
 

@@ -1,3 +1,4 @@
+import { enhanceContractAuditWithAI } from "../src/modules/contract/ai-enhancer";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
@@ -53,4 +54,32 @@ describe("Contract Red-Flag Scanner: Pemeriksa Klausul Kontrak Berbahaya", () =>
     assert.equal(result.highRiskCount, 0);
     assert.equal(result.warningCount, 0);
   });
+});
+
+it("AI findings must quote the submitted contract and cannot invent authority", async t => {
+  const text = "Penyewa menyerahkan kunci setiap hari Jumat sebelum jam kerja berakhir.";
+  const baseline = analyzeContractClauses("tenancy_lease", text);
+  const previous = {...process.env};
+  const config = { LLM_PROVIDER:"9router", NINE_ROUTER_API_KEY:"synthetic", NINE_ROUTER_BASE_URL:"https://provider.example.test" };
+  Object.assign(process.env, config);
+  t.after(() => {
+    for (const key of Object.keys(config)) {
+      if (previous[key] === undefined) delete process.env[key];
+      else process.env[key] = previous[key];
+    }
+  });
+  const item = {
+    title:"Penyerahan kunci", clauseExcerpt:text, severity:"warning",
+    explanation:"Periksa jadwal pengembalian kunci.", recommendedRevision:"Sepakati waktu bersama.",
+    legalBasis:"Pasal 9999",
+  };
+  let findings = [{...item, clauseExcerpt:"Klausul karangan penyedia"}];
+  t.mock.method(globalThis, "fetch", async () => Response.json({
+    choices:[{message:{content:JSON.stringify({findings,summaryText:"Pasti sah menurut Pasal 9999"})}}],
+  }));
+  assert.equal(await enhanceContractAuditWithAI("tenancy_lease", text, baseline), baseline);
+  findings = [item, {...item, title:"Pasal 9999"}];
+  const result = await enhanceContractAuditWithAI("tenancy_lease", text, baseline);
+  assert.equal(result.findings.filter(f => f.id.startsWith("ai_clause_")).length, 1);
+  assert.doesNotMatch(JSON.stringify(result), /9999/);
 });

@@ -18,7 +18,6 @@ import {
   User,
   FileText,
   Share2,
-  Link2,
   Lock,
   Globe,
   BookOpen,
@@ -72,14 +71,14 @@ function getEvidenceMacroCategory(type: EvidenceType): {
       key: "testimonial",
       label: "Testimonial",
       badgeClass: "bg-[#E8EEF5] text-[#1B365D] border-[#1B365D]/25",
-      statutoryBasis: "Pasal 184 ayat (1) huruf a KUHAP jo. Pasal 1895 KUHPerdata (Keterangan Saksi)",
+      statutoryBasis: "Pasal 235 UU 20/2025 (cek aturan peralihan) dan Pasal 1895 KUHPerdata (Keterangan Saksi)",
     };
   }
   return {
     key: "physical",
     label: "Physical",
     badgeClass: "bg-slate-100 text-slate-800 border-slate-300",
-    statutoryBasis: "Pasal 184 ayat (1) huruf c KUHAP jo. Pasal 1867 KUHPerdata (Surat / Bukti Fisik & Rekaman)",
+    statutoryBasis: "Pasal 235 UU 20/2025 (cek aturan peralihan) jo. Pasal 1867 KUHPerdata (Surat / Bukti Fisik & Rekaman)",
   };
 }
 
@@ -258,10 +257,7 @@ export function EvidenceAuditWorkspace({
 
   // Share & Legal Counsel Export state inside #hakku-evidence-paper
   const [showSharePanel, setShowSharePanel] = useState(false);
-  const [shareLinkCopied, setShareLinkCopied] = useState(false);
-  const [counselRecipient, setCounselRecipient] = useState("Tim Kuasa Hukum / LBH Posbankum");
-  const [sharedCounselBanner, setSharedCounselBanner] = useState<string | null>(null);
-
+  const [fileNotice, setFileNotice] = useState("");
   // Google Search Grounding state
   const [isGroundingLoading, setIsGroundingLoading] = useState(false);
   const [groundingSummary, setGroundingSummary] = useState<string | null>(null);
@@ -322,32 +318,11 @@ export function EvidenceAuditWorkspace({
     }
   }, [areAllFilteredEvidencesExpanded, filteredPaperEvidences]);
 
-  // Hydrate evidence matrix if opened via a secure legal counsel share link (?share=...)
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    const shareParam = params.get("share");
-    if (!shareParam) return;
-    try {
-      const decodedJson = decodeURIComponent(escape(window.atob(shareParam)));
-      const payload = JSON.parse(decodedJson);
-      if (payload && typeof payload === "object") {
-        if (payload.caseTitle) setCaseTitle(payload.caseTitle);
-        if (payload.category) setCategory(payload.category);
-        if (payload.reporterName) setReporterName(payload.reporterName);
-        if (payload.reportedPartyName) setReportedPartyName(payload.reportedPartyName);
-        if (payload.incidentLocationCity) setIncidentLocationCity(payload.incidentLocationCity);
-        if (typeof payload.totalLossAmount === "number") setTotalLossAmount(payload.totalLossAmount);
-        if (Array.isArray(payload.evidences)) setEvidences(payload.evidences);
-        if (Array.isArray(payload.events)) setEvents(payload.events);
-        setSharedCounselBanner(
-          payload.counselRecipient
-            ? `Berkas Matriks Bukti dibuka melalui Tautan Aman Kuasa Hukum (${payload.counselRecipient})`
-            : "Berkas Matriks Bukti dibuka melalui Tautan Aman Kuasa Hukum"
-        );
-      }
-    } catch {
-      // Ignore malformed share parameter
+    // Legacy links contained readable case data. Clear them before navigation.
+    if (new URLSearchParams(location.search).has("share")) {
+      history.replaceState(history.state, "", location.pathname);
+      setFileNotice("Tautan lama berisi data pribadi. Minta pengirim membagikan berkas melalui saluran pribadi.");
     }
   }, []);
 
@@ -394,63 +369,53 @@ export function EvidenceAuditWorkspace({
       ? userEditedReport
       : auditEvaluation.formattedReportText;
 
-  const verificationHash = useMemo(() => {
-    const raw = `${caseCode || "BAP-HK"}-${caseTitle}-${reporterName}-${reportedPartyName}`;
-    let hash = 0;
-    for (let i = 0; i < raw.length; i++) {
-      hash = (hash << 5) - hash + raw.charCodeAt(i);
-      hash |= 0;
+  const documentReference = caseCode || "DRAF";
+  const saveMatrix = async () => {
+    const { EvidenceAuditInputSchema } = await import("@/modules/evidence/schema");
+    const parsed = EvidenceAuditInputSchema.safeParse({
+      caseTitle: caseTitle || "Perkara", category, reporterName, reportedPartyName,
+      incidentLocationCity, incidentDateStart, incidentDateEnd, totalLossAmount, evidences, events,
+    });
+    if (!parsed.success) {
+      setFileNotice("Periksa jumlah dan panjang isian matriks sebelum mengunduh.");
+      return;
     }
-    const hex = Math.abs(hash).toString(16).padStart(8, "0").toUpperCase();
-    return `BAP-VERIF-${hex}`;
-  }, [caseCode, caseTitle, reporterName, reportedPartyName]);
+    const blob = new Blob([JSON.stringify(parsed.data)], { type: "application/json" });
+    const link = document.createElement("a");
+    link.download = "HAKKU-matriks.json";
+    link.href = URL.createObjectURL(blob);
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
 
-  const secureShareUrl = useMemo(() => {
-    const baseUrl =
-      typeof window !== "undefined"
-        ? `${window.location.origin}${window.location.pathname}`
-        : "https://hakku.id/bukti";
+  const loadMatrix = async (file: File) => {
     try {
-      const sharePayload = {
-        v: 1,
-        hash: verificationHash,
-        counselRecipient,
-        caseTitle: caseTitle || "Perkara Hukum Warga",
-        category,
-        reporterName,
-        reportedPartyName,
-        incidentLocationCity,
-        totalLossAmount,
-        evidences,
-        events,
-      };
-      const encoded =
-        typeof window !== "undefined"
-          ? window.btoa(unescape(encodeURIComponent(JSON.stringify(sharePayload))))
-          : "";
-      return encoded ? `${baseUrl}?share=${encodeURIComponent(encoded)}&ref=${verificationHash}` : baseUrl;
+      if (file.size > 1024 * 1024) throw new Error();
+      const { EvidenceAuditInputSchema } = await import("@/modules/evidence/schema");
+      const data = EvidenceAuditInputSchema.parse(JSON.parse(await file.text()));
+      if (!window.confirm("Buka matriks ini dan ganti isian pada halaman? Simpan pekerjaan Anda dahulu.")) return;
+      setCaseTitle(data.caseTitle);
+      setCategory(data.category);
+      setReporterName(data.reporterName);
+      setReporterNik("");
+      setReporterAddress("");
+      setReporterPhone("");
+      setReportedPartyName(data.reportedPartyName);
+      setReportedPartyContact("");
+      setReportedPartyDetails("");
+      setIncidentLocationCity(data.incidentLocationCity);
+      setIncidentDateStart(data.incidentDateStart);
+      setIncidentDateEnd(data.incidentDateEnd ?? "");
+      setTotalLossAmount(data.totalLossAmount ?? 0);
+      setEvidences(data.evidences);
+      setEvents(data.events);
+      setUserEditedReport(null);
+      setGroundingSummary(null);
+      setGroundingSources([]);
+      setFileNotice("Matriks dimuat. Tinjau nama, tanggal, dan isi bukti sebelum digunakan.");
     } catch {
-      return `${baseUrl}?ref=${verificationHash}`;
+      setFileNotice("Pilih berkas JSON matriks HAKKU yang valid, maksimal 1 MB.");
     }
-  }, [
-    verificationHash,
-    counselRecipient,
-    caseTitle,
-    category,
-    reporterName,
-    reportedPartyName,
-    incidentLocationCity,
-    totalLossAmount,
-    evidences,
-    events,
-  ]);
-
-  const handleCopySecureShareLink = () => {
-    if (typeof navigator === "undefined") return;
-    navigator.clipboard.writeText(secureShareUrl);
-    setShareLinkCopied(true);
-    triggerConfetti({ particleCount: 65, spread: 60 });
-    setTimeout(() => setShareLinkCopied(false), 2500);
   };
 
   const handleVerifyLegalGrounding = async () => {
@@ -461,26 +426,23 @@ export function EvidenceAuditWorkspace({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          caseTitle,
-          category,
-          reporterName,
-          reportedPartyName,
-          incidentLocationCity,
-          totalLossAmount,
-          evidences,
-          events,
+          caseTitle: "Daftar jenis bukti",
+          evidences: evidences.map((item,index) => ({
+            id: String(index), code: String(index), type: item.type,
+            title: item.type, weight: item.weight, isAvailable: item.isAvailable,
+          })),
           includeSearchGrounding: true,
         }),
       });
       const result = await response.json();
+      if (!response.ok || !result?.data) throw new Error();
       if (result?.data) {
         setGroundingSummary(result.data.groundingSummary || null);
         setGroundingSources(Array.isArray(result.data.groundingSources) ? result.data.groundingSources : []);
       }
     } catch {
-      setGroundingSummary(
-        "Mengacu pada Pasal 184 KUHAP dan Pasal 5 ayat (1) UU No. 1 Tahun 2024 (UU ITE), informasi/dokumen elektronik dan hasil cetaknya merupakan alat bukti hukum yang sah."
-      );
+      setGroundingSources([]);
+      setGroundingSummary("Penelusuran tidak tersedia. Periksa rujukan bersama pendamping hukum.");
     } finally {
       setIsGroundingLoading(false);
     }
@@ -666,7 +628,7 @@ export function EvidenceAuditWorkspace({
           doc.setFontSize(8);
           doc.setTextColor(100, 116, 139);
           doc.text(
-            `HAKKU • BERITA ACARA & MATRIKS BUKTI (${caseCode || "BAP-HK/2026/0921"}) | ${verificationHash}`,
+            `HAKKU • DRAF KRONOLOGI & MATRIKS BUKTI (${caseCode || "DRAF"}) | ${documentReference}`,
             margin,
             cursorY
           );
@@ -707,13 +669,13 @@ export function EvidenceAuditWorkspace({
       doc.setFontSize(7.5);
       doc.setTextColor(100, 116, 139);
       doc.text(
-        "Standar Formil Pasal 184 KUHAP jo. UU No. 1/2024 (ITE) • Keaslian Digital Terverifikasi",
+        "Standar Formil Pasal 235 UU 20/2025 (cek aturan peralihan) jo. UU No. 1/2024 (ITE) • Keaslian perlu diperiksa",
         margin + 15,
         cursorY + 12
       );
 
       // Register BAP Box on Top Right
-      const regCode = caseCode || "BAP-HK/2026/0921";
+      const regCode = caseCode || "DRAF";
       doc.setFillColor(241, 245, 249);
       doc.setDrawColor(203, 213, 225);
       doc.roundedRect(pageWidth - margin - 44, cursorY, 44, 12, 1.5, 1.5, "FD");
@@ -748,7 +710,7 @@ export function EvidenceAuditWorkspace({
       doc.setFontSize(8.5);
       doc.setTextColor(27, 54, 93);
       doc.text(
-        `SKOR KESIAPAN PEMBUKTIAN: ${auditEvaluation.readinessScore}% (${auditEvaluation.readinessLabel.toUpperCase()})`,
+        `KELENGKAPAN BERKAS: ${auditEvaluation.readinessScore}% (${auditEvaluation.readinessLabel.toUpperCase()})`,
         margin + 3.5,
         cursorY + 5
       );
@@ -888,7 +850,7 @@ export function EvidenceAuditWorkspace({
         doc.setFontSize(8);
         doc.setTextColor(27, 54, 93);
         doc.text(
-          "VERIFIKASI RUJUKAN HUKUM TERKINI (GOOGLE SEARCH GROUNDING):",
+          "CATATAN AWAL UNTUK DITINJAU",
           margin + 4,
           cursorY + 5
         );
@@ -916,14 +878,14 @@ export function EvidenceAuditWorkspace({
       doc.setFontSize(5.5);
       doc.setTextColor(6, 95, 70);
       doc.text("EVIDENCE", margin + 9, cursorY + 8, { align: "center" });
-      doc.text("AUDITED", margin + 9, cursorY + 11, { align: "center" });
+      doc.text("DRAFT", margin + 9, cursorY + 11, { align: "center" });
 
       // Seal Description & Verification Hash
       doc.setFont("helvetica", "bold");
       doc.setFontSize(8.5);
       doc.setTextColor(6, 78, 59);
       doc.text(
-        "AUDIT BERKAS MEMENUHI STANDAR PEMBUKTIAN",
+        "DRAF KRONOLOGI DAN DAFTAR BUKTI",
         margin + 21,
         cursorY + 5
       );
@@ -931,7 +893,7 @@ export function EvidenceAuditWorkspace({
       doc.setFontSize(7.2);
       doc.setTextColor(100, 116, 139);
       doc.text(
-        "Disusun secara kronologis menurut kaidah pembuktian hukum acara untuk SPKT, Posbankum, atau Disnaker.",
+        "Periksa dokumen asli, persyaratan instansi, dan tenggat yang berlaku.",
         margin + 21,
         cursorY + 9.2
       );
@@ -939,7 +901,7 @@ export function EvidenceAuditWorkspace({
       doc.setFontSize(7.8);
       doc.setTextColor(15, 23, 42);
       doc.text(
-        `${verificationHash}  •  Terbit: ${new Date().toLocaleDateString("id-ID")}`,
+        `${documentReference}  •  Terbit: ${new Date().toLocaleDateString("id-ID")}`,
         margin + 21,
         cursorY + 14.2
       );
@@ -970,7 +932,7 @@ export function EvidenceAuditWorkspace({
         doc.setFontSize(7.2);
         doc.setTextColor(148, 163, 184);
         doc.text(
-          `Dokumen Resmi HAKKU • ${verificationHash} • Halaman ${p} dari ${totalPages}`,
+          `Draf HAKKU • ${documentReference} • Halaman ${p} dari ${totalPages}`,
           pageWidth / 2,
           pageHeight - 8,
           { align: "center" }
@@ -988,7 +950,7 @@ export function EvidenceAuditWorkspace({
     isGeneratingPdf,
     effectiveReportText,
     caseCode,
-    verificationHash,
+    documentReference,
     auditEvaluation.readinessScore,
     auditEvaluation.readinessLabel,
     caseTitle,
@@ -1002,10 +964,9 @@ export function EvidenceAuditWorkspace({
     await exportEvidenceMatrixWithJsPdf();
   };
 
-  const handleSharePrintToPdf = async () => {
+  const handleSharePrintToPdf = () => {
     if (typeof window === "undefined") return;
     setShowSharePanel(true);
-    await exportEvidenceMatrixWithJsPdf();
   };
 
   const handleDownloadTxt = useCallback(() => {
@@ -1061,7 +1022,7 @@ export function EvidenceAuditWorkspace({
               Audit Jejak Bukti & Berita Acara Kejadian
             </h2>
             <p className="text-xs sm:text-sm text-brand-muted max-w-2xl leading-relaxed">
-              Strukturkan alat bukti Anda sesuai standar Pasal 184 KUHAP & UU ITE No. 1/2024. Evaluasi kekuatan berkas secara real-time dan susun Berita Acara Kronologis siap bawa ke SPKT Polisi, BPSK, atau Disnaker.
+              Strukturkan alat bukti Anda sesuai standar Pasal 235 UU 20/2025 (cek aturan peralihan) & UU ITE No. 1/2024. Evaluasi kekuatan berkas secara real-time dan susun Berita Acara Kronologis siap bawa ke SPKT Polisi, BPSK, atau Disnaker.
             </p>
           </div>
 
@@ -1340,7 +1301,7 @@ export function EvidenceAuditWorkspace({
                 <span>2. Matriks Alat Bukti Sah ({evidences.length})</span>
               </h3>
               <span className="text-[10px] text-brand-primary font-semibold">
-                Pasal 184 KUHAP
+                Pasal 235 UU 20/2025 (cek aturan peralihan)
               </span>
             </div>
 
@@ -1614,15 +1575,25 @@ export function EvidenceAuditWorkspace({
 
         {/* Kolom Kanan: Skor Kesiapan & Pratinjau Kertas Berita Acara (7 Kolom) */}
         <div className="lg:col-span-7 space-y-6">
+          <label className="block text-sm font-semibold text-brand-text print:hidden">
+            Buka matriks HAKKU dari perangkat
+            <input className="block mt-2 w-full text-xs" type="file" accept=".json,application/json"
+              onChange={event => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                if (file) void loadMatrix(file);
+              }} />
+          </label>
+          {fileNotice && <p role="status" className="text-xs print:hidden">{fileNotice}</p>}
           {/* Skor Kesiapan Pembuktian (Readiness Meter) */}
           <div className="bg-white border border-brand-border rounded-xl p-5 sm:p-6 space-y-4 shadow-xs print:hidden">
             <div className="flex items-center justify-between border-b border-brand-border pb-3">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-brand-muted block">
-                  Penilaian Kekuatan Berkas
+                  Daftar periksa
                 </span>
                 <h3 className="text-base font-bold text-brand-text mt-0.5">
-                  Skor Kesiapan Pembuktian Hukum
+                  Skor Kelengkapan Berkas
                 </h3>
               </div>
               <div className="text-right">
@@ -1632,6 +1603,11 @@ export function EvidenceAuditWorkspace({
               </div>
             </div>
 
+            <p className="text-xs leading-relaxed text-brand-muted">
+              Transaksi atau kontrak 30 poin, komunikasi 25, identitas pihak 20,
+              dua peristiwa 15, dan tautan ke bukti tersedia 10.
+              Skor mengukur isian berkas. Periksa keaslian bukti bersama pendamping hukum.
+            </p>
             {/* Status Badge */}
             <div className={`p-3 rounded-lg border text-xs font-bold ${auditEvaluation.readinessColor}`}>
               {auditEvaluation.readinessLabel}
@@ -1643,7 +1619,7 @@ export function EvidenceAuditWorkspace({
                 <div className="space-y-1.5">
                   <span className="font-bold text-[#1B365D] flex items-center gap-1.5">
                     <Check className="w-4 h-4 text-[#1B365D]" />
-                    <span>Poin Bukti yang Sudah Kuat:</span>
+                    <span>Bagian yang tercatat</span>
                   </span>
                   <ul className="space-y-1 text-slate-700 pl-5 list-disc text-[11px]">
                     {auditEvaluation.strengths.map((str, i) => (
@@ -1657,7 +1633,7 @@ export function EvidenceAuditWorkspace({
                 <div className="space-y-1.5 bg-amber-50/70 p-3 rounded-lg border border-amber-200">
                   <span className="font-bold text-amber-900 flex items-center gap-1.5">
                     <AlertTriangle className="w-4 h-4 text-amber-600" />
-                    <span>Celah Bukti yang Wajib Dilengkapi:</span>
+                    <span>Bagian yang perlu diperiksa</span>
                   </span>
                   <ul className="space-y-1 text-amber-900/90 pl-5 list-disc text-[11px]">
                     {auditEvaluation.missingCriticalItems.map((mis, i) => (
@@ -1724,7 +1700,7 @@ export function EvidenceAuditWorkspace({
                 onClick={handleDownloadPdf}
                 disabled={isGeneratingPdf}
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-brand-primary hover:bg-brand-primary-hover disabled:opacity-60 rounded-lg transition-colors shadow-2xs"
-                title="Unduh Berita Acara langsung sebagai berkas PDF resmi (A4)"
+                title="Unduh Berita Acara langsung sebagai berkas PDF (A4)"
               >
                 {isGeneratingPdf ? (
                   <>
@@ -1790,23 +1766,6 @@ export function EvidenceAuditWorkspace({
                   fontFamily: 'Georgia, Cambria, "Times New Roman", Times, serif',
                 }}
               >
-                {/* Shared Legal Counsel Banner (if hydrated from secure URL) */}
-                {sharedCounselBanner && (
-                  <div
-                    data-html2canvas-ignore="true"
-                    className="mb-4 px-3.5 py-2.5 rounded-lg bg-[#1B365D] text-white border border-[#13294B] flex items-center justify-between gap-3 font-sans text-xs print:hidden"
-                    style={{ whiteSpace: "normal" }}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Lock className="w-3.5 h-3.5 text-[#93C5FD] shrink-0" />
-                      <span className="font-medium">{sharedCounselBanner}</span>
-                    </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/15 text-white border border-white/25 shrink-0">
-                      {verificationHash}
-                    </span>
-                  </div>
-                )}
-
                 {/* Kop Surat Resmi Berita Acara HAKKU */}
                 <div className="border-b-2 border-slate-900 pb-3 mb-6 font-sans" style={{ whiteSpace: "normal" }}>
                   <div className="flex flex-wrap items-center justify-between gap-4">
@@ -1822,7 +1781,7 @@ export function EvidenceAuditWorkspace({
                           Berita Acara Kronologis Kejadian & Matriks Alat Bukti Hukum Positif RI
                         </div>
                         <div className="text-[9px] text-slate-500 font-mono mt-0.5">
-                          Standar Formil Pasal 184 KUHAP jo. UU No. 1/2024 (ITE) • Keaslian Digital Terverifikasi
+                          Standar Formil Pasal 235 UU 20/2025 (cek aturan peralihan) jo. UU No. 1/2024 (ITE) • Keaslian perlu diperiksa
                         </div>
                       </div>
                     </div>
@@ -1831,7 +1790,7 @@ export function EvidenceAuditWorkspace({
                       <div className="text-right hidden sm:block">
                         <span className="text-[9px] font-mono text-slate-500 block uppercase">No. Register BAP:</span>
                         <span className="text-[11px] font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-300">
-                          {caseCode || "BAP-HK/2026/0921"}
+                          {caseCode || "DRAF"}
                         </span>
                       </div>
 
@@ -1842,10 +1801,10 @@ export function EvidenceAuditWorkspace({
                         onClick={handleSharePrintToPdf}
                         disabled={isGeneratingPdf}
                         className="print:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-[#1B365D] text-white border border-[#13294B] hover:bg-[#13294B] disabled:opacity-60 transition-all shadow-xs cursor-pointer"
-                        title="Share & Print-to-PDF: Simpan Matriks Bukti saat ini sebagai file PDF"
+                        title="Pilih PDF atau berkas matriks"
                       >
                         <Share2 className="w-3.5 h-3.5 text-white" />
-                        <span>{isGeneratingPdf ? "Saving PDF..." : "Share"}</span>
+                        <span>{isGeneratingPdf ? "Menyiapkan..." : "Bagikan"}</span>
                       </button>
                     </div>
                   </div>
@@ -1871,7 +1830,7 @@ export function EvidenceAuditWorkspace({
                           Simpan Audit PDF & Bagikan ke Kuasa Hukum
                         </h4>
                         <p className="text-[11px] text-slate-300">
-                          Cetak ke PDF / unduh berkas Berita Acara (A4) atau salin tautan aman terverifikasi untuk kuasa hukum Anda.
+                          Simpan PDF untuk dibaca atau unduh matriks JSON untuk disunting di HAKKU.
                         </p>
                       </div>
                       <button
@@ -1898,7 +1857,7 @@ export function EvidenceAuditWorkspace({
                             </span>
                           </div>
                           <p className="text-[11px] text-slate-300 leading-relaxed">
-                            Simpan tampilan matriks alat bukti saat ini sebagai berkas PDF resmi lengkap dengan segel verifikasi.
+                            Simpan tampilan matriks alat bukti saat ini sebagai berkas PDF untuk ditinjau.
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
@@ -1924,50 +1883,15 @@ export function EvidenceAuditWorkspace({
                         </div>
                       </div>
 
-                      {/* Option 2: Secure Link for Legal Counsel */}
-                      <div className="rounded-lg bg-white/5 border border-white/15 p-3.5 flex flex-col justify-between gap-3">
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                              <Link2 className="w-3.5 h-3.5 text-[#93C5FD]" />
-                              <span>Tautan Aman Kuasa Hukum</span>
-                            </span>
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#1B365D] text-[#93C5FD]">
-                              {verificationHash}
-                            </span>
-                          </div>
-                          <div>
-                            <label className="text-[10px] font-mono text-slate-400 block mb-1">
-                              Penerima Kuasa Hukum / Instansi:
-                            </label>
-                            <input
-                              type="text"
-                              value={counselRecipient}
-                              onChange={(e) => setCounselRecipient(e.target.value)}
-                              placeholder="Contoh: Advokat / LBH Posbankum"
-                              className="w-full text-[11px] px-2.5 py-1.5 rounded bg-black/50 border border-white/20 text-white font-mono focus:outline-hidden focus:border-[#93C5FD]"
-                            />
-                          </div>
-                          <div className="text-[10px] font-mono text-slate-400 truncate bg-black/40 px-2 py-1 rounded border border-white/10">
-                            {secureShareUrl}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={handleCopySecureShareLink}
-                          className="w-full py-2 px-3 rounded-lg text-xs font-bold bg-[#1B365D] text-white hover:bg-[#234575] border border-white/20 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                        >
-                          {shareLinkCopied ? (
-                            <>
-                              <Check className="w-3.5 h-3.5 text-emerald-300" />
-                              <span className="text-emerald-200">Tautan Kuasa Hukum Tersalin!</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5" />
-                              <span>Salin Tautan Kuasa Hukum</span>
-                            </>
-                          )}
+                      <div className="rounded-lg border border-white/15 p-3.5 space-y-3">
+                        <h4 className="font-bold text-xs text-white">Kirim matriks ke pendamping</h4>
+                        <p className="text-xs text-white">
+                          Berkas JSON berisi nama, kronologi, dan catatan bukti.
+                          Simpan di perangkat pribadi dan kirim hanya kepada penerima yang Anda percaya.
+                        </p>
+                        <button type="button" onClick={saveMatrix}
+                          className="w-full py-2 rounded-lg text-xs font-bold bg-white text-[#1B365D]">
+                          Unduh matriks JSON
                         </button>
                       </div>
                     </div>
@@ -1989,7 +1913,7 @@ export function EvidenceAuditWorkspace({
                               Matriks Alat Bukti Terdaftar ({filteredPaperEvidences.length}/{evidences.length} Item)
                             </span>
                             <span className="font-mono text-[10px] text-[#93C5FD] hidden sm:inline">
-                              · Pasal 184 KUHAP · UU ITE
+                              · Pasal 235 UU 20/2025 (cek aturan peralihan) · UU ITE
                             </span>
                           </div>
                           <div className="flex items-center gap-2">
@@ -2059,7 +1983,7 @@ export function EvidenceAuditWorkspace({
                                 <option value="physical">Physical (Dokumen, Identitas & Rekaman)</option>
                                 <option value="testimonial">Testimonial (Keterangan Saksi)</option>
                               </optgroup>
-                              <optgroup label="Spesifik Pasal 184 KUHAP / UU ITE">
+                              <optgroup label="Spesifik Pasal 235 UU 20/2025 (cek aturan peralihan) / UU ITE">
                                 <option value="digital_transaction">Bukti Transaksi Finansial</option>
                                 <option value="digital_communication">Komunikasi Elektronik</option>
                                 <option value="written_contract">Dokumen Tertulis / Kontrak</option>
@@ -2100,7 +2024,7 @@ export function EvidenceAuditWorkspace({
                               );
                               const effectiveSourceNotes =
                                 item.sourceNotes ||
-                                `Tersimpan di ${item.storageLocation || "Penyimpanan Pelapor"} · Diverifikasi sebagai alat bukti ${macro.label.toLowerCase()} sesuai ${macro.statutoryBasis}.`;
+                                `Tersimpan di ${item.storageLocation || "Penyimpanan Pelapor"} · Dikelompokkan sebagai calon bukti ${macro.label.toLowerCase()} sesuai ${macro.statutoryBasis}.`;
 
                               return (
                                 <div
@@ -2493,7 +2417,7 @@ export function EvidenceAuditWorkspace({
                     <div className="flex items-center gap-2">
                       <Globe className="w-4 h-4 text-[#1B365D]" />
                       <span className="text-xs font-bold text-slate-900">
-                        Verifikasi Rujukan Hukum Terkini (Google Search Grounding)
+                        Cari rujukan dengan AI berdasarkan jenis bukti yang tersedia
                       </span>
                     </div>
                     <button
@@ -2505,7 +2429,7 @@ export function EvidenceAuditWorkspace({
                       <BookOpen className="w-3.5 h-3.5 text-amber-300" />
                       <span>
                         {isGroundingLoading
-                          ? "Memverifikasi Regulasi..."
+                          ? "Mencari rujukan..."
                           : "Periksa Rujukan UU & Putusan Terkini"}
                       </span>
                     </button>
@@ -2515,19 +2439,19 @@ export function EvidenceAuditWorkspace({
                     <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800 space-y-2.5 leading-relaxed">
                       <div className="text-[11px] font-semibold text-slate-900 flex items-center gap-1.5">
                         <ShieldCheck className="w-3.5 h-3.5 text-[#1B365D]" />
-                        <span>Hasil Verifikasi Kepatuhan Alat Bukti:</span>
+                        <span>Catatan awal AI</span>
                       </div>
                       <p className="text-xs text-slate-700 whitespace-pre-line">{groundingSummary}</p>
                       {groundingSources.length > 0 && (
                         <div className="pt-2 border-t border-slate-200/80 space-y-1">
                           <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 block">
-                            Sumber Web Terverifikasi:
+                            Rujukan web untuk diperiksa
                           </span>
                           <div className="flex flex-wrap gap-1.5">
                             {groundingSources.map((src, idx) => (
                               <a
                                 key={`${src.uri}-${idx}`}
-                                href={src.uri}
+                                href={/^https:\/\//i.test(src.uri) ? src.uri : undefined}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-800 hover:border-[#1B365D] transition-colors"
@@ -2553,21 +2477,21 @@ export function EvidenceAuditWorkspace({
                           EVIDENCE
                         </span>
                         <span className="text-[6px] font-mono text-[#1B365D] font-bold leading-none mt-0.5">
-                          AUDITED
+                          DRAFT
                         </span>
                       </div>
                     </div>
                     <div className="text-left">
                       <div className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-950 uppercase tracking-wider">
                         <ShieldCheck className="w-3.5 h-3.5 text-[#1B365D]" />
-                        <span>Audit Berkas Memenuhi Standar Pembuktian</span>
+                        <span>Draf kronologi dan daftar bukti</span>
                       </div>
                       <p className="text-[9px] text-slate-500 max-w-sm leading-tight mt-0.5">
-                        Laporan Berita Acara disusun secara kronologis dan berantai menurut kaidah pembuktian hukum acara untuk SPKT Kepolisian, Posbankum, maupun mediasi Disnaker.
+                        Periksa keaslian dokumen dan persyaratan instansi tujuan.
                       </p>
                       <div className="flex flex-wrap items-center gap-2 mt-1 text-[9px] font-mono text-slate-600">
                         <span className="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200 font-semibold">
-                          {verificationHash}
+                          {documentReference}
                         </span>
                         <span>• Terbit: {new Date().toLocaleDateString("id-ID")}</span>
                       </div>
@@ -2582,7 +2506,7 @@ export function EvidenceAuditWorkspace({
                       className="print:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[11px] font-bold bg-[#1B365D] text-white hover:bg-[#13294B] transition-colors cursor-pointer"
                     >
                       <Share2 className="w-3.5 h-3.5 text-white" />
-                      <span>Share / Print PDF</span>
+                      <span>Bagikan atau cetak</span>
                     </button>
 
                     <div className="text-center border border-dashed border-slate-300 rounded-lg p-2.5 bg-slate-50/70 min-w-[130px]">

@@ -1,3 +1,4 @@
+import { readBoundedJson } from "@/lib/security";
 import { NextRequest, NextResponse } from "next/server";
 import { getCaseRepository } from "@/modules/db/repository";
 import { UpdateCaseStatusSchema } from "@/modules/db/types";
@@ -38,7 +39,7 @@ export async function GET(
       );
     }
 
-    const repository = getCaseRepository();
+    const repository = getCaseRepository(sessionUser.id);
     let caseData = await repository.getCaseByCode(idOrCode);
     if (!caseData) {
       caseData = await repository.getCaseById(idOrCode);
@@ -120,7 +121,7 @@ export async function PATCH(
       );
     }
 
-    const body = await request.json().catch(() => null);
+    const body = await readBoundedJson(request, 128 * 1024);
     const parsed = UpdateCaseStatusSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
@@ -129,7 +130,7 @@ export async function PATCH(
       );
     }
 
-    const repository = getCaseRepository();
+    const repository = getCaseRepository(sessionUser.id);
     const existingCase =
       (await repository.getCaseByCode(idOrCode)) ||
       (await repository.getCaseById(idOrCode));
@@ -199,7 +200,7 @@ export async function DELETE(
       );
     }
 
-    const repository = getCaseRepository();
+    const repository = getCaseRepository(sessionUser.id);
     const existingCase =
       (await repository.getCaseByCode(idOrCode)) ||
       (await repository.getCaseById(idOrCode));

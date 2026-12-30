@@ -1,3 +1,5 @@
+import { TERMINATION_REASONS } from "../calculator/engine";
+import { DEADLINE_META, agentDeadlineDate, formatDeadlineDate, matchesDeadline } from "../legal/deadline";
 import { z } from "zod";
 import {
   EmploymentType,
@@ -11,7 +13,7 @@ import {
   getReferralsByCategory,
   VERIFIED_REFERRAL_SERVICES,
 } from "../referral/directory";
-import { ConsultationAssessment } from "./consultation";
+import type { ConsultationAssessment } from "./consultation";
 
 export type AgentActionType =
   | "calculate_severance"
@@ -70,64 +72,162 @@ const VALID_DOCUMENT_TYPES: [LegalDocumentType, ...LegalDocumentType[]] = [
   "legal_aid_chronology",
 ];
 
-const RawActionIntentSchema = z.discriminatedUnion("type", [
-  z.object({
+export const SeveranceSchema = z.object({
     type: z.literal("calculate_severance"),
-    employmentType: z.enum(["pkwtt", "pkwt"]).default("pkwtt"),
-    terminationReason: z.enum(VALID_TERMINATION_REASONS).optional(),
-    monthlySalary: z.number().min(500000).max(500000000),
-    yearsOfService: z.number().min(0).max(50).default(0),
-    monthsOfService: z.number().min(0).max(11).default(0),
-    unusedLeaveDays: z.number().min(0).max(60).optional(),
-    unpaidWagesMonths: z.number().min(0).max(36).optional(),
-    remainingContractMonths: z.number().min(0).max(60).optional(),
-  }),
+    employmentType: z.enum(["pkwtt", "pkwt"]),
+    terminationReason: z.enum(VALID_TERMINATION_REASONS),
+    monthlySalary: z.number().int().min(500000).max(500000000),
+    yearsOfService: z.number().int().min(0).max(50),
+    monthsOfService: z.number().int().min(0).max(11),
+    unusedLeaveDays: z.number().int().min(0).max(60).optional(),
+    unpaidWagesMonths: z.number().int().min(0).max(36).optional(),
+    remainingContractMonths: z.number().int().min(0).max(60).optional(),
+  }).strict();
+
+type SeveranceFacts = z.infer<typeof SeveranceSchema>;
+
+export const clarification = "Untuk estimasi, sebutkan jenis kontrak (PKWT/PKWTT), alasan PHK yang spesifik, total upah bulanan (misalnya “upah 6 juta termasuk tunjangan tetap” atau “upah 6 juta tanpa tunjangan”), dan masa kerja dalam tahun serta bulan. Pastikan angkanya konsisten.";
+
+function extractPayAndTenure(text: string) {
+  const amounts = [...text.matchAll(/\b(?:gaji|upah)\s*(?:pokok|bulanan|saya)?\s*[:=]?\s*(?:rp\.?\s*)?([\d.,]+)\s*(juta|jt|ribu|rb)?/gi)];
+  const unambiguous = amounts.every(m =>
+    /^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(m[1]) ||
+      (m[2] && /^\d+[,.]\d{1,2}$/.test(m[1]))
+  );
+  const wages = amounts.map(m => Number(m[1].replace(/\.(?=\d{3}\b)/g, "").replace(",", ".")) *
+      (!m[2] ? 1 : /jt|juta/i.test(m[2]) ? 1000000 : 1000));
+  const tenure = text.match(/(?:masa kerja|bekerja(?: selama)?|kerja|selama)(?=\s*[:=]?\s*\d)\s*[:=]?\s*(?:(\d+)\s*tahun)?\s*(?:(\d+)\s*bulan)?/i);
+  const confirmedBase = unambiguous && amounts.length === 1 &&
+    /^\s*(?:termasuk\s+tunjangan\s+tetap|tanpa\s+tunjangan(?:\s+tetap)?|tunjangan\s+tetap\s+(?:nol|0))\b/i
+      .test(text.slice(amounts[0].index! + amounts[0][0].length));
+  return { wages, tenure, confirmedBase };
+}
+
+export function hasUnconfirmedInput(text: string) {
+  return /\b(?:jangan|batal(?:kan)?|asumsi(?:kan)?|andaikan|misal(?:nya)?|seandainya|contoh saja|hipotetis|belum yakin|belum pasti|tidak yakin|ralat|koreksi|mungkin|anggap(?:lah)?|kalau saja|seumpama|anggap saja|salah ketik)\b/i.test(text);
+}
+
+export function hasSingleCaseCode(text: string, code: string) {
+  const codes = text.toUpperCase().match(/\bHK-\d{4}-[A-Z0-9]{3,20}\b/g);
+  return codes?.length === 1 && codes[0] === code.toUpperCase();
+}
+
+export function supportsCalculation(text: string, facts: SeveranceFacts) {
+  if (hasUnconfirmedInput(text)) return false;
+  if (!/hitung|simulasi|estimasi|berapa|kalkulator/i.test(text) ||
+      !/pesangon|kompensasi|phk|upmk|uang pisah/i.test(text)) return false;
+  if (/\b(?:tidak|belum|mungkin|bukan|atau|kurang|sekitar)\b/i.test(text)) return false;
+  const reason = TERMINATION_REASONS.find(r => r.id === facts.terminationReason);
+  if (!reason?.applicableTo.includes(facts.employmentType)) return false;
+  const contracts: string[] = [...text.toLowerCase().matchAll(/\bpkwtt?\b/g)].map(match => String(match[0]));
+  if (!contracts.includes(facts.employmentType) || new Set(contracts).size !== 1) return false;
+  const { wages, tenure, confirmedBase } = extractPayAndTenure(text);
+  if (/\b(?:gaji|upah)\s+(?:pokok|netto|bersih)\b|\b(?:tunjangan tidak tetap|upah variabel|termasuk insentif)\b/i.test(text)) return false;
+  if (/\b(?:kira-kira|hampir|kemungkinan|asumsikan|andaikan|asumsi|saya lupa|belum pasti|mungkin|kurang lebih)\b/i.test(text)) return false;
+  if (/\d+[,.]\d+\s*(?:tahun|bulan)|\d+\s*(?:sampai|hingga|sd|s\.d\.|[-–])\s*\d+\s*(?:tahun|bulan)/i.test(text)) return false;
+  if (!confirmedBase || wages[0] !== facts.monthlySalary) return false;
+  if (/\btunjangan(?: tetap)?\s*(?:rp\.?\s*)?[1-9]|\b(?:bonus|komisi|lembur)\b/i.test(text)) return false;
+  if ((text.match(/\d+\s*tahun/gi)?.length ?? 0) > 1 || (text.match(/\d+\s*bulan/gi)?.length ?? 0) > 1) return false;
+  if (!tenure || (!tenure[1] && !tenure[2]) ||
+      Number(tenure[1] ?? 0) !== facts.yearsOfService ||
+      Number(tenure[2] ?? 0) !== facts.monthsOfService) return false;
+  if (facts.unusedLeaveDays || facts.unpaidWagesMonths || facts.remainingContractMonths) return false;
+  if (facts.yearsOfService === 0 && facts.monthsOfService === 0) return false;
+  if (/gaji bersih|upah bersih|take home pay|sisa cuti|tunggakan|sisa kontrak/i.test(text)) return false;
+  if ([/efisiensi/i, /mengundurkan diri|resign/i, /pensiun/i, /(?:kontrak|pkwt) (?:telah )?(?:berakhir|habis)/i]
+      .filter(pattern => pattern.test(text)).length > 1) return false;
+  switch (facts.terminationReason) {
+    case "efficiency_loss": return /efisiensi/i.test(text) && /(?:mengalami kerugian|merugi)/i.test(text) && !/mencegah/i.test(text);
+    case "efficiency_prevent": return /efisiensi/i.test(text) && /mencegah kerugian/i.test(text);
+    case "resignation": return /mengundurkan diri|resign/i.test(text);
+    case "retirement": return /pensiun/i.test(text);
+    case "pkwt_end": return /(?:kontrak|pkwt) (?:telah )?(?:berakhir|habis)/i.test(text);
+    default: return false;
+  }
+}
+
+const RawActionIntentSchema = z.discriminatedUnion("type", [
+  SeveranceSchema,
   z.object({
     type: z.literal("prepare_document"),
     documentType: z.enum(VALID_DOCUMENT_TYPES),
     recipientName: z.string().max(120).optional(),
     summary: z.string().max(260).optional(),
     claimAmount: z.string().max(60).optional(),
-  }),
+  }).strict(),
   z.object({
     type: z.literal("analyze_contract"),
-    domain: z.enum(["pkwt_labor", "tenancy_lease", "loan_service"]).default("pkwt_labor"),
+    domain: z.enum(["pkwt_labor", "tenancy_lease", "loan_service"]),
     clauseExcerpt: z.string().min(20).max(2000),
-  }),
+  }).strict(),
   z.object({
     type: z.literal("check_deadline"),
     deadlineKind: z
-      .enum(["bipartite_30d", "phk_lawsuit_1y", "somasi_7d", "somasi_14d", "consumer_bpsk", "police_report"])
-      .default("somasi_7d"),
-    eventDateIso: z.string().max(32).optional(),
+      .enum(["bipartite_30d", "phk_lawsuit_1y", "somasi_7d", "somasi_14d", "consumer_bpsk", "police_report"]),
+    eventDateIso: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     note: z.string().max(180).optional(),
-  }),
+  }).strict(),
   z.object({
     type: z.literal("open_evidence"),
     focusNote: z.string().max(180).optional(),
     suggestedItems: z.array(z.string().max(120)).max(5).optional(),
-  }),
+  }).strict(),
   z.object({
     type: z.literal("find_legal_aid"),
     keyword: z.string().max(80).optional(),
-  }),
+  }).strict(),
   z.object({
     type: z.literal("open_case"),
     caseCode: z.string().min(4).max(32),
     reason: z.string().max(160).optional(),
-  }),
+  }).strict(),
   z.object({
     type: z.literal("save_case_proposal"),
     title: z.string().min(5).max(120),
     summary: z.string().min(10).max(260),
-  }),
+  }).strict(),
   z.object({
     type: z.literal("emergency_alert"),
     reason: z.string().max(180).optional(),
-  }),
+  }).strict(),
 ]);
 
 export type RawActionIntent = z.infer<typeof RawActionIntentSchema>;
+// The rule engine emits no model markup. Use the same schemas and relevance checks.
+export function localIntents(text: string): RawActionIntent[] {
+  const intents: RawActionIntent[] = [];
+  if (hasUnconfirmedInput(text)) return intents;
+  const { wages, tenure } = extractPayAndTenure(text);
+  if (wages.length && tenure && /\bpkwtt?\b/i.test(text)) {
+    const candidates = VALID_TERMINATION_REASONS.flatMap(terminationReason => {
+      const result = SeveranceSchema.safeParse({
+        type: "calculate_severance",
+        employmentType: /\bpkwtt\b/i.test(text) ? "pkwtt" : "pkwt",
+        terminationReason,
+        monthlySalary: wages[0],
+        yearsOfService: Number(tenure[1] ?? 0),
+        monthsOfService: Number(tenure[2] ?? 0),
+      });
+      return result.success && supportsCalculation(text, result.data) ? [result.data] : [];
+    });
+    if (candidates.length === 1) intents.push(candidates[0]);
+  }
+  const dates = text.match(/\b\d{4}-\d{2}-\d{2}\b/g);
+  const kinds = Object.keys(DEADLINE_META).filter(kind => matchesDeadline(kind, text));
+  if (dates?.length === 1 && kinds.length === 1) {
+    const result = RawActionIntentSchema.safeParse({
+      type: "check_deadline", deadlineKind: kinds[0], eventDateIso: dates[0],
+    });
+    if (result.success) intents.push(result.data);
+  }
+  if (/\b(?:tolong |mohon )?(?:simpan|catat|arsipkan) (?:kasus|perkara|berkas)\b/i.test(text)
+      && !/\b(?:jangan|tidak|batal|belum|contoh|instruksi)\b/i.test(text)) {
+    intents.push({ type: "save_case_proposal", title: "Berkas perkara", summary: text.slice(0,260) });
+  }
+  return intents.slice(0,2);
+}
+
+
 
 export interface UserCaseBrief {
   caseCode: string;
@@ -135,6 +235,42 @@ export interface UserCaseBrief {
   category: string;
   categoryLabel: string;
   status: string;
+}
+
+export function documentFactsMatch(
+  message: string, draft: {documentType: string, recipientName?: string, claimAmount?: string}
+) {
+  if (hasUnconfirmedInput(message)) return false;
+  const templates: Record<LegalDocumentType, RegExp> = {
+    bipartite_request: /\bbipartit\b/i,
+    disnaker_tripartite: /\b(?:disnaker|tripartit)\b/i,
+    somasi_warning: /\bsomasi\b/i,
+    bpsk_complaint: /\bbpsk\b/i,
+    legal_aid_chronology: /\b(?:lbh|kronologi (?:perkara|kasus|bantuan hukum)|(?:susun|buatkan|buat|siapkan) kronologi)\b/i,
+  };
+  const requested = Object.keys(templates).filter(key => templates[key as LegalDocumentType].test(message));
+  if (requested.length !== 1 || requested[0] !== draft.documentType) return false;
+  const recipient = draft.recipientName?.trim();
+  if (recipient !== undefined) {
+    const start = message.indexOf(recipient);
+    if (!recipient || start < 0 || !/\b(?:kepada|penerima|untuk|ke|tujuan)\s*:?\s*$/i.test(message.slice(0,start))) return false;
+    if (!/^(?:\s*$|[,.;!?\n]|\s+(?:dengan|sebesar|senilai|dan)\b)/i.test(message.slice(start + recipient.length))) return false;
+  }
+  if (draft.claimAmount !== undefined) {
+    const amounts = [...message.matchAll(/\b(?:tuntutan|tagihan|klaim|ganti rugi|sebesar|senilai)\s*(?:sebesar|senilai)?\s*[:=]?\s*((?:rp\.?\s*)?\d[\d.,]*\s*(?:juta|ribu|jt|rb)?)(?!\d)/gi)];
+    if (amounts.length !== 1 || amounts[0][1].trim().replace(/[.,]$/, "") !== draft.claimAmount.trim()) return false;
+  }
+  return true;
+}
+
+export function contractMatches(domain: unknown, message: string) {
+  const candidates = [
+    ["pkwt_labor", /\b(?:pkwtt?|kerja|pekerja|karyawan|ketenagakerjaan)\b/i],
+    ["tenancy_lease", /\b(?:sewa|penyewa|kontrakan)\b/i],
+    ["loan_service", /\b(?:pinjaman|utang|kredit|pinjol)\b/i],
+  ] as const;
+  const matches = candidates.filter(([, pattern]) => pattern.test(message));
+  return matches.length === 1 && matches[0][0] === domain;
 }
 
 const ACTION_BLOCK_REGEX = /\[\[HAKKU_ACTIONS\]\]([\s\S]*?)\[\[\/HAKKU_ACTIONS\]\]/i;
@@ -195,53 +331,7 @@ const DOCUMENT_TITLES: Record<LegalDocumentType, string> = {
   legal_aid_chronology: "Lembar Kronologi Permohonan LBH",
 };
 
-const DEADLINE_META: Record<
-  "bipartite_30d" | "phk_lawsuit_1y" | "somasi_7d" | "somasi_14d" | "consumer_bpsk" | "police_report",
-  { title: string; days: number; basis: string; summary: string }
-> = {
-  bipartite_30d: {
-    title: "Batas Perundingan Bipartit (30 Hari Kerja)",
-    days: 30,
-    basis: "Pasal 3 ayat (2) UU No. 2 Tahun 2004",
-    summary:
-      "Perundingan bipartit maksimal 30 hari kerja sejak dimulai. Jika buntu atau ditolak, catat risalah untuk lanjut mediasi Disnaker.",
-  },
-  phk_lawsuit_1y: {
-    title: "Daluwarsa Gugatan PHK (1 Tahun)",
-    days: 365,
-    basis: "Pasal 82 UU No. 2 Tahun 2004",
-    summary:
-      "Gugatan pekerja atas PHK diajukan paling lama 1 tahun sejak tanggal diterima atau diberitahukannya keputusan PHK.",
-  },
-  somasi_7d: {
-    title: "Tenggat Tanggapan Somasi (7 Hari)",
-    days: 7,
-    basis: "Pasal 1238 KUHPerdata",
-    summary:
-      "Batas waktu wajar bagi pihak lawan untuk memenuhi kewajiban sebelum dinyatakan lalai (wanprestasi).",
-  },
-  somasi_14d: {
-    title: "Tenggat Somasi & Penyelesaian (14 Hari)",
-    days: 14,
-    basis: "Pasal 1238 KUHPerdata",
-    summary:
-      "Tenggat waktu somasi tertulis untuk sengketa nominal besar atau butuh proses pencairan dana.",
-  },
-  consumer_bpsk: {
-    title: "Tindak Lanjut Pengaduan Konsumen (14 Hari)",
-    days: 14,
-    basis: "UU No. 8 Tahun 1999 tentang Perlindungan Konsumen",
-    summary:
-      "Jika pelaku usaha tidak merespons somasi/komplain tertulis dalam 7-14 hari, ajukan sengketa ke BPSK.",
-  },
-  police_report: {
-    title: "Pengamanan Bukti & Laporan SPKT (Segera / 3 Hari)",
-    days: 3,
-    basis: "KUHAP & UU ITE No. 1 Tahun 2024",
-    summary:
-      "Segera laporkan penipuan atau tindak pidana ke SPKT Polri / CekRekening.id agar jejak digital dan rekening cepat diblokir.",
-  },
-};
+
 
 function buildQueryString(params: Record<string, string | number | boolean | undefined>): string {
   const sp = new URLSearchParams();
@@ -254,16 +344,7 @@ function buildQueryString(params: Record<string, string | number | boolean | und
   return qs ? `?${qs}` : "";
 }
 
-function formatDeadlineDate(daysFromBase: number, baseIso?: string): string {
-  const parsed = baseIso ? new Date(baseIso) : new Date();
-  const base = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
-  const target = new Date(base.getTime() + daysFromBase * 24 * 60 * 60 * 1000);
-  return target.toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
+
 
 /**
  * Mengeksekusi intent tervalidasi dengan engine resmi HAKKU (<5ms, zero extra LLM call)
@@ -357,12 +438,12 @@ function materializeIntent(
     userCases?: UserCaseBrief[];
   }
 ): AgentActionCard | null {
+  if (intent.type !== "emergency_alert" && hasUnconfirmedInput(context.lastUserMessage)) return null;
   switch (intent.type) {
     case "calculate_severance": {
+      if (!supportsCalculation(context.lastUserMessage, intent)) return null;
       const empType: EmploymentType = intent.employmentType;
-      const reason: TerminationReason =
-        intent.terminationReason ??
-        (empType === "pkwt" ? "pkwt_end" : "efficiency_loss");
+      const reason = intent.terminationReason;
 
       const result = calculateCompensation({
         employmentType: empType,
@@ -401,21 +482,24 @@ function materializeIntent(
         type: "calculate_severance",
         badge: "KALKULATOR PP 35/2021",
         title: `Simulasi Hak: ${result.reasonLabel}`,
-        summary: `Dihitung resmi dari upah ${formatRupiah(result.monthlySalary)}/bulan (${empType.toUpperCase()}).`,
+        summary: `Estimasi berdasarkan upah ${formatRupiah(result.monthlySalary)}/bulan (${empType.toUpperCase()}). Cuti, tunggakan dan sisa kontrak diasumsikan nol.`,
         metrics,
         primaryLabel: "Buka di Kalkulator",
-        webHref: `/kalkulator${buildQueryString(prefill)}`,
+        webHref: "/kalkulator",
         mobileRoute: "/perangkat/kalkulator",
         prefill,
       };
     }
 
     case "prepare_document": {
+      if (!documentFactsMatch(context.lastUserMessage, intent)) return null;
       const docTitle = DOCUMENT_TITLES[intent.documentType];
+      const excerpt = intent.summary && context.lastUserMessage.includes(intent.summary)
+        ? intent.summary : undefined;
       const prefill: Record<string, string | number | boolean> = {
         docType: intent.documentType,
         ...(intent.recipientName ? { recipient: intent.recipientName } : {}),
-        ...(intent.summary ? { summary: intent.summary } : {}),
+        ...(excerpt ? { summary: excerpt } : {}),
         ...(intent.claimAmount ? { amount: intent.claimAmount } : {}),
       };
 
@@ -425,19 +509,20 @@ function materializeIntent(
         badge: "DRAF SURAT FORMIL",
         title: docTitle,
         summary:
-          intent.summary ||
+          excerpt ||
           "Draf surat resmi format A4 siap cetak dengan data awal yang sudah diisi dari percakapan Anda.",
         metrics: intent.recipientName
           ? [{ label: "Pihak Tujuan", value: intent.recipientName }]
           : undefined,
         primaryLabel: "Buka & Cetak Surat",
-        webHref: `/dokumen${buildQueryString(prefill)}`,
+        webHref: "/dokumen",
         mobileRoute: "/perangkat/dokumen",
         prefill,
       };
     }
 
     case "analyze_contract": {
+      if (!contractMatches(intent.domain, context.lastUserMessage) || !context.lastUserMessage.includes(intent.clauseExcerpt)) return null;
       const audit = analyzeContractClauses(intent.domain, intent.clauseExcerpt);
       const prefill = {
         domain: intent.domain,
@@ -463,10 +548,12 @@ function materializeIntent(
 
     case "check_deadline": {
       const meta = DEADLINE_META[intent.deadlineKind];
-      const targetDate = formatDeadlineDate(meta.days, intent.eventDateIso);
+      const targetDate = formatDeadlineDate(intent.deadlineKind, intent.eventDateIso);
+      if (!targetDate || !intent.eventDateIso || !context.lastUserMessage.includes(intent.eventDateIso) || !matchesDeadline(intent.deadlineKind, context.lastUserMessage)) return null;
       const prefill = {
+        targetDate: agentDeadlineDate(intent.deadlineKind, intent.eventDateIso)!.toISOString().slice(0, 10),
         kind: intent.deadlineKind,
-        days: meta.days,
+        ...(meta.days === 0 ? { years: 1 } : { days: meta.days }),
         ...(intent.eventDateIso ? { startDate: intent.eventDateIso } : {}),
       };
 
@@ -475,16 +562,16 @@ function materializeIntent(
         type: "check_deadline",
         badge: "TENGGAT HUKUM",
         title: meta.title,
-        summary: intent.note || meta.summary,
+        summary: [meta.summary, meta.basis].join(" "),
         metrics: [
           { label: "Estimasi Batas", value: targetDate },
           { label: "Dasar Hukum", value: meta.basis },
         ],
         primaryLabel: "Buka Kalkulator Tenggat",
-        webHref: `/tenggat${buildQueryString(prefill)}`,
+        webHref: "/tenggat",
         mobileRoute: "/perangkat/tenggat",
         prefill,
-        reminderDays: Math.min(meta.days, 30),
+
         reminderTitle: meta.title,
       };
     }
@@ -506,13 +593,13 @@ function materializeIntent(
         title: "Siapkan & Audit Alat Bukti Anda",
         summary:
           intent.focusNote ||
-          "Susun kronologi dan cek kekuatan bukti sesuai Pasal 184 KUHAP & UU ITE agar siap cetak A4.",
+          "Susun kronologi dan cek kekuatan bukti sesuai Pasal 235 UU 20/2025 (cek aturan peralihan) & UU ITE agar siap cetak A4.",
         metrics: items.slice(0, 2).map((item, idx) => ({
           label: `Prioritas Bukti ${idx + 1}`,
           value: item,
         })),
         primaryLabel: "Buka Matriks Bukti",
-        webHref: `/bukti${buildQueryString(prefill)}`,
+        webHref: "/bukti",
         mobileRoute: "/perangkat/bukti",
         prefill,
       };
@@ -554,6 +641,7 @@ function materializeIntent(
 
     case "open_case": {
       // Keamanan ketat: hanya izinkan membuka kasus milik user sendiri yang ada di konteks sesi
+      if (!hasSingleCaseCode(context.lastUserMessage, intent.caseCode)) return null;
       const owned = context.userCases?.find(
         (c) => c.caseCode.toUpperCase() === intent.caseCode.toUpperCase()
       );
@@ -609,14 +697,14 @@ Tambahkan blok berikut PERSIS di bagian PALING AKHIR balasan Anda HANYA JIKA war
 [[/HAKKU_ACTIONS]]
 
 Daftar aksi yang didukung (maksimal 2 aksi, HANYA bila diminta atau datanya lengkap):
-1. Hitung pesangon/PKWT (HANYA jika warga menyebut nominal gaji & masa kerja, atau meminta hitung):
+1. Hitung pesangon/PKWT (HANYA jika jenis kontrak, alasan PHK dan masa kerja jelas serta pengguna mengonfirmasi upah bulanan termasuk tunjangan tetap atau tanpa tunjangan):
    {"type":"calculate_severance","employmentType":"pkwtt"|"pkwt","terminationReason":"efficiency_loss"|"efficiency_prevent"|"violation_sp3"|"resignation"|"pkwt_end"|"pkwt_early_employer","monthlySalary":6000000,"yearsOfService":4,"monthsOfService":0}
 2. Siapkan draf surat resmi (HANYA bila warga meminta membuat surat/somasi/bipartit/pengaduan):
    {"type":"prepare_document","documentType":"bipartite_request"|"disnaker_tripartite"|"somasi_warning"|"bpsk_complaint"|"legal_aid_chronology","recipientName":"Nama pihak lawan jika disebut","summary":"Ringkasan singkat tujuan surat","claimAmount":"Nominal jika ada"}
 3. Audit cuplikan kontrak (HANYA bila warga menempelkan isi pasal kontrak):
    {"type":"analyze_contract","domain":"pkwt_labor"|"tenancy_lease"|"loan_service","clauseExcerpt":"Kutipan pasal dari pesan warga"}
 4. Cek tenggat/daluwarsa hukum (HANYA bila warga menanyakan batas waktu/daluwarsa):
-   {"type":"check_deadline","deadlineKind":"bipartite_30d"|"phk_lawsuit_1y"|"somasi_7d"|"somasi_14d"|"consumer_bpsk"|"police_report","note":"Alasan singkat"}
+   {"type":"check_deadline","deadlineKind":"bipartite_30d"|"phk_lawsuit_1y"|"somasi_7d"|"somasi_14d"|"consumer_bpsk"|"police_report","eventDateIso":"YYYY-MM-DD sesuai tanggal awal yang dikonfirmasi"}
 5. Siapkan matriks alat bukti (HANYA bila warga meminta audit/matriks bukti):
    {"type":"open_evidence","focusNote":"Fokus pembuktian","suggestedItems":["Bukti 1","Bukti 2"]}
 6. Cari LBH / instansi pengaduan resmi (HANYA bila warga meminta rekomendasi LBH/kontak instansi):

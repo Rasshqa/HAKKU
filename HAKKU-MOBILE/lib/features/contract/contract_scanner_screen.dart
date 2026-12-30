@@ -743,7 +743,7 @@ class _ContractScannerScreenState extends State<ContractScannerScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Kutipan Kalimat Kontrak:',
+                    'Cuplikan draf',
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
@@ -788,7 +788,7 @@ class _ContractScannerScreenState extends State<ContractScannerScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              finding.explanation,
+              'Interpretasi · ${finding.explanation}',
               style: const TextStyle(
                 fontSize: 12,
                 color: HakkuColors.textMain,

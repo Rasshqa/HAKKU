@@ -41,9 +41,9 @@ export function PrivacyConsentStep({ onConsentGiven }: PrivacyConsentStepProps) 
             Prinsip Perlindungan Privasi Anda
           </h3>
           <ul className="list-disc list-inside space-y-1 text-brand-text/80 text-xs">
-            <li>Data yang Anda masukkan digunakan semata-mata untuk menghasilkan panduan informasi hukum pada sesi ini.</li>
+            <li>Analisis daring dapat mengirim cerita dan konteks perkara ke penyedia AI. Hapus nama, alamat dan pengenal pribadi sebelum mengirim.</li>
             <li>HAKKU <strong>tidak pernah</strong> meminta kata sandi (password), PIN perbankan, nomor kartu kredit/debit, atau data sensitif yang tidak relevan.</li>
-            <li>Sesi demo ini menggunakan data lokal sementara dan tidak dibagikan ke pihak ketiga tanpa izin Anda.</li>
+            <li>Penyamaran otomatis bisa melewatkan data pribadi. Penyedia AI dapat menyimpan permintaan sesuai kebijakan layanan. Perkara yang Anda simpan dapat tersimpan di server HAKKU.</li>
           </ul>
         </div>
 

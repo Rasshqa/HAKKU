@@ -421,7 +421,7 @@ export function ContractScannerWorkspace() {
                   {/* Quoted Clause Excerpt */}
                   <div className="bg-gray-50 border border-brand-border rounded-lg p-3 space-y-1">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-brand-muted block">
-                      Kutipan Klausul dalam Draf:
+                      Cuplikan draf
                     </span>
                     <p className="text-xs font-mono text-brand-text italic leading-relaxed">
                       &ldquo;{item.clauseExcerpt}&rdquo;
@@ -432,10 +432,10 @@ export function ContractScannerWorkspace() {
                   <div className="space-y-1.5 text-xs">
                     <div className="flex items-center gap-1.5 text-brand-primary font-semibold">
                       <Scale className="w-3.5 h-3.5 shrink-0" />
-                      <span>Dasar Hukum: {item.legalBasis}</span>
+                      <span>Rujukan awal · {item.legalBasis}</span>
                     </div>
                     <p className="text-brand-muted leading-relaxed">
-                      {item.explanation}
+                      <strong>Interpretasi</strong> {item.explanation}
                     </p>
                   </div>
 

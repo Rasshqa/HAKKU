@@ -95,12 +95,18 @@ describe("Domain Engine: Story Analyzer (Universal Scenarios)", () => {
 });
 
 describe("Domain Engine: Verified Legal Corpus", () => {
-  it("seluruh korpus hukum harus memiliki status verified_current dan URL sah", () => {
+  it("setiap sumber memiliki tautan dan status peninjauan yang jujur", () => {
     const categories = Object.keys(VERIFIED_LEGAL_CORPUS) as (keyof typeof VERIFIED_LEGAL_CORPUS)[];
 
     categories.forEach((cat) => {
       const source = matchLegalSources(cat);
-      assert.equal(source.legalStatus, "verified_current");
+      if (source.legalStatus === "verified_current") {
+        assert.ok(source.verifiedAt && Date.parse(source.verifiedAt) <= Date.now());
+        assert.notEqual(new URL(source.sourceUrl).pathname, "/");
+      } else {
+        assert.equal(source.legalStatus, "needs_review");
+        assert.equal(source.verifiedAt, null);
+      }
       assert.ok(source.sourceUrl.startsWith("https://"));
       assert.ok(source.articles.length >= 1);
       assert.ok(source.actionOptions.length >= 1);
@@ -149,9 +155,11 @@ describe("Domain Engine: Fact Separation & Case Evaluation", () => {
 });
 
 describe("Domain Engine: Referral Directory", () => {
-  it("seluruh organisasi rujukan harus memiliki status verified dan URL resmi", () => {
+  it("status pemeriksaan kontak sesuai sumber dan tanggal", () => {
     VERIFIED_REFERRAL_SERVICES.forEach((org) => {
-      assert.equal(org.verificationStatus, "verified");
+      assert.equal(org.verificationStatus === "verified", Boolean(org.verifiedAt));
+      if (org.id === "ref_kemnaker_disnaker") assert.ok(org.phone?.includes("021-1500630"));
+      if (org.id === "ref_sapa_129") assert.ok(org.website.includes("laporsapa129"));
       assert.ok(org.website.startsWith("https://"));
       assert.ok(org.feePolicy.length > 0);
     });

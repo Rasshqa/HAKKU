@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import '../services/notification_service.dart';
 
 /// Model kasus tersimpan secara lokal (Hive terenkripsi AES-256)
 class LocalCaseRecord {
@@ -91,7 +92,7 @@ class LocalCaseRecord {
 }
 
 /// Wrapper Hive terenkripsi AES-256 dengan kunci di Android Keystore / iOS Keychain
-/// Mematuhi UU Pelindungan Data Pribadi (UU PDP No. 27 Tahun 2022)
+/// Batas akun diterapkan di penyimpanan lokal dan saat sinkronisasi.
 class LocalStorage {
   static const String _casesBoxName = 'hakku_cases_enc';
   static const String _settingsBoxName = 'hakku_settings_enc';
@@ -121,66 +122,116 @@ class LocalStorage {
     casesRevision.value++;
   }
 
-  static Future<Uint8List?> _loadOrCreateEncryptionKey() async {
-    try {
-      final existing = await _secureStorage.read(key: _encryptionKeyName);
-      if (existing != null && existing.isNotEmpty) {
-        return base64Url.decode(existing);
-      }
-      final newKey = Hive.generateSecureKey();
-      await _secureStorage.write(
-        key: _encryptionKeyName,
-        value: base64UrlEncode(newKey),
-      );
-      return Uint8List.fromList(newKey);
-    } catch (_) {
-      // Fallback for headless unit tests where platform channels are unavailable
-      return null;
+  // Invalidate delayed responses on logout or account switch.
+  static int _sessionRevision = 0;
+  static int get sessionRevision => _sessionRevision;
+
+  static Future<Uint8List> _loadOrCreateEncryptionKey() async {
+    final existing = await _secureStorage.read(key: _encryptionKeyName);
+    if (existing != null && existing.isNotEmpty) {
+      final bytes = base64Url.decode(existing);
+      if (bytes.length != 32) throw StateError('Invalid local storage key');
+      return bytes;
+    }
+    if (await Hive.boxExists(_casesBoxName) ||
+        await Hive.boxExists(_settingsBoxName)) {
+      throw StateError('Existing archive key unavailable');
+    }
+    final bytes = Uint8List.fromList(Hive.generateSecureKey());
+    await _secureStorage.write(
+        key: _encryptionKeyName, value: base64UrlEncode(bytes));
+    return bytes;
+  }
+
+  static Future<void> init() async {
+    await Hive.initFlutter();
+    await openEncryptedBoxes();
+  }
+
+  @visibleForTesting
+  static Future<void> openEncryptedBoxes() async {
+    final key = await _loadOrCreateEncryptionKey();
+    _casesBox = await Hive.openBox(_casesBoxName,
+        encryptionCipher: HiveAesCipher(key), crashRecovery: false);
+    _settingsBox = await Hive.openBox(_settingsBoxName,
+        encryptionCipher: HiveAesCipher(key), crashRecovery: false);
+    _cachedApiKey = null;
+    _cachedGoogleIdToken = null;
+    if (!isLoggedIn()) return;
+    // Legacy records without an owner stay isolated until an explicit recovery.
+    final email = getUserEmail();
+    if (email == null || email.isEmpty) {
+      await logout();
+      return;
+    }
+    await _ensureAccount(email);
+    _cachedApiKey = _settingsBox?.get(_scoped('gemini_api_key')) as String?;
+    if (_settingsBox?.get('has_cloud_session') == true) {
+      _cachedGoogleIdToken =
+          await _secureStorage.read(key: _googleIdTokenStorage);
     }
   }
 
-  /// Inisialisasi Hive terenkripsi — panggil di main()
-  static Future<void> init() async {
-    await Hive.initFlutter();
-    final keyBytes = await _loadOrCreateEncryptionKey();
-    final cipher = keyBytes != null ? HiveAesCipher(keyBytes) : null;
+  // Owner mappings live inside the encrypted settings box. Hive keys use opaque IDs.
+  static String _scoped(String field) {
+    final email = getUserEmail()?.trim().toLowerCase();
+    if (!isLoggedIn() || email == null || email.isEmpty) {
+      return 'signed_out:$field';
+    }
+    final profiles = _settingsBox?.get('profiles') as Map?;
+    final id = profiles?[email] as String?;
+    if (id == null) return 'locked:$field';
+    return '$id:$field';
+  }
 
-    _casesBox = await Hive.openBox(_casesBoxName, encryptionCipher: cipher);
-    _settingsBox =
-        await Hive.openBox(_settingsBoxName, encryptionCipher: cipher);
-
-    try {
-      _cachedApiKey = await _secureStorage.read(key: _geminiApiKeyStorage);
-      _cachedGoogleIdToken =
-          await _secureStorage.read(key: _googleIdTokenStorage);
-    } catch (_) {
-      _cachedApiKey = _settingsBox?.get('gemini_api_key') as String?;
+  static Future<void> _ensureAccount(String email) async {
+    final settings = _settingsBox;
+    if (settings == null) return;
+    final owner = email.trim().toLowerCase();
+    final profiles =
+        Map<String, String>.from(settings.get('profiles') as Map? ?? {});
+    if (!profiles.containsKey(owner)) {
+      profiles[owner] =
+          base64UrlEncode(Hive.generateSecureKey()).substring(0, 22);
+      await settings.put('profiles', profiles);
     }
   }
 
   // ── Cases ──────────────────────────────────────────────────────────
 
   static Future<void> saveCase(LocalCaseRecord record) async {
-    await _casesBox?.put(record.caseCode, record.toMap());
+    if (!isLoggedIn()) throw StateError('Local session required');
+    await _casesBox!.put(_scoped(record.caseCode), record.toMap());
     _notifyCasesChanged();
   }
 
   static List<LocalCaseRecord> getAllCases() {
     if (_casesBox == null) return [];
-    return _casesBox!.values
+    if (!isLoggedIn()) return [];
+    final prefix = _scoped('');
+    return _casesBox!.keys
+        .where((key) => key is String && key.startsWith(prefix))
+        .map((key) => _casesBox!.get(key))
         .map((v) => LocalCaseRecord.fromMap(v as Map<dynamic, dynamic>))
         .toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   }
 
+  static Future<void> applyConfirmedStatus(String code, String status, int revision) async {
+    if (revision != sessionRevision) return;
+    final record = getCase(code);
+    if (record != null) await saveCase(record.copyWith(status: status));
+  }
+
   static LocalCaseRecord? getCase(String caseCode) {
-    final v = _casesBox?.get(caseCode);
+    if (!isLoggedIn()) return null;
+    final v = _casesBox?.get(_scoped(caseCode));
     if (v == null) return null;
     return LocalCaseRecord.fromMap(v as Map<dynamic, dynamic>);
   }
 
   static Future<void> deleteCase(String caseCode) async {
-    await _casesBox?.delete(caseCode);
+    await _casesBox?.delete(_scoped(caseCode));
     _notifyCasesChanged();
   }
 
@@ -191,7 +242,8 @@ class LocalStorage {
     required int step,
     required Map<String, String?> clarifications,
   }) async {
-    await _settingsBox?.put('intake_draft', {
+    if (!isLoggedIn()) return;
+    await _settingsBox?.put(_scoped('intake_draft'), {
       'story': story,
       'step': step,
       'clarifications': clarifications,
@@ -200,7 +252,8 @@ class LocalStorage {
   }
 
   static Map<String, dynamic>? getIntakeDraft() {
-    final raw = _settingsBox?.get('intake_draft');
+    if (!isLoggedIn()) return null;
+    final raw = _settingsBox?.get(_scoped('intake_draft'));
     if (raw is Map) {
       return Map<String, dynamic>.from(raw);
     }
@@ -208,7 +261,7 @@ class LocalStorage {
   }
 
   static Future<void> clearIntakeDraft() async {
-    await _settingsBox?.delete('intake_draft');
+    await _settingsBox?.delete(_scoped('intake_draft'));
   }
 
   // ── Persetujuan Kebijakan Privasi & Ketentuan Layanan (UU PDP) ────
@@ -235,22 +288,27 @@ class LocalStorage {
 
   // ── Right to Erasure (UU PDP No. 27/2022) ─────────────────────────
 
-  static Future<void> eraseAllData() async {
+  static Future<void> eraseAllData() => _changeSession(_eraseAllData);
+
+  static Future<void> _eraseAllData() async {
+    _sessionRevision++;
+    _cachedApiKey = null;
+    _cachedGoogleIdToken = null;
     await _casesBox?.clear();
     await _settingsBox?.clear();
-    _cachedApiKey = null;
-    try {
-      await _secureStorage.delete(key: _geminiApiKeyStorage);
-    } catch (_) {
-      // Ignore in test environments
-    }
     _notifyCasesChanged();
+    await Future.wait([
+      LegalNotificationService.clearNotifications(),
+      _secureStorage.delete(key: _geminiApiKeyStorage),
+      _secureStorage.delete(key: _googleIdTokenStorage),
+    ]);
   }
 
   // ── Settings ────────────────────────────────────────────────────────
 
   static bool getBiometricEnabled() {
-    return _settingsBox?.get('biometric_enabled', defaultValue: false) as bool? ??
+    return _settingsBox?.get('biometric_enabled', defaultValue: false)
+            as bool? ??
         false;
   }
 
@@ -275,18 +333,46 @@ class LocalStorage {
         false;
   }
 
+  // Serialize secure storage and Hive updates, including retries after failures.
+  static Future<void> _sessionWrites = Future.value();
+  static Future<void> _changeSession(Future<void> Function() change) {
+    final result = _sessionWrites.then((_) => change());
+    _sessionWrites = result.catchError((Object _) {});
+    return result;
+  }
+
   static Future<void> setLoggedIn(
     bool value, {
     String? email,
     String? displayName,
     String? photoUrl,
+    String? googleIdToken,
   }) async {
-    await _settingsBox?.put('is_logged_in', value);
-    if (email != null) await _settingsBox?.put('user_email', email);
-    if (displayName != null) {
-      await _settingsBox?.put('user_display_name', displayName);
+    if (!value) return logout();
+    final owner = email?.trim();
+    if (owner == null || owner.isEmpty) {
+      throw ArgumentError('Account required');
     }
-    if (photoUrl != null) await _settingsBox?.put('user_photo_url', photoUrl);
+    final token = googleIdToken?.trim();
+    return _changeSession(() async {
+      // A crash during sign-in must leave the previous profile signed out.
+      await _logout();
+      await _ensureAccount(owner);
+      final cloud = token != null && token.isNotEmpty;
+      if (cloud) {
+        await _secureStorage.write(key: _googleIdTokenStorage, value: token);
+      }
+      await _settingsBox!.putAll({
+        'has_cloud_session': cloud,
+        'user_email': owner,
+        'user_display_name': displayName,
+        'user_photo_url': photoUrl,
+        'is_logged_in': true,
+      });
+      _cachedGoogleIdToken = cloud ? token : null;
+      _cachedApiKey = _settingsBox?.get(_scoped('gemini_api_key')) as String?;
+      _notifyCasesChanged();
+    });
   }
 
   static String? getUserEmail() {
@@ -297,36 +383,31 @@ class LocalStorage {
     return _settingsBox?.get('user_display_name') as String?;
   }
 
-  static String? getGoogleIdToken() => _cachedGoogleIdToken;
+  static String? getGoogleIdToken() =>
+      isLoggedIn() ? _cachedGoogleIdToken : null;
 
-  static Future<void> setGoogleIdToken(String? token) async {
-    final cleaned = token?.trim();
-    if (cleaned == null || cleaned.isEmpty) {
-      _cachedGoogleIdToken = null;
-      try {
-        await _secureStorage.delete(key: _googleIdTokenStorage);
-      } catch (_) {}
-    } else {
-      _cachedGoogleIdToken = cleaned;
-      try {
-        await _secureStorage.write(key: _googleIdTokenStorage, value: cleaned);
-      } catch (_) {}
-    }
-  }
+  static Future<void> logout() => _changeSession(_logout);
 
-  static Future<void> logout() async {
-    await _settingsBox?.put('is_logged_in', false);
-    await _settingsBox?.delete('user_email');
-    await _settingsBox?.delete('user_display_name');
-    await _settingsBox?.delete('user_photo_url');
-    await setGoogleIdToken(null);
+  static Future<void> _logout() async {
+    _sessionRevision++;
+    _cachedGoogleIdToken = null;
+    _cachedApiKey = null;
+    await _settingsBox
+        ?.putAll({'is_logged_in': false, 'has_cloud_session': false});
+    await _settingsBox
+        ?.deleteAll(['user_email', 'user_display_name', 'user_photo_url']);
+    _notifyCasesChanged();
+    await Future.wait([
+      _secureStorage.delete(key: _googleIdTokenStorage),
+      LegalNotificationService.clearNotifications()
+    ]);
   }
 
   // ── AI LLM Configuration ──────────────────────────────────────────
 
   static String getLlmModel() {
-    final stored = _settingsBox?.get('llm_model', defaultValue: 'gemini-2.5-flash')
-            as String? ??
+    final stored = _settingsBox?.get(_scoped('llm_model'),
+            defaultValue: 'gemini-2.5-flash') as String? ??
         'gemini-2.5-flash';
     if (stored == 'gemini-3.8-flash' || stored.trim().isEmpty) {
       return 'gemini-2.5-flash';
@@ -335,7 +416,7 @@ class LocalStorage {
   }
 
   static Future<void> setLlmModel(String model) async {
-    await _settingsBox?.put('llm_model', model);
+    await _settingsBox?.put(_scoped('llm_model'), model);
   }
 
   static String? getGeminiApiKey() {
@@ -343,27 +424,23 @@ class LocalStorage {
   }
 
   static Future<void> setGeminiApiKey(String? key) async {
+    if (!isLoggedIn()) return;
     final cleaned = key?.trim();
-    if (cleaned == null || cleaned.isEmpty) {
-      _cachedApiKey = null;
-      try {
-        await _secureStorage.delete(key: _geminiApiKeyStorage);
-      } catch (_) {}
-      await _settingsBox?.delete('gemini_api_key');
+    final value = cleaned == null || cleaned.isEmpty ? null : cleaned;
+    final revision = sessionRevision;
+    if (value == null) {
+      await _settingsBox?.delete(_scoped('gemini_api_key'));
     } else {
-      _cachedApiKey = cleaned;
-      try {
-        await _secureStorage.write(key: _geminiApiKeyStorage, value: cleaned);
-      } catch (_) {
-        await _settingsBox?.put('gemini_api_key', cleaned);
-      }
+      await _settingsBox?.put(_scoped('gemini_api_key'), value);
     }
+    if (revision == sessionRevision) _cachedApiKey = value;
   }
 
   // ── Saved Consultation Sessions (Terenkripsi AES-256) ──────────────
 
   static List<Map<String, dynamic>> getSavedConsultations() {
-    final raw = _settingsBox?.get('saved_consultations') as String?;
+    if (!isLoggedIn()) return [];
+    final raw = _settingsBox?.get(_scoped('saved_consultations')) as String?;
     if (raw == null || raw.isEmpty) return [];
     try {
       final decoded = jsonDecode(raw) as List<dynamic>;
@@ -378,16 +455,18 @@ class LocalStorage {
 
   static Future<void> saveConsultationSession(
       Map<String, dynamic> session) async {
+    if (!isLoggedIn()) return;
     final list = getSavedConsultations();
     final id = session['id'] as String? ?? '';
     list.removeWhere((item) => item['id'] == id);
     list.insert(0, session);
-    await _settingsBox?.put('saved_consultations', jsonEncode(list));
+    await _settingsBox?.put(_scoped('saved_consultations'), jsonEncode(list));
   }
 
   static Future<void> deleteConsultationSession(String id) async {
+    if (!isLoggedIn()) return;
     final list = getSavedConsultations();
     list.removeWhere((item) => item['id'] == id);
-    await _settingsBox?.put('saved_consultations', jsonEncode(list));
+    await _settingsBox?.put(_scoped('saved_consultations'), jsonEncode(list));
   }
 }

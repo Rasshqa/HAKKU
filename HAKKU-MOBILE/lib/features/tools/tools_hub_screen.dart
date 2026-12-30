@@ -45,8 +45,8 @@ class ToolsHubScreen extends StatelessWidget {
               icon: Icons.checklist_outlined,
               title: 'Audit Matriks Bukti',
               subtitle:
-                  'Nilai kesiapan berkas perkara Anda berdasarkan Pasal 184 KUHAP & UU ITE No. 1/2024',
-              tag: 'KUHAP 184',
+                  'Nilai kesiapan berkas perkara Anda berdasarkan Pasal 235 UU 20/2025 (cek aturan peralihan) & UU ITE No. 1/2024',
+              tag: 'KUHAP',
               color: HakkuColors.success,
               route: '/perangkat/bukti',
             ).animate().fadeIn(duration: 300.ms, delay: 100.ms),
@@ -217,7 +217,7 @@ class _LegalCorpusSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Sumber Hukum Terverifikasi',
+        Text('Rujukan hukum untuk diperiksa',
             style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 4),
         Text(

@@ -33,7 +33,7 @@ export default function SplashPage() {
           </div>
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2.5">
             <ShieldCheck className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" />
-            <span>Privasi dijaga dengan penyamaran data pribadi otomatis sesuai UU PDP.</span>
+            <span>Hapus data pribadi sebelum mengirim cerita ke layanan AI.</span>
           </div>
         </div>
 

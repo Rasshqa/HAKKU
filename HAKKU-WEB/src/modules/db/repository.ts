@@ -89,10 +89,10 @@ function buildDefaultSeedCase(): SavedCaseDetails {
     evaluation: {
       id: "seed-eval-1",
       caseId: id,
-      legalSourceId: "src-labor-pp35-2021",
+      legalSourceId: "pp35-2021",
       legalSourceTitle:
         "PP No. 35 Tahun 2021 tentang PKWT, Alih Daya, Waktu Kerja & PHK jo. UU No. 2 Tahun 2004",
-      legalSourceUrl: "https://jdih.kemnaker.go.id",
+      legalSourceUrl: "https://jdih.kemnaker.go.id/asset/data_puu/PP352021.pdf",
       articlesCited: [
         {
           articleLabel: "Pasal 15 & Pasal 16 PP No. 35 Tahun 2021",
@@ -166,13 +166,15 @@ function buildDefaultSeedCase(): SavedCaseDetails {
 export class InMemoryCaseRepository implements CaseRepository {
   private cases = new Map<string, SavedCaseDetails>();
 
-  constructor() {
+  constructor(private readonly owner?: string) {
+    if (owner !== undefined) return;
     const seed = buildDefaultSeedCase();
     this.cases.set(seed.caseRecord.id, seed);
     this.cases.set(seed.caseRecord.caseCode, seed);
   }
 
   async createCase(input: CreateCaseInput): Promise<SavedCaseDetails> {
+    if (this.owner && input.userId !== this.owner) throw new Error("Invalid case owner");
     const id = crypto.randomUUID();
     const caseCode = generateCaseCode();
     const now = new Date().toISOString();
@@ -368,6 +370,10 @@ interface PostgresChecklistRow {
 }
 
 export class PostgresCaseRepository implements CaseRepository {
+  constructor(private readonly owner: string, private readonly transaction?: import("pg").PoolClient) {
+    if (!owner?.trim()) throw new Error("Missing case owner");
+  }
+
   async createCase(input: CreateCaseInput): Promise<SavedCaseDetails> {
     const pool = getDatabasePool();
     if (!pool) {
@@ -375,9 +381,10 @@ export class PostgresCaseRepository implements CaseRepository {
     }
     const schema = await getCaseSchema(pool);
 
-    const client = await pool.connect();
+    if (input.userId !== this.owner) throw new Error("Invalid case owner");
+    const client = this.transaction ?? await pool.connect();
     try {
-      await client.query("BEGIN");
+      if (!this.transaction) await client.query("BEGIN");
 
       const caseId = crypto.randomUUID();
       const caseCode = generateCaseCode();
@@ -496,7 +503,7 @@ export class PostgresCaseRepository implements CaseRepository {
         ]
       );
 
-      await client.query("COMMIT");
+      if (!this.transaction) await client.query("COMMIT");
 
       const referrals = getReferralsByCategory(
         input.factSummary.category as CaseCategory
@@ -539,10 +546,10 @@ export class PostgresCaseRepository implements CaseRepository {
         referrals,
       };
     } catch (err) {
-      await client.query("ROLLBACK");
+      if (!this.transaction) await client.query("ROLLBACK");
       throw err;
     } finally {
-      client.release();
+      if (!this.transaction) client.release();
     }
   }
 
@@ -593,11 +600,11 @@ export class PostgresCaseRepository implements CaseRepository {
       FROM ${schema}.cases c
       INNER JOIN ${schema}.case_intakes ci ON ci.case_id = c.id
       INNER JOIN ${schema}.case_evaluations ce ON ce.case_id = c.id
-      WHERE ${whereClause}
+      WHERE ${whereClause} AND c.user_id = $2
       LIMIT 1
     `;
 
-    const res = await pool.query<PostgresJoinedCaseRow>(joinQuery, params);
+    const res = await pool.query<PostgresJoinedCaseRow>(joinQuery, [...params, this.owner]);
     if (res.rows.length === 0) return null;
 
     const row = res.rows[0];
@@ -686,8 +693,8 @@ export class PostgresCaseRepository implements CaseRepository {
        FROM ${schema}.cases c
        WHERE cc.case_id = c.id
          AND ${matchClause}
-         AND cc.item_key = $3`,
-      [isCompleted, value, itemKey]
+         AND cc.item_key = $3 AND c.user_id = $4`,
+      [isCompleted, value, itemKey, this.owner]
     );
 
     return (updateRes.rowCount ?? 0) > 0;
@@ -701,22 +708,22 @@ export class PostgresCaseRepository implements CaseRepository {
     if (!pool) return null;
     const schema = await getCaseSchema(pool);
 
-    const client = await pool.connect();
+    const client = this.transaction ?? await pool.connect();
     try {
-      await client.query("BEGIN");
+      if (!this.transaction) await client.query("BEGIN");
       const { isUuid, value } = PostgresCaseRepository.resolveIdentifier(caseIdOrCode);
       const matchClause = isUuid ? "id = $2::uuid" : "case_code = $2";
 
       const res = await client.query<PostgresJoinedCaseRow>(
         `UPDATE ${schema}.cases
          SET status = $1, updated_at = NOW()
-         WHERE ${matchClause}
+         WHERE ${matchClause} AND user_id = $3
          RETURNING id, case_code, user_id, title, category, category_label, urgency_level, status, created_at, updated_at`,
-        [status, value]
+        [status, value, this.owner]
       );
 
       if (res.rows.length === 0) {
-        await client.query("ROLLBACK");
+        if (!this.transaction) await client.query("ROLLBACK");
         return null;
       }
 
@@ -731,7 +738,7 @@ export class PostgresCaseRepository implements CaseRepository {
           JSON.stringify({ status }),
         ]
       );
-      await client.query("COMMIT");
+      if (!this.transaction) await client.query("COMMIT");
 
       return {
         id: row.id,
@@ -746,10 +753,10 @@ export class PostgresCaseRepository implements CaseRepository {
         updatedAt: row.updated_at,
       };
     } catch (err) {
-      await client.query("ROLLBACK");
+      if (!this.transaction) await client.query("ROLLBACK");
       throw err;
     } finally {
-      client.release();
+      if (!this.transaction) client.release();
     }
   }
 
@@ -775,14 +782,8 @@ export class PostgresCaseRepository implements CaseRepository {
       conditions.push(`category = $${values.length}`);
     }
 
-    if (filter.userId !== undefined) {
-      if (filter.userId === null) {
-        conditions.push(`user_id IS NULL`);
-      } else {
-        values.push(filter.userId);
-        conditions.push(`user_id = $${values.length}`);
-      }
-    }
+    values.push(this.owner);
+    conditions.push(`user_id = $${values.length}`);
 
     if (filter.search && filter.search.trim()) {
       values.push(`%${filter.search.trim()}%`);
@@ -826,8 +827,8 @@ export class PostgresCaseRepository implements CaseRepository {
     const matchClause = isUuid ? "id = $1::uuid" : "case_code = $1";
 
     const delRes = await pool.query(
-      `DELETE FROM ${schema}.cases WHERE ${matchClause}`,
-      [value]
+      `DELETE FROM ${schema}.cases WHERE ${matchClause} AND user_id = $2`,
+      [value, this.owner]
     );
 
     return (delRes.rowCount ?? 0) > 0;
@@ -835,20 +836,19 @@ export class PostgresCaseRepository implements CaseRepository {
 }
 
 const globalForCaseRepo = globalThis as unknown as {
-  __hakkuCaseRepo?: CaseRepository | null;
+  __hakkuOwnerRepos?: Map<string, InMemoryCaseRepository>;
 };
 
-export function getCaseRepository(): CaseRepository {
-  if (globalForCaseRepo.__hakkuCaseRepo) {
-    return globalForCaseRepo.__hakkuCaseRepo;
-  }
+export function getCaseRepository(owner: string): CaseRepository {
+  if (!owner?.trim()) throw new Error("Missing case owner");
+  if (getDatabasePool()) return new PostgresCaseRepository(owner);
+  if (process.env.NODE_ENV === "production") throw new Error("Database unavailable");
 
-  const pool = getDatabasePool();
-  const repo = pool ? new PostgresCaseRepository() : new InMemoryCaseRepository();
-  globalForCaseRepo.__hakkuCaseRepo = repo;
-  return repo;
+  const stores = globalForCaseRepo.__hakkuOwnerRepos ??= new Map();
+  if (!stores.has(owner)) stores.set(owner, new InMemoryCaseRepository(owner));
+  return stores.get(owner)!;
 }
 
 export function resetCaseRepository(): void {
-  globalForCaseRepo.__hakkuCaseRepo = null;
+  globalForCaseRepo.__hakkuOwnerRepos?.clear();
 }

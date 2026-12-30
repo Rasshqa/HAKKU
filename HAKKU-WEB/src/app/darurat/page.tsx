@@ -5,14 +5,15 @@ import { AlertTriangle, PhoneCall, ShieldAlert, ExternalLink, ArrowLeft } from "
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 
 export const metadata: Metadata = {
-  title: "Jalur Bantuan Darurat 24 Jam | HAKKU",
+  title: "Bantuan darurat dan pengaduan | HAKKU",
   description:
-    "Nomor kontak darurat resmi Kepolisian RI (110), SAPA 129, LPSK, KPAI, YLBHI, dan Satgas PASTI OJK untuk kondisi ancaman keselamatan fisik.",
+    "Akses telepon polisi 110, SAPA 129 dan kontak pengaduan sesuai kebutuhan Anda.",
 };
 
 const EMERGENCY_HOTLINES = [
   {
     name: "Kepolisian Republik Indonesia (Darurat)",
+    source: "https://www.polri.go.id/kontak/call-center-110",
     number: "110",
     href: "tel:110",
     badge: "24 Jam • Gratis",
@@ -21,6 +22,7 @@ const EMERGENCY_HOTLINES = [
   },
   {
     name: "Layanan SAPA 129 (KemenPPPA)",
+    source: "https://laporsapa129.kemenpppa.go.id",
     number: "129",
     href: "tel:129",
     badge: "Perempuan & Anak",
@@ -29,14 +31,16 @@ const EMERGENCY_HOTLINES = [
   },
   {
     name: "LPSK (Perlindungan Saksi & Korban)",
-    number: "1500-148",
-    href: "tel:1500148",
-    badge: "Perlindungan Fisik",
+    source: "https://e-ppid.lpsk.go.id/fasilitas-layanan-informasi",
+    number: "150-148",
+    href: "tel:150148",
+    badge: "Informasi LPSK",
     description:
       "Permohonan perlindungan fisik, medis, psikologis, dan hukum bagi saksi atau korban tindak pidana.",
   },
   {
     name: "Satgas PASTI OJK (Pinjol Ilegal & Penipuan)",
+    source: "https://ojk.go.id/id/berita-dan-kegiatan/publikasi/Pages/Jadwal-Operasional-Kontak-157.aspx",
     number: "157",
     href: "tel:157",
     badge: "Keuangan & Pinjol",
@@ -45,6 +49,7 @@ const EMERGENCY_HOTLINES = [
   },
   {
     name: "Ombudsman RI (Maladministrasi Layanan)",
+    source: "https://ombudsman.go.id",
     number: "137",
     href: "tel:137",
     badge: "Pelayanan Publik",
@@ -60,7 +65,7 @@ export default function DaruratPage() {
         <Breadcrumbs
           items={[
             { label: "Beranda", href: "/" },
-            { label: "Jalur Darurat 24 Jam" },
+            { label: "Bantuan darurat" },
           ]}
         />
 
@@ -70,10 +75,11 @@ export default function DaruratPage() {
             <h1>Jalur Bantuan Darurat Keselamatan Jiwa</h1>
           </div>
           <p className="text-sm text-slate-800 leading-relaxed">
-            Jika Anda atau keluarga sedang berada dalam bahaya fisik, penculikan, penyekapan, atau kekerasan langsung, <strong>segera hubungi layanan darurat resmi di bawah ini</strong> dan cari tempat aman terdekat.
+            Jika Anda atau keluarga sedang berada dalam bahaya fisik, penculikan, penyekapan, atau kekerasan langsung, <strong>hubungi polisi di 110 dari tempat aman</strong>. Jika menelepon berisiko, minta orang tepercaya mencari bantuan.
           </p>
         </div>
 
+        <p className="text-sm text-slate-700">Tombol membuka aplikasi telepon. Anda yang memulai panggilan. Jam layanan pengaduan berbeda-beda. Nomor diperiksa dari publikasi instansi pada Desember 2026.</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {EMERGENCY_HOTLINES.map((item) => (
             <div
@@ -90,6 +96,7 @@ export default function DaruratPage() {
                   </span>
                 </div>
                 <h2 className="text-base font-bold text-slate-900">{item.name}</h2>
+                <a href={item.source} rel="noreferrer" target="_blank" className="inline-flex underline text-sm text-brand-primary py-2">Periksa informasi {item.number}</a>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   {item.description}
                 </p>
@@ -99,7 +106,7 @@ export default function DaruratPage() {
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#B3261E] text-white text-sm font-bold hover:bg-[#8E1D17] transition-colors"
               >
                 <PhoneCall className="w-4 h-4" />
-                <span>Hubungi {item.number}</span>
+                <span>Buka telepon · {item.number}</span>
               </a>
             </div>
           ))}
@@ -112,7 +119,7 @@ export default function DaruratPage() {
               <span>Butuh Pendampingan Pengacara Gratis (LBH)?</span>
             </h2>
             <p className="text-xs text-slate-600">
-              Akses jaringan YLBHI, Posbankum Pengadilan, dan lembaga bantuan hukum terverifikasi di seluruh Indonesia.
+              Akses jaringan YLBHI, Posbankum Pengadilan, dan lembaga bantuan hukum di seluruh Indonesia.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

@@ -21,6 +21,8 @@ import type {
   AgentPlan,
 } from "@/modules/ai/agent-orchestrator";
 
+import { matchesReceipt } from "@/modules/ai/receipt";
+
 interface AgentWorkflowPanelProps {
   plan?: AgentPlan;
   approvalGates?: AgentApprovalGate[];
@@ -68,6 +70,10 @@ export function AgentWorkflowPanel({
     }
   );
 
+  const remaining = (approvalGates ?? []).filter(gate =>
+    !["approved", "rejected"].includes(gateStates[gate.id]?.status ?? gate.status)
+  ).length;
+  const approved = (approvalGates ?? []).filter(gate => gateStates[gate.id]?.status === "approved").length;
   const hasRealToolSteps = Boolean(
     plan &&
       plan.steps.some((step) => step.toolName !== "legal_intake_analyzer")
@@ -85,6 +91,7 @@ export function AgentWorkflowPanel({
       [gate.id]: { ...prev[gate.id], status: "executing" },
     }));
 
+    let confirmed = false;
     try {
       const res = await fetch("/api/agent/execute", {
         method: "POST",
@@ -92,13 +99,11 @@ export function AgentWorkflowPanel({
         body: JSON.stringify({
           gateId: gate.id,
           decision,
-          toolName: gate.toolName,
-          payload: gate.payload,
         }),
       });
 
       const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.success) {
+      if (!res.ok || !json?.success || !matchesReceipt(gate, decision, json.data)) {
         setGateStates((prev) => ({
           ...prev,
           [gate.id]: {
@@ -109,6 +114,7 @@ export function AgentWorkflowPanel({
         return;
       }
 
+      confirmed = true;
       const data = json.data as {
         status: "approved" | "rejected";
         message: string;
@@ -118,7 +124,7 @@ export function AgentWorkflowPanel({
       const resultWebHref =
         typeof data.result?.webHref === "string"
           ? data.result.webHref
-          : gate.webHref;
+          : undefined;
       const caseCode =
         typeof data.result?.caseCode === "string"
           ? data.result.caseCode
@@ -174,15 +180,18 @@ export function AgentWorkflowPanel({
       setGateStates((prev) => ({
         ...prev,
         [gate.id]: {
-          status: "error",
-          message: "Koneksi terputus saat memproses persetujuan.",
+          ...prev[gate.id],
+          status: confirmed ? (decision === "approve" ? "approved" : "rejected") : "error",
+          message: confirmed
+            ? "Keputusan tercatat. Langkah di perangkat gagal. Periksa hasil di akun Anda."
+            : "Koneksi terputus saat memproses persetujuan.",
         },
       }));
     }
   };
 
   return (
-    <div className="mt-3 space-y-2.5 w-full min-w-0">
+    <div className="mt-3 space-y-2.5 w-full min-w-0" aria-live="polite">
       {/* 1. Ringkasan Rencana Kerja Agen (Collapsible agar layar tetap bersih) */}
       {hasPlan && plan && (
         <div className="rounded-xl border border-slate-200 bg-slate-50/80 overflow-hidden">
@@ -194,9 +203,9 @@ export function AgentWorkflowPanel({
             <div className="flex items-center gap-2 min-w-0">
               <Cpu className="w-4 h-4 text-[#1B365D] shrink-0" />
               <span className="text-xs font-bold text-slate-800 truncate">
-                Alur Agen: {plan.completedSteps} selesai
-                {plan.pendingApprovalCount > 0
-                  ? ` · ${plan.pendingApprovalCount} butuh persetujuan`
+                Alur Agen: {plan.completedSteps} selesai{approved > 0 ? ` · ${approved} disetujui` : ""}
+                {remaining > 0
+                  ? ` · ${remaining} butuh persetujuan`
                   : ""}
               </span>
             </div>
@@ -225,7 +234,7 @@ export function AgentWorkflowPanel({
                   step.status === "executed" ||
                   runtimeStatus === "approved";
                 const isRejected =
-                  step.status === "rejected" || runtimeStatus === "rejected";
+                  step.status === "rejected" || step.status === "failed" || runtimeStatus === "rejected";
 
                 return (
                   <div
@@ -259,7 +268,10 @@ export function AgentWorkflowPanel({
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-600 mt-0.5 break-words">
-                        {step.outputSummary}
+                        {step.status === "failed" ? "Gagal. " + step.outputSummary :
+                          matchingGate && runtimeStatus !== "pending" && runtimeStatus
+                          ? gateStates[matchingGate.id].message || "Keputusan sedang dikirim."
+                          : step.outputSummary}
                       </p>
                     </div>
                   </div>

@@ -11,13 +11,12 @@ import {
   callOpenAICompatibleChat,
   extractJsonFromLlmOutput,
 } from "../ai/openai-compatible";
-import { scrubPiiForLlm, wrapUserInputForPrompt } from "../ai/privacy";
+import { hasGeneratedCitation, scrubPiiForLlm, wrapUserInputForPrompt } from "../ai/privacy";
 
 const AiContractFindingSchema = z.object({
   title: z.string().min(3).max(160),
   clauseExcerpt: z.string().min(3).max(400),
   severity: z.enum(["high_risk", "warning", "safe"]),
-  legalBasis: z.string().min(3).max(200),
   explanation: z.string().min(10).max(800),
   recommendedRevision: z.string().min(5).max(800),
 });
@@ -52,7 +51,7 @@ const CONTRACT_AI_SYSTEM_PROMPT = `Anda adalah auditor kontrak hukum Indonesia t
 Tugas Anda: membaca teks perjanjian yang dikirim warga dan menemukan klausul-klausul merugikan, tidak sah secara hukum Indonesia, ambigu, atau menjebak — termasuk yang ditulis dengan bahasa halus/terselubung.
 
 ATURAN KETAT:
-1. Gunakan hanya hukum positif Indonesia yang sah dan masih berlaku. Dilarang mengarang nomor pasal fiktif.
+1. Salin cuplikan persis dari kontrak. Berikan interpretasi dan usulan negosiasi tanpa menyebut dasar hukum atau nomor pasal.
 2. Jelaskan dengan bahasa Indonesia sehari-hari yang jelas agar warga awam paham dampaknya sebelum tanda tangan.
 3. Untuk setiap temuan bermasalah, berikan "recommendedRevision" berupa contoh kalimat pengganti atau poin negosiasi yang konkret dan sopan.
 4. Jangan ulangi temuan yang sudah terdeteksi oleh sistem aturan dasar kecuali Anda menambahkan temuan baru yang lebih tajam.
@@ -64,7 +63,6 @@ ATURAN KETAT:
       "title": "Judul temuan singkat",
       "clauseExcerpt": "Kutipan singkat kalimat kontrak yang dipermasalahkan",
       "severity": "high_risk | warning | safe",
-      "legalBasis": "Dasar hukum Indonesia yang relevan",
       "explanation": "Penjelasan lugas dampaknya bagi warga",
       "recommendedRevision": "Usulan kalimat revisi atau poin negosiasi konkret"
     }
@@ -114,7 +112,7 @@ ${wrapUserInputForPrompt("teks_kontrak", scrubbed.slice(0, 8000))}`;
       temperature: 0.2,
       maxTokens: 1100,
       jsonMode: true,
-      timeoutMs: 30000,
+      timeoutMs: 8000,
       messages: [
         { role: "system", content: CONTRACT_AI_SYSTEM_PROMPT },
         { role: "user", content: userPrompt },
@@ -133,10 +131,10 @@ ${wrapUserInputForPrompt("teks_kontrak", scrubbed.slice(0, 8000))}`;
 
   if (!rawText && geminiKeyToUse && geminiKeyToUse !== "your_api_key_here") {
     try {
-      const ai = new GoogleGenAI({ apiKey: geminiKeyToUse });
+      const ai = new GoogleGenAI({ apiKey: geminiKeyToUse, httpOptions: {timeout: 6000} });
       const res = await ai.models.generateContent({
         model: geminiModelToUse,
-        contents: userPrompt,
+        contents: scrubPiiForLlm(userPrompt).scrubbed,
         config: {
           systemInstruction: CONTRACT_AI_SYSTEM_PROMPT,
           temperature: 0.2,
@@ -146,8 +144,8 @@ ${wrapUserInputForPrompt("teks_kontrak", scrubbed.slice(0, 8000))}`;
       if (res.text) {
         rawText = res.text;
       }
-    } catch (err) {
-      console.warn("[HAKKU Contract AI] Gemini fallback failed:", err);
+    } catch {
+      console.warn("[HAKKU] Contract provider unavailable");
     }
   }
 
@@ -162,21 +160,21 @@ ${wrapUserInputForPrompt("teks_kontrak", scrubbed.slice(0, 8000))}`;
       return baseline;
     }
 
-    // Deduplicate and merge AI findings with deterministic baseline
+    const findings = validated.data.findings.filter(item =>
+      item.severity !== "safe" && contractText.includes(item.clauseExcerpt.trim()) &&
+      item.clauseExcerpt.trim().length >= 12 &&
+      ![item.title, item.explanation, item.recommendedRevision].some(hasGeneratedCitation)
+    );
+    if (!findings.length) return baseline;
+    // Only an excerpt present in the original contract can change the baseline.
     const mergedFindings: ContractClauseFinding[] = [...baseline.findings];
     const seenKeys = new Set(mergedFindings.map((f) => normalizeTitleKey(f.title)));
 
-    // Remove generic "no issues found" placeholder if AI discovered real risks
-    const hasAiRisks = validated.data.findings.some((f) => f.severity !== "safe");
-    const filteredBase = hasAiRisks
-      ? mergedFindings.filter(
-          (f) => !f.id.includes("no_red_flags") && !f.id.includes("baseline_safe")
-        )
-      : mergedFindings;
+    const finalFindings = mergedFindings.filter(
+      finding => finding.id !== "safe-general-review"
+    );
 
-    const finalFindings: ContractClauseFinding[] = [...filteredBase];
-
-    validated.data.findings.forEach((item, idx) => {
+    findings.forEach((item, idx) => {
       const key = normalizeTitleKey(item.title);
       if (seenKeys.has(key)) return;
       seenKeys.add(key);
@@ -187,7 +185,7 @@ ${wrapUserInputForPrompt("teks_kontrak", scrubbed.slice(0, 8000))}`;
         clauseExcerpt: item.clauseExcerpt,
         severity: item.severity,
         severityLabel: SEVERITY_LABELS[item.severity],
-        legalBasis: item.legalBasis,
+        legalBasis: "Analisis AI. Dasar hukum perlu diperiksa.",
         explanation: item.explanation,
         recommendedRevision: item.recommendedRevision,
       });
@@ -215,11 +213,11 @@ ${wrapUserInputForPrompt("teks_kontrak", scrubbed.slice(0, 8000))}`;
       highRiskCount,
       warningCount,
       safeCount,
-      summaryText: validated.data.summaryText || baseline.summaryText,
+      summaryText: "Ada klausul yang perlu ditinjau. Periksa cuplikan dan usulan revisi bersama pendamping hukum.",
       findings: finalFindings,
     };
-  } catch (err) {
-    console.warn("[HAKKU Contract AI] Invalid JSON output, using baseline:", err);
+  } catch {
+      console.warn("[HAKKU] Contract provider unavailable");
     return baseline;
   }
 }

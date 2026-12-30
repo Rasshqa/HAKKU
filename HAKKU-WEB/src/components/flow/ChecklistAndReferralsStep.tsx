@@ -321,11 +321,11 @@ export function ChecklistAndReferralsStep({
         <div className="flex items-center justify-between">
           <h3 className="text-sm sm:text-base font-bold text-brand-text flex items-center gap-2">
             <Building2 className="w-4 h-4 text-brand-primary shrink-0" />
-            <span>Rujukan Bantuan Hukum & Layanan Publik Resmi Terverifikasi</span>
+            <span>Rujukan Bantuan Hukum & Layanan Publik Resmi</span>
           </h3>
           <span className="text-[11px] text-brand-success font-medium flex items-center gap-1">
             <ShieldCheck className="w-3.5 h-3.5" />
-            Terverifikasi 2026
+            Cek kontak
           </span>
         </div>
 

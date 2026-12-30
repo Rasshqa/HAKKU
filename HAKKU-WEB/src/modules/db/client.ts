@@ -53,11 +53,11 @@ export function getDatabasePool(): Pool | null {
         ssl: isRemote ? { rejectUnauthorized: true } : undefined,
       });
 
-      pool.on("error", (err) => {
-        console.warn("[HAKKU DB] Unexpected PostgreSQL client pool error:", err.message);
+      pool.on("error", () => {
+        console.warn("[HAKKU DB] Unexpected PostgreSQL client pool error:");
       });
-    } catch (err) {
-      console.warn("[HAKKU DB] Failed to initialize PostgreSQL pool:", err);
+    } catch {
+      console.warn("[HAKKU DB] Failed to initialize PostgreSQL pool:");
       pool = null;
     }
   }

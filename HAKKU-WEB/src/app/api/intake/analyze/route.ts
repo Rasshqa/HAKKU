@@ -1,12 +1,12 @@
+import { readBoundedJson } from "@/lib/security";
 import { NextRequest, NextResponse } from "next/server";
 import { IntakeRequestSchema } from "@/modules/ai/types";
 import { getAIProvider } from "@/modules/ai/factory";
 import { enforceRateLimit } from "@/lib/rate-limiter";
 import {
   detectLowEffortSpam,
+  reserveAiQuota,
   enforceGlobalAiQuota,
-  getCachedAiResponse,
-  setCachedAiResponse,
 } from "@/lib/ai-guard";
 import { getServerSessionUser } from "@/lib/auth/server";
 import {
@@ -18,7 +18,7 @@ import {
 export async function POST(request: NextRequest) {
   // 1. Cek autentikasi pengguna: Analisis kasus berbasis AI wajib login
   const user = await getServerSessionUser(request);
-  if (!user && process.env.NODE_ENV !== "test") {
+  if (!user) {
     return NextResponse.json(
       {
         success: false,
@@ -40,6 +40,9 @@ export async function POST(request: NextRequest) {
     return rateLimitResponse;
   }
 
+  if (user && !(await reserveAiQuota(user.id))) {
+    return NextResponse.json({success:false,error:"Kuota AI tercapai. Coba lagi nanti."},{status:429});
+  }
   const globalQuotaResponse = enforceGlobalAiQuota(request, user?.id);
   if (globalQuotaResponse) {
     return globalQuotaResponse;
@@ -49,7 +52,7 @@ export async function POST(request: NextRequest) {
   if (sizeError) return sizeError;
 
   try {
-    const rawBody = await request.json().catch(() => null);
+    const rawBody = await readBoundedJson(request, 128 * 1024);
 
     if (!rawBody) {
       return NextResponse.json(
@@ -101,33 +104,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const cached = getCachedAiResponse<{
-      analysis: unknown;
-      provider: string;
-    }>("intake", cleanedStory);
-    if (cached) {
-      return NextResponse.json(
-        {
-          success: true,
-          data: cached.analysis,
-          provider: cached.provider,
-          cached: true,
-        },
-        {
-          status: 200,
-          headers: {
-            "Cache-Control": "no-store, no-cache, must-revalidate",
-          },
-        }
-      );
-    }
-
     const provider = getAIProvider();
     const analysis = await provider.analyzeIntake(cleanedStory);
-    setCachedAiResponse("intake", cleanedStory, {
-      analysis,
-      provider: provider.name,
-    });
 
     return NextResponse.json(
       {
@@ -142,8 +120,8 @@ export async function POST(request: NextRequest) {
         },
       }
     );
-  } catch (error: unknown) {
-    console.error("[HAKKU API] Error processing intake analysis:", error);
+  } catch {
+    console.error("[HAKKU API] Error processing intake analysis:");
 
     return NextResponse.json(
       {

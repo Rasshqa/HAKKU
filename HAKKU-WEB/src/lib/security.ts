@@ -170,7 +170,7 @@ export function enforceSameOriginForMutation(
   if (process.env.NODE_ENV === "test") return null;
 
   const authHeader = request.headers.get("authorization");
-  if (authHeader && authHeader.toLowerCase().startsWith("bearer ")) {
+  if (authHeader?.toLowerCase().startsWith("bearer ") && !request.headers.has("cookie")) {
     return null;
   }
 
@@ -206,15 +206,33 @@ export function enforceSameOriginForMutation(
  * string koneksi DB, atau PII ke log produksi.
  */
 export function logServerErrorSafely(context: string, error: unknown): void {
-  if (process.env.NODE_ENV !== "production") {
-    console.error(`[${context}]`, error);
-    return;
+  void error;
+  // Caller supplies a static route label. Provider errors can carry request data even in name/code.
+  console.error(`[${context}] Error`);
+}
+
+// Content-Length may be absent on streamed requests.
+export async function readBoundedJson(request: Request, limit: number) {
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let remaining = limit;
+  let raw = "";
+  try {
+    while (true) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      remaining -= chunk.value.byteLength;
+      if (remaining < 0) {
+        await reader.cancel();
+        return null;
+      }
+      raw += decoder.decode(chunk.value, {stream: true});
+    }
+    return JSON.parse(raw + decoder.decode());
+  } catch {
+    return null;
+  } finally {
+    reader.releaseLock();
   }
-  const errObj =
-    error && typeof error === "object"
-      ? (error as { name?: string; code?: string })
-      : null;
-  const safeName = errObj?.name || "Error";
-  const safeCode = errObj?.code ? ` code=${errObj.code}` : "";
-  console.error(`[${context}] ${safeName}${safeCode}`);
 }

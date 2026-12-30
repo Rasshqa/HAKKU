@@ -8,7 +8,7 @@
     "start": "next start -p 3000 -H 0.0.0.0",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/**/*.test.ts",
+    "test": "node --import tsx --test --test-reporter=spec tests/*.test.ts",
     "db:migrate": "tsx src/modules/db/migrate.ts",
     "test:e2e": "tsx src/modules/db/test-neon-e2e.ts"
   },
@@ -16,14 +16,14 @@
     "@google/genai": "^1.0.0",
     "clsx": "^2.1.1",
     "html2canvas": "^1.4.1",
-    "jspdf": "^3.0.1",
+    "jspdf": "^4.2.1",
     "lucide-react": "^0.475.0",
-    "next": "^15.2.4",
+    "next": "^15.5.31",
     "pg": "^8.13.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwind-merge": "^3.0.2",
-    "zod": "^3.24.2"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.0.9",
@@ -33,9 +33,14 @@
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.21.0",
     "eslint-config-next": "^15.2.4",
-    "postcss": "^8.5.3",
+    "postcss": "^8.5.35",
     "tailwindcss": "^4.0.9",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "$postcss"
+    }
   }
 }

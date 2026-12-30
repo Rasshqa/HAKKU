@@ -131,6 +131,8 @@ describe("Calculator Engine: PP No. 35 Tahun 2021 Statutory Compensation", () =>
     assert.equal(tenure.years, 2);
     assert.equal(tenure.months, 6);
     assert.equal(tenure.totalMonths, 30);
+    assert.equal(calculateTenureFromDates(new Date(2021,0,1),new Date(2024,0,1)).totalMonths,36);
+    assert.equal(calculateTenureFromDates(new Date(2024,1,29),new Date(2025,1,28)).totalMonths,11);
   });
 
   it("harus memuat seluruh alasan pemutusan hubungan kerja resmi dalam peraturan", () => {

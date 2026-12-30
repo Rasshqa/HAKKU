@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { InMemoryCaseRepository } from "@/modules/db/repository";
+import { getCaseRepository, InMemoryCaseRepository } from "@/modules/db/repository";
 import { CreateCaseInput } from "@/modules/db/types";
 import { rateLimiter } from "@/lib/rate-limiter";
 
@@ -79,4 +79,19 @@ test("Security: Rate Limiter blocks excessive requests with 429", async () => {
   assert.equal(fourthReq.allowed, false);
   assert.ok((fourthReq.retryAfterSec ?? 0) > 0);
   assert.equal(fourthReq.reason, "burst");
+});
+
+test("development case repositories isolate owners even by direct ID", async t => {
+  const original = process.env.DATABASE_URL;
+  t.after(() => {
+    if (original !== undefined) process.env.DATABASE_URL = original;
+  });
+  delete process.env.DATABASE_URL;
+  const mine = getCaseRepository("alice");
+  const other = getCaseRepository("bob");
+  const saved = await mine.createCase(createMockCaseInput("alice", "Sintetis"));
+  await assert.rejects(other.createCase(createMockCaseInput("alice", "Tidak sah")));
+  assert.equal(await other.getCaseById(saved.caseRecord.id), null);
+  assert.equal(await other.deleteCase(saved.caseRecord.caseCode), false);
+  assert.equal((await getCaseRepository("alice").listCases()).length, 1);
 });

@@ -41,7 +41,8 @@ class _AccountScreenState extends State<AccountScreen> {
           const SnackBar(
             duration: Duration(seconds: 3),
             showCloseIcon: true,
-            content: Text('Sensor biometrik tidak tersedia pada perangkat ini.'),
+            content:
+                Text('Sensor biometrik tidak tersedia pada perangkat ini.'),
           ),
         );
         return;
@@ -58,7 +59,7 @@ class _AccountScreenState extends State<AccountScreen> {
       builder: (ctx) => AlertDialog(
         title: const Text('Hapus Semua Data Lokal?'),
         content: const Text(
-          'Sesuai Hak Penghapusan UU PDP No. 27/2022, seluruh arsip kasus dan pengaturan lokal akan dihapus permanen dari perangkat ini.',
+          'Hapus semua kasus, riwayat, pengaturan dan token dari aplikasi pada perangkat ini untuk semua akun. Arsip server dan berkas ekspor tetap tersimpan.',
         ),
         actions: [
           TextButton(
@@ -188,7 +189,8 @@ class _AccountScreenState extends State<AccountScreen> {
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.sync, color: HakkuColors.primary),
                   title: const Text('Sinkronisasi Cloud Web ↔ Mobile',
-                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                      style:
+                          TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                   subtitle: const Text(
                     'Tarik & samakan berkas perkara dengan www.hakku.biz.id',
                     style: TextStyle(fontSize: 12),
@@ -207,9 +209,11 @@ class _AccountScreenState extends State<AccountScreen> {
                 const Divider(),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  secondary: const Icon(Icons.fingerprint, color: HakkuColors.primary),
+                  secondary:
+                      const Icon(Icons.fingerprint, color: HakkuColors.primary),
                   title: const Text('Kunci Biometrik Berkas',
-                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                      style:
+                          TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                   subtitle: const Text(
                     'Minta Sidik Jari / Face ID sebelum membuka berkas perkara',
                     style: TextStyle(fontSize: 12),

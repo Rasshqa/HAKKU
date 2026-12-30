@@ -1,7 +1,7 @@
 import '../intake/intake_engine.dart';
 import '../../core/utils/formatters.dart';
 
-/// 5 Jenis Draf Surat Formil Hukum Indonesia (100% Tata Naskah Hukum RI)
+/// 5 Jenis Draf Surat Formil Hukum Indonesia
 enum LegalDocumentType {
   bipartiteRequest(
     'bipartite_request',
@@ -20,8 +20,8 @@ enum LegalDocumentType {
   somasiWarning(
     'somasi_warning',
     'Surat Somasi / Teguran Hukum (Ingebrekestelling)',
-    'Teguran hukum tertulis resmi dengan tenggat waktu konkret sebagai syarat pembuktian wanprestasi sebelum gugatan perdata atau laporan pidana.',
-    'Pasal 1238 & 1243 KUHPerdata jo. Pasal 492 KUHP Baru (UU No. 1/2023)',
+    'Teguran tertulis dengan waktu tanggapan yang dipilih pengirim. Periksa ketentuan perjanjian.',
+    'Pasal 1238 & 1243 KUHPerdata',
     'Wanprestasi kontrak, deposit sewa tertahan, penipuan transaksi, utang-piutang',
   ),
   bpskComplaint(
@@ -385,7 +385,7 @@ Lampiran Daftar Bukti:
     final deadline = fields.responseDeadlineDays.clamp(3, 30);
     final facts = _formatFacts(
       factSummary,
-      'Pihak Termohon belum memenuhi kewajiban hukum / prestasi yang telah diperjanjikan.',
+      '[Uraikan kewajiban, tanggal dan bukti yang mendasari teguran.]',
     );
 
     final text = '''$city, $dateFormatted
@@ -407,21 +407,19 @@ NIK (KTP)           : $nik
 Alamat Domisili     : $senderAddr
 Nomor Kontak        : $phone
 
-Dengan ini menyampaikan TEGURAN HUKUM (SOMASI / INGEBREKESTELLING) secara resmi kepada Saudara/i $recipient atas dugaan Cidera Janji (Wanprestasi) dan/atau Perbuatan Melawan Hukum dengan uraian sebagai berikut:
+Dengan ini menyampaikan TEGURAN HUKUM (SOMASI / INGEBREKESTELLING) secara resmi kepada Saudara/i $recipient mengenai kewajiban yang menurut kami belum dipenuhi dengan uraian sebagai berikut:
 
 I. DUDUK PERKARA (POSITA)
 $facts
 
 II. DASAR HUKUM
 1. Pasal 1238 Kitab Undang-Undang Hukum Perdata (KUHPerdata) tentang pernyataan lalai (somasi) terhadap debitur/pihak yang tidak memenuhi kewajibannya;
-2. Pasal 1243 KUHPerdata tentang kewajiban penggantian biaya, kerugian, dan bunga akibat tidak dipenuhinya suatu perikatan;
-3. Pasal 1365 KUHPerdata tentang kewajiban mengganti kerugian akibat Perbuatan Melawan Hukum;
-4. Apabila terdapat unsur tipu muslihat atau penguasaan barang/dana secara melawan hukum, hal tersebut juga dapat memenuhi unsur pidana sebagaimana diatur dalam Pasal 492 (Penipuan) dan/atau Pasal 486 (Penggelapan) Undang-Undang Nomor 1 Tahun 2023 tentang KUHP Baru serta UU Nomor 1 Tahun 2024 tentang Perubahan Kedua UU ITE.
+2. Pasal 1243 KUHPerdata tentang kewajiban penggantian biaya, kerugian, dan bunga akibat tidak dipenuhinya suatu perikatan.
 
 III. TUNTUTAN DAN TENGGAT WAKTU (PETITUM)
-Berdasarkan uraian di atas, kami menuntut agar Saudara/i $recipient segera memenuhi kewajiban hukum / mengembalikan hak kami secara penuh selambat-lambatnya dalam waktu $deadline (tujuh/sesuai angka) hari kalender terhitung sejak tanggal diterimanya surat Somasi ini.
+Berdasarkan uraian di atas, kami menuntut agar Saudara/i $recipient segera memenuhi kewajiban hukum / mengembalikan hak kami secara penuh selambat-lambatnya dalam waktu $deadline hari kalender terhitung sejak tanggal diterimanya surat Somasi ini.
 
-Apabila hingga berakhirnya tenggat waktu tersebut Saudara/i tetap mengabaikan Somasi ini tanpa iktikad baik, maka kami berhak menempuh seluruh upaya hukum yang tersedia berdasarkan peraturan perundang-undangan Republik Indonesia, baik Gugatan Perdata ke Pengadilan Negeri maupun Laporan Pidana ke Kepolisian Negara Republik Indonesia, dengan segala biaya dan akibat hukum ditanggung sepenuhnya oleh Saudara/i.
+Apabila ada perbedaan pendapat, kami meminta tanggapan tertulis beserta dokumen pendukung untuk membahas penyelesaiannya.
 
 Demikian surat Somasi ini disampaikan untuk menjadi perhatian serius dan dilaksanakan sebagaimana mestinya.
 

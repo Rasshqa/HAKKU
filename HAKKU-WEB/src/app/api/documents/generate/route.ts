@@ -1,3 +1,4 @@
+import { readBoundedJson } from "@/lib/security";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { generateLegalDocument, AVAILABLE_DOCUMENT_TEMPLATES } from "@/modules/document/generator";
@@ -41,7 +42,7 @@ const GenerateDocumentRequestSchema = z.object({
     recipientAddress: z.string().max(400).default(""),
     letterCity: z.string().max(120).default("Jakarta"),
     proposedMeetingDate: z.string().max(120).optional(),
-    responseDeadlineDays: z.number().min(1).max(90).default(7),
+    responseDeadlineDays: z.number().int().min(1).max(90).default(7),
     headerMode: z.enum(["institutional", "personal"]).optional(),
     institutionLine1: z.string().max(200).optional(),
     institutionLine2: z.string().max(200).optional(),
@@ -71,7 +72,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const rawBody = await request.json();
+    const rawBody = await readBoundedJson(request, 128 * 1024);
     const parseResult = GenerateDocumentRequestSchema.safeParse(rawBody);
 
     if (!parseResult.success) {
@@ -98,8 +99,7 @@ export async function POST(request: NextRequest) {
       success: true,
       data: document,
     });
-  } catch (error) {
-    console.error("[HAKKU Document API Error]:", error);
+  } catch {
     return NextResponse.json(
       {
         success: false,

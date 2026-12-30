@@ -1,7 +1,7 @@
 # ADR-0003: Routing AI via 9router, Fallback Berlapis, dan Perlindungan Kuota Token
 
 ## Status
-Accepted
+Diperbarui melalui [ADR-0005](0005-persetujuan-server.md)
 
 ## Date
 2026-12-09
@@ -18,10 +18,10 @@ Kami menerapkan arsitektur **Multi-Tier AI Routing dengan Guardrail Privasi dan 
 1. **Rantai Penyedia Berlapis (`HAKKU-WEB/src/modules/ai/factory.ts`)**:
    - **Utama**: Gateway **9router** yang berjalan di VPS mandiri (`https://ai.hakku.biz.id/v1`, combo `Eris-Kiro`) menggunakan protokol OpenAI-compatible.
    - **Cadangan 1**: **Google Gemini API** (`gemini-2.5-flash`) otomatis aktif jika gateway utama gagal atau tidak merespons.
-   - **Cadangan 2**: **Rule-Based Legal Engine** berbasis korpus JDIH terverifikasi, sehingga aplikasi tetap bisa memberi analisis hukum dasar bahkan tanpa koneksi AI eksternal.
+   - **Cadangan 2**: **Rule-Based Legal Engine** berbasis korpus lokal yang perlu ditinjau, sehingga aplikasi tetap bisa memberi analisis hukum dasar bahkan tanpa koneksi AI eksternal.
 2. **PII Scrubber Otomatis Sebelum LLM (`privacy.ts`)**:
    - Menyamarkan NIK, NPWP, email, nomor HP, dan nomor rekening sebelum teks dikirim ke LLM, serta membungkus input pengguna dengan delimiter anti-*prompt injection*.
-   - Memverifikasi sitasi pasal terhadap korpus hukum agar pasal yang sudah dicabut (misalnya KUHP lama atau POJK lama) diberi catatan koreksi.
+   - Mencocokkan label sitasi pasal terhadap korpus hukum agar pasal yang sudah dicabut (misalnya KUHP lama atau POJK lama) diberi catatan koreksi.
 3. **Penghematan Token & Anti-Abuse (`ai-guard.ts` & `rate-limiter.ts`)**:
    - Wajib login untuk seluruh endpoint AI.
    - *Sliding context window* (maksimal 8 pesan terakhir) + kompresi riwayat lama agar ukuran prompt tetap kecil.

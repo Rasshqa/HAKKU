@@ -31,6 +31,7 @@ class _DocumentScreenState extends State<DocumentScreen> {
   final TextEditingController _fact1Controller = TextEditingController();
   final TextEditingController _fact2Controller = TextEditingController();
 
+  int _responseDays = 7;
   bool _isGeneratingPdf = false;
 
   @override
@@ -86,12 +87,15 @@ class _DocumentScreenState extends State<DocumentScreen> {
     }
 
     final factSummary = CaseFactSummary(
-      category: DisputeCategory.labor,
-      urgencyLevel: UrgencyLevel.urgent,
-      originalStory: 'Perselisihan ketenagakerjaan mengenai hak normatif.',
-      knownFacts: knownFacts.isEmpty
-          ? ['Terjadi sengketa hukum hak normatif.']
-          : knownFacts,
+      category: switch (_selectedType) {
+        LegalDocumentType.bipartiteRequest || LegalDocumentType.disnakerTripartite => DisputeCategory.labor,
+        LegalDocumentType.bpskComplaint => DisputeCategory.consumerDispute,
+        LegalDocumentType.somasiWarning => DisputeCategory.generalCivil,
+        LegalDocumentType.legalAidChronology => DisputeCategory.other,
+      },
+      urgencyLevel: UrgencyLevel.normal,
+      originalStory: knownFacts.join('\n'),
+      knownFacts: knownFacts.isEmpty ? ['[Lengkapi kronologi dan bukti]'] : knownFacts,
       unknownFacts: [],
     );
 
@@ -103,7 +107,7 @@ class _DocumentScreenState extends State<DocumentScreen> {
       recipientName: _recipientNameController.text,
       recipientAddress: _recipientAddressController.text,
       letterCity: _cityController.text,
-      responseDeadlineDays: 7,
+      responseDeadlineDays: _responseDays,
       proposedMeetingDate: '7 (tujuh) hari kerja setelah surat ini diterima',
     );
 
@@ -373,6 +377,21 @@ class _DocumentScreenState extends State<DocumentScreen> {
               _buildField('Poin Fakta 1', _fact1Controller),
               const SizedBox(height: 10),
               _buildField('Poin Fakta 2', _fact2Controller),
+              if (_selectedType == LegalDocumentType.somasiWarning)
+                DropdownButtonFormField<int>(
+                  initialValue: _responseDays,
+                  decoration: const InputDecoration(
+                    labelText: 'Waktu tanggapan pilihan pengirim',
+                    helperText: 'Sesuaikan dengan perjanjian.',
+                  ),
+                  items: [
+                    for (final days in [3, 7, 14])
+                      DropdownMenuItem(value: days, child: Text('$days hari kalender')),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) setState(() => _responseDays = value);
+                  },
+                ),
             ],
           ),
 

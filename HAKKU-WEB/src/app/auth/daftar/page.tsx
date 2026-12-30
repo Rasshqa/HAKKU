@@ -86,7 +86,7 @@ function SignUpContent() {
         setIsLoading(false);
       }
     } catch (err: unknown) {
-      console.error("[HAKKU AUTH] Error during Google OAuth registration:", err);
+      console.error("[HAKKU AUTH] Error during Google OAuth registration:");
       setErrorMessage(
         err instanceof Error
           ? err.message

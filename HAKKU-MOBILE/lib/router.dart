@@ -125,7 +125,11 @@ final appRouter = GoRouter(
               ),
               GoRoute(
                 path: 'tenggat',
-                builder: (context, state) => const DeadlineCalculatorScreen(),
+                builder: (context, state) => DeadlineCalculatorScreen(
+                  prefill: state.extra is Map
+                      ? Map<String, dynamic>.from(state.extra as Map)
+                      : null,
+                ),
               ),
             ],
           ),

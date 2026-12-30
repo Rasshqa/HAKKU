@@ -12,7 +12,7 @@ export interface ReferralOrganization {
   description: string;
   categories: CaseCategory[];
   verificationStatus: "verified" | "needs_review";
-  verifiedAt: string;
+  verifiedAt: string | null;
 }
 
 export const VERIFIED_REFERRAL_SERVICES: ReferralOrganization[] = [
@@ -22,14 +22,14 @@ export const VERIFIED_REFERRAL_SERVICES: ReferralOrganization[] = [
     serviceType: "LBH",
     jurisdiction: "Nasional (18 Kantor Bantuan Hukum di Seluruh Indonesia)",
     website: "https://ylbhi.or.id",
-    phone: "(021) 3145518",
+
     addressSummary: "Jl. Diponegoro No. 74, Menteng, Jakarta Pusat (dan cabang daerah)",
     feePolicy: "Cuma-cuma (Gratis bagi warga tidak mampu)",
     description:
       "Memberikan bantuan hukum struktural, konsultasi, dan pendampingan perkara cuma-cuma bagi masyarakat miskin, buta hukum, dan tertindas.",
     categories: ["labor", "tenancy_contract", "property_land", "general_dispute", "family_inheritance"],
-    verificationStatus: "verified",
-    verifiedAt: "2026-01-10",
+    verificationStatus: "needs_review",
+    verifiedAt: null,
   },
   {
     id: "ref_posbankum_pn_pa",
@@ -41,36 +41,36 @@ export const VERIFIED_REFERRAL_SERVICES: ReferralOrganization[] = [
     description:
       "Layanan bantuan hukum resmi bentukan Mahkamah Agung RI untuk pemberian konsultasi hukum, pembuatan dokumen gugatan/permohonan, dan informasi hukum tanpa biaya bagi warga yang membutuhkan.",
     categories: ["family_inheritance", "tenancy_contract", "property_land", "general_dispute"],
-    verificationStatus: "verified",
-    verifiedAt: "2026-01-12",
+    verificationStatus: "needs_review",
+    verifiedAt: null,
   },
   {
     id: "ref_kemnaker_disnaker",
     name: "Layanan Hubungan Industrial Kementerian Ketenagakerjaan (Kemnaker / Disnaker)",
     serviceType: "Layanan Pemerintah",
     jurisdiction: "Kantor Disnaker Kabupaten / Kota setempat & Portal SIAPkerja",
-    website: "https://kemnaker.go.id",
-    phone: "Call Center 1500-630",
+    website: "https://lapormenaker.kemnaker.go.id/index.html",
+    phone: "Call Center 021-1500630",
     feePolicy: "Layanan Publik Resmi",
     description:
       "Fasilitasi mediasi perselisihan hak, perselisihan kepentingan, perselisihan PHK, dan perselisihan antar serikat pekerja.",
     categories: ["labor"],
     verificationStatus: "verified",
-    verifiedAt: "2026-01-15",
+    verifiedAt: "2026-12-29",
   },
   {
     id: "ref_satgas_pasti_ojk",
     name: "Kontak OJK 157 & Satuan Tugas Pemberantasan Aktivitas Keuangan Ilegal (Satgas PASTI)",
     serviceType: "Lembaga Khusus",
     jurisdiction: "Nasional",
-    website: "https://konsumen.ojk.go.id",
+    website: "https://ojk.go.id/id/berita-dan-kegiatan/publikasi/Pages/Jadwal-Operasional-Kontak-157.aspx",
     phone: "Hotline 157 / WhatsApp 081-157-157-157",
     feePolicy: "Layanan Publik Resmi",
     description:
       "Saluran resmi pengaduan konsumen jasa keuangan, pinjaman online ilegal, penagihan melanggar etika, dan pemblokiran rekening penipuan keuangan.",
     categories: ["finance_loans", "consumer_digital"],
     verificationStatus: "verified",
-    verifiedAt: "2026-01-14",
+    verifiedAt: "2026-12-29",
   },
   {
     id: "ref_patroli_siber_cekrekening",
@@ -82,8 +82,8 @@ export const VERIFIED_REFERRAL_SERVICES: ReferralOrganization[] = [
     description:
       "Pusat pelaporan kejahatan siber, penipuan transaksi elektronik, phising, dan registrasi rekening bank penampung tindak pidana untuk dibekukan.",
     categories: ["consumer_digital", "finance_loans"],
-    verificationStatus: "verified",
-    verifiedAt: "2026-01-10",
+    verificationStatus: "needs_review",
+    verifiedAt: null,
   },
   {
     id: "ref_bpsk",
@@ -95,22 +95,22 @@ export const VERIFIED_REFERRAL_SERVICES: ReferralOrganization[] = [
     description:
       "Menyelesaikan sengketa antara konsumen dan pelaku usaha melalui konsiliasi, mediasi, atau arbitrase di luar peradilan umum.",
     categories: ["consumer_digital", "general_dispute"],
-    verificationStatus: "verified",
-    verifiedAt: "2026-01-11",
+    verificationStatus: "needs_review",
+    verifiedAt: null,
   },
   {
     id: "ref_sapa_129",
     name: "Layanan Sahabat Perempuan dan Anak (SAPA 129 KemenPPPA)",
     serviceType: "Layanan Pemerintah",
     jurisdiction: "Nasional",
-    website: "https://kemenpppa.go.id",
+    website: "https://laporsapa129.kemenpppa.go.id/",
     phone: "Hotline 129 / WhatsApp 08111-129-129",
     feePolicy: "Layanan Publik Resmi",
     description:
       "Penanganan pengaduan kekerasan terhadap perempuan dan anak, termasuk mediasi kekeluargaan, bantuan hukum cuma-cuma, dan rumah perlindungan aman.",
     categories: ["family_inheritance", "general_dispute"],
     verificationStatus: "verified",
-    verifiedAt: "2026-01-12",
+    verifiedAt: "2026-12-29",
   },
   {
     id: "ref_bpn_agraria",
@@ -118,13 +118,13 @@ export const VERIFIED_REFERRAL_SERVICES: ReferralOrganization[] = [
     serviceType: "Layanan Pemerintah",
     jurisdiction: "Kantor Pertanahan Kabupaten/Kota Seluruh Indonesia",
     website: "https://www.atrbpn.go.id",
-    phone: "WhatsApp Pengaduan 0811-1068-0000 / Portal Lapor ATR/BPN",
+
     feePolicy: "Layanan Publik Resmi",
     description:
       "Pelayanan mediasi sengketa batas tanah, pengembalian batas sertifikat, pengecekan keabsahan warkah, dan sertifikasi tanah.",
     categories: ["property_land"],
-    verificationStatus: "verified",
-    verifiedAt: "2026-01-10",
+    verificationStatus: "needs_review",
+    verifiedAt: null,
   },
 ];
 

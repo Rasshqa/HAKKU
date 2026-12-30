@@ -325,7 +325,7 @@ const QUESTION_BANK: Record<CaseCategory, ClarifyingQuestion[]> = {
       category: "criminal_safety",
       question: "Apakah sudah ada laporan resmi ke Polisi (110) atau tindakan medis/visum?",
       helperText: "Visum et Repertum dan Laporan Polisi adalah alat bukti utama dalam KUHAP.",
-      whyWeAsk: "Pasal 184 KUHAP mensyaratkan alat bukti sah (keterangan saksi, ahli/visum, surat, petunjuk) untuk proses penyidikan.",
+      whyWeAsk: "Pasal 235 UU 20/2025 (cek aturan peralihan) mensyaratkan alat bukti sah (keterangan saksi, ahli/visum, surat, petunjuk) untuk proses penyidikan.",
       options: [
         "Belum melapor — baru mengumpulkan bukti awal",
         "Sudah melapor ke Polisi / memiliki STTLP",

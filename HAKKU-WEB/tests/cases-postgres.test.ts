@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { NextRequest } from "next/server";
 import { GET } from "../src/app/api/cases/route";
+import * as detail from "../src/app/api/cases/[idOrCode]/route";
+import { PATCH as toggle } from "../src/app/api/cases/[idOrCode]/checklist/route";
 import { createSessionToken, SESSION_COOKIE_NAME } from "../src/lib/auth/session";
 import { getDatabasePool } from "../src/modules/db/client";
 
@@ -39,5 +41,41 @@ test("GET /api/cases uses the owner's archive when public.cases lacks category_l
       body.data.map((item: { caseCode: string }) => item.caseCode),
       query === "status=closed" ? [] : ["HK-demo@example.test"]
     );
+  }
+
+  // Use the same synthetic accounts through the HTTP handlers, with both identifiers.
+  const target = await pool.query<{id: string}>(`
+    UPDATE legacy_v1.cases SET case_code='HK-QA-B'
+    WHERE user_id='22222222-2222-4222-8222-222222222222' RETURNING id
+  `);
+  assert.equal(target.rowCount, 1);
+  await pool.query(`
+    INSERT INTO legacy_v1.case_intakes(case_id,user_statement)
+      SELECT id,'Simulasi' FROM legacy_v1.cases WHERE case_code='HK-QA-B';
+    INSERT INTO legacy_v1.case_evaluations(case_id,legal_source_id,legal_source_title,legal_source_url)
+      SELECT id,'demo','Demo','https://example.test' FROM legacy_v1.cases WHERE case_code='HK-QA-B';
+    INSERT INTO legacy_v1.case_checklists(case_id,item_key,title,description)
+      SELECT id,'ev-1','Demo','Simulasi' FROM legacy_v1.cases WHERE case_code='HK-QA-B';
+  `);
+  const other = await createSessionToken({ id: "other", email: "other@example.test", name: "Other" });
+  const origin = "https://www.hakku.biz.id";
+  for (const idOrCode of ["HK-QA-B", target.rows[0].id]) {
+    const context = {params: Promise.resolve({idOrCode})};
+    const request = (method: string, body?: object, session = token) => {
+      const req = new NextRequest(origin + "/api/cases/" + idOrCode + (body && "itemKey" in body ? "/checklist" : ""), {
+        method, headers: {origin, "content-type": "application/json"}, body: JSON.stringify(body),
+      });
+      req.cookies.set(SESSION_COOKIE_NAME, session);
+      return req;
+    };
+    assert.equal((await detail.GET(request("GET"), context)).status, 404);
+    assert.equal((await detail.PATCH(request("PATCH", {status:"closed"}), context)).status, 404);
+    assert.equal((await toggle(request("PATCH", {itemKey:"ev-1", isCompleted:true}), context)).status, 404);
+    assert.equal((await detail.DELETE(request("DELETE"), context)).status, 404);
+    const own = await detail.GET(request("GET", undefined, other), context);
+    assert.equal(own.status, 200);
+    const { data } = await own.json();
+    assert.equal(data.caseRecord.status, "active");
+    assert.equal(data.checklists[0].isCompleted, false);
   }
 });

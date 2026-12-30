@@ -25,7 +25,7 @@ const EXAMPLE_TOPICS = [
   {
     code: "02",
     title: "Penipuan Transaksi Digital",
-    law: "UU ITE No. 1/2024 · Pasal 378 KUHP",
+    law: "UU ITE · KUHP sesuai waktu kejadian",
     sample:
       "Saya mentransfer uang Rp 4.500.000 untuk pembelian barang online, tetapi barang tidak dikirim dan penjual memblokir nomor saya.",
   },
@@ -39,7 +39,7 @@ const EXAMPLE_TOPICS = [
   {
     code: "04",
     title: "Intimidasi Pinjaman Online",
-    law: "POJK 10/2022 · UU PDP 27/2022",
+    law: "POJK 40/2024 · UU PDP 27/2022",
     sample:
       "Saya diteror dan diancam penyebaran data pribadi oleh penagih pinjaman online ilegal padahal saya tidak pernah meminjam.",
   },
@@ -95,7 +95,7 @@ export default function HomePage() {
               </h1>
 
               <p className="text-base sm:text-lg text-slate-700 max-w-xl leading-relaxed">
-                Ceritakan masalah Anda pakai bahasa sehari-hari. Hakki bantu cek pasal JDIH, hitung hak Anda, dan siapkan draf surat resmi gratis.
+                Ceritakan masalah Anda pakai bahasa sehari-hari. Hakki membantu menata fakta, memperkirakan hak, dan menyiapkan draf surat. Tinjau langkah hukum bersama advokat.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1 font-mono text-xs text-slate-700 font-medium">
@@ -249,7 +249,7 @@ export default function HomePage() {
                 MULAI KONSULTASI HUKUM AI
               </span>
               <Link
-                href="/konsultasi"
+                prefetch={false} href="/konsultasi"
                 className="min-touch-target w-11 h-11 rounded-xl bg-white text-[#1B365D] flex items-center justify-center hover:bg-slate-100 transition-colors"
                 aria-label="Mulai Konsultasi AI"
               >
