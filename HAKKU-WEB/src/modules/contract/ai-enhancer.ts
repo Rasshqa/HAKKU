@@ -29,13 +29,13 @@ const AiContractReviewSchema = z.object({
 const SEVERITY_LABELS: Record<ClauseRiskSeverity, string> = {
   high_risk: "Risiko Tinggi",
   warning: "Perlu Negosiasi",
-  safe: "Sesuai Hukum",
+  safe: "Tanpa indikasi risiko",
 };
 
 const OVERALL_RISK_LABELS: Record<ClauseRiskSeverity, string> = {
   high_risk: "Berisiko Tinggi — Jangan Tanda Tangani Sebelum Direvisi",
   warning: "Perlu Perhatian — Negosiasikan Klausul Bermasalah",
-  safe: "Relatif Aman — Tetap Baca Detail Sebelum Menandatangani",
+  safe: "Tidak ada pola risiko yang terdeteksi",
 };
 
 const DOMAIN_LEGAL_FOCUS: Record<ContractDomainType, string> = {

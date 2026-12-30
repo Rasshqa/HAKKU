@@ -1,3 +1,4 @@
+import { articleLinks, referenceWarning } from "@/modules/legal/instruments";
 import React from "react";
 import {
   ArrowLeft,
@@ -112,6 +113,15 @@ export function LegalResultStep({
                 <p className="text-brand-muted leading-relaxed">
                   <strong className="text-brand-text">Interpretasi awal — </strong> {art.explanation}
                 </p>
+                {referenceWarning(art.articleLabel) && (
+                  <p className="font-semibold text-brand-text">{referenceWarning(art.articleLabel)}</p>
+                )}
+                <div className="flex flex-wrap gap-x-3 gap-y-1">
+                  {articleLinks(art.articleLabel).map(link => (
+                    <a key={link.uri} href={link.uri} target="_blank" rel="noopener noreferrer"
+                      className="text-brand-primary underline">{link.title}</a>
+                  ))}
+                </div>
               </div>
             ))}
           </div>

@@ -72,7 +72,8 @@ export function resolveActiveAIConfig(): ActiveAIConfig {
     process.env.GEMINI_MODEL_NAME || DEFAULT_GEMINI_MODEL
   );
 
-  if (providerEnv === "mock") {
+  // An invalid provider name must never switch data processing to another account.
+  if (providerEnv === "mock" || !["", "gemini", "9router", "openai", "openai-compatible"].includes(providerEnv)) {
     return {
       provider: "mock",
       baseUrl: "",

@@ -42,6 +42,7 @@ describe("Document Generator: Legal Document Drafts", () => {
     const aid = generateLegalDocument("legal_aid_chronology", facts, sampleFields);
     assert.match(aid.fullText, /Pasal 14 UU 16/);
     const invitation = generateLegalDocument("bipartite_request", facts, sampleFields);
+    assert.match(invitation.fullText, /risalah yang ditandatangani para pihak/);
     assert.match(invitation.fullText, /hari kerja sejak perundingan dimulai/);
     assert.doesNotMatch(consumer.fullText, /penggantian kerugian materiil konsumen secara utuh/);
     const labor = generateLegalDocument("disnaker_tripartite", facts, sampleFields);

@@ -32,7 +32,7 @@ export function evaluateEvidenceReadiness(
     "Dokumen elektronik: Pasal 5 dan 6 UU ITE sebagaimana diubah dengan UU 1/2024. Periksa keaslian dan cara memperoleh bukti.",
   ];
   if (criminal) {
-    statutoryLegalBasis.push("Pasal 235 UU 20/2025. Periksa tahap perkara pada 2 Januari 2026 menurut aturan peralihan Pasal 361.");
+    statutoryLegalBasis.push("Pasal 235 UU 20/2025. Periksa tahap perkara pada 2 Januari 2026 menurut aturan peralihan Pasal 361. Menurut Pasal 235 ayat (3)–(5), hakim menilai autentikasi dan cara perolehan bukti. Simpan berkas asli dan riwayat perolehannya.");
   } else if (["tenancy_contract", "general_dispute", "consumer_digital"].includes(input.category)) {
     statutoryLegalBasis.push("Pasal 1866 KUHPerdata untuk pembuktian perdata.");
   }
@@ -201,7 +201,7 @@ const todayFormatted = new Intl.DateTimeFormat("id-ID", {
 
   return `LAPORAN KRONOLOGI KEJADIAN & MATRIKS ALAT BUKTI
 ${input.category === "criminal_safety"
-    ? "Perkara pidana: Pasal 235 UU 20/2025. Periksa aturan peralihan Pasal 361 sesuai tahap perkara."
+    ? "Perkara pidana: Pasal 235 UU 20/2025. Periksa aturan peralihan Pasal 361 sesuai tahap perkara. Menurut Pasal 235 ayat (3)–(5), hakim menilai autentikasi dan cara perolehan bukti. Simpan berkas asli dan riwayat perolehannya."
     : "Daftar persiapan berkas. Periksa aturan pembuktian di forum yang dituju."}
 Bukti elektronik: Pasal 5 UU ITE. Periksa keaslian dan cara memperolehnya.
 

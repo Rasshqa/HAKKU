@@ -149,7 +149,7 @@ psql -X -v ON_ERROR_STOP=1 -f src/modules/db/expire-proposals.sql
 
 ### Hasil pemeriksaan 17 P0
 
-[Bukti per butir, sumber dan batas pengujian](p0-validation.md) mencakup revisi 2026-12-review.7. Enam butir memenuhi pemeriksaan lokal. P0-04.10, P0-06.21 dan P0-07.02 masih parsial. P0-04.13, P0-06.02–04, P0-06.08–10 dan P0-06.23 memerlukan validasi lebih lanjut.
+[Bukti per butir, sumber dan batas pengujian](p0-validation.md) mencakup revisi 2026-12-review.7. Setelah [pembaruan 1.2.2](p0-1.2.2.md), tujuh butir memenuhi pemeriksaan lokal termasuk P0-07.02. P0-04.10 dan P0-06.21 masih parsial. P0-04.13, P0-06.02–04, P0-06.08–10 dan P0-06.23 memerlukan validasi lebih lanjut.
 
 Pada analisis awal, Gemini dan 9router hanya menentukan kategori dan tingkat urgensi. Aplikasi menyusun pertanyaan, fakta dan nomor bantuan secara lokal. Pengujian memakai respons buatan untuk memeriksa bahwa nomor dan pasal dari penyedia tidak ditampilkan. Untuk konsultasi bebas, penyaringan pola masih dapat melewatkan klaim tanpa sitasi. Penyaringan angka panjang dapat menyamarkan nominal besar.
 

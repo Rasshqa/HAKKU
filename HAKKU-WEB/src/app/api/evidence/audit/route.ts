@@ -1,3 +1,4 @@
+import { instrumentLinks } from "@/modules/legal/instruments";
 import { readBoundedJson } from "@/lib/security";
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
@@ -177,12 +178,9 @@ Jenis dokumen yang ditandai tersedia — ${inventory.join(", ") || "belum ada"}.
             const chunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks;
             if (Array.isArray(chunks)) {
               for (const chunk of chunks) {
-                if (chunk?.web?.uri && /^https:\/\//i.test(chunk.web.uri) && chunk.web.title) {
-                  groundingSources.push({
-                    title: chunk.web.title,
-                    uri: chunk.web.uri,
-                  });
-                }
+                // Never turn a model-provided title or redirect into a trusted legal source.
+                const link = instrumentLinks["uu1-2024-ite"];
+                if (chunk?.web?.uri === link.uri && !groundingSources.length) groundingSources.push(link);
               }
             }
           } catch {
@@ -198,10 +196,7 @@ Jenis dokumen yang ditandai tersedia — ${inventory.join(", ") || "belum ada"}.
       }
       if (!groundingSummary) {
         groundingSummary = "Analisis otomatis tidak tersedia. Simpan berkas asli, sumber dan waktu perolehan. Mintalah pendamping hukum memeriksa keaslian serta prosedur perolehan bukti.";
-        groundingSources.push({
-          title: "UU 1/2024 tentang perubahan UU ITE",
-          uri: "https://peraturan.go.id/files/uu-no-1-tahun-2024.pdf",
-        });
+        if (!groundingSources.length) groundingSources.push(instrumentLinks["uu1-2024-ite"]);
       }
     }
 

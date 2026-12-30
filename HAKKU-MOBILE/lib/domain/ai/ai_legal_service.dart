@@ -73,24 +73,19 @@ PANTANGAN:
 
   static String reviewDirectReply(String reply) {
     final citation = RegExp(
-      r'\b(?:u[\s.]+u|p[\s.]+p|(?:pasal|uu|pp)\d+\w*|peraturan\s+\w+|permen\w*|pergub|perwali|perbup|perkap|perkaba\w*|keputusan\s+\w+|putusan|klausul\s+\d+|jo\.\s*pasal|(?:menurut|berdasarkan|sesuai)\s+(?:ketentuan|hukum|aturan|regulasi)|(?:hukum|aturan|regulasi)\s+(?:mewajibkan|melarang|menjamin|menetapkan)|(?:pasti|dijamin)\s+(?:menang|berhasil|berhak)|https?://|pasal|ayat|uu(?:d)?|undang[- ]undang|pp|perda|sema|surat\s+edaran|keppres|inpres|skep|kepmen\w*|yurisprudensi|pojk|perpu|perppu|perpres|perma|kuh(?:ap|p(?:erdata)?))\b',
+      r'\b(?:(?:secara|demi)\s+hukum|(?:menurut|berdasarkan)\s+(?:ketetapan|putusan|surat|konstitusi|yurisprudensi)|(?:wajib|harus)\s+(?:membayar|mengganti|menyerahkan|dipidana)|(?:terbukti|otomatis)\s+(?:bersalah|sah|melanggar|berhak)|(?:terancam|diancam|dijatuhi)\s+(?:hukuman|pidana|denda)|(?:batal|tidak sah)\s+demi|(?:peraturan|regulasi|hukum)\s+(?:menyatakan|mengatur|menentukan)|(?:pasal|ayat|uu|pp)\s*[:.-]?\s*\d+[a-z]*|u[\s.]+u|p[\s.]+p|(?:pasal|uu|pp)\d+\w*|peraturan\s+\w+|permen\w*|pergub|perwali|perbup|perkap|perkaba\w*|keputusan\s+\w+|putusan|klausul\s+\d+|jo\.\s*pasal|(?:menurut|berdasarkan|sesuai)\s+(?:ketentuan|hukum|aturan|regulasi)|(?:hukum|aturan|regulasi)\s+(?:mewajibkan|melarang|menjamin|menetapkan)|(?:pasti|dijamin)\s+(?:menang|berhasil|berhak)|https?://|pasal|ayat|uu(?:d)?|undang[- ]undang|pp|perda|sema|surat\s+edaran|keppres|inpres|skep|kepmen\w*|yurisprudensi|pojk|perpu|perppu|perpres|perma|kuh(?:ap|p(?:erdata)?))\b',
       caseSensitive: false,
     );
     final lines = reply.split('\n');
-    final retained = lines
-        .where((line) => !citation.hasMatch(line
-            .replaceAllMapped(
-                RegExp(r'[！-～]'),
-                (match) =>
-                    String.fromCharCode(match[0]!.codeUnitAt(0) - 0xfee0))
-            .replaceAll(
-                RegExp(
-                    r'[*_\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]'),
-                '')))
-        .toList();
-    if (lines.length == retained.length) return reply;
+    final flagged = lines.any((line) => citation.hasMatch(line
+        .replaceAllMapped(RegExp(r'[！-～]'),
+            (match) => String.fromCharCode(match[0]!.codeUnitAt(0) - 0xfee0))
+        .replaceAll(
+            RegExp(r'[*_\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]'),
+            '')));
+    if (!flagged) return reply;
     return [
-      ...retained,
+      'Simpan bukti. Utamakan keselamatan saat mengumpulkan dokumen.',
       'Rujukan hukum yang belum dapat diperiksa disembunyikan. Periksa aturan dan tanggal kejadian bersama pendamping hukum.'
     ].join('\n').trim();
   }
@@ -104,6 +99,20 @@ PANTANGAN:
             (match) => String.fromCharCode(match[0]!.codeUnitAt(0) - 0xfee0))
         .replaceAllMapped(RegExp(r'[٠-٩۰-۹]'),
             (match) => (match[0]!.codeUnitAt(0) % 16).toString());
+    result = result.replaceAll(
+        RegExp(
+            r'\b(?:bearer|api[_ -]?key|access[_ -]?token|refresh[_ -]?token|cvv|cvc|kode keamanan)\b["\s:=]+[^\s,;"}]+',
+            caseSensitive: false),
+        '[RAHASIA_DISAMARKAN]');
+    result = result.replaceAll(
+        RegExp(
+            r'\b(?:nama ibu kandung|nama ayah|nama korban|nama pelapor|nama pemohon|nama tergugat|nama penggugat|tempat tanggal lahir|tanggal lahir|ttl|alamat ktp|alamat lengkap|alamat sekarang|berkediaman di|tinggal di)\b\s*[:=]?\s*[^,;!?\n"{}]+',
+            caseSensitive: false),
+        '[IDENTITAS_DISAMARKAN]');
+    result = result.replaceAll(
+        RegExp(r'[\w%+.-]{1,100}\s+(?:at|arroba)\s+[\w-]+(?:\s+dot\s+[\w-]+)+',
+            caseSensitive: false),
+        '[EMAIL_DISAMARKAN]');
     result = result.replaceAll(
         RegExp(
             r'\b(?:otp|pin|kode verifikasi)\s*[:=#-]?\s*\d(?:[\s.-]*\d){3,}\b',
@@ -177,6 +186,11 @@ PANTANGAN:
           caseSensitive: false),
       '[IDENTITAS_DISAMARKAN]',
     );
+    result = result.replaceAll(
+        RegExp(
+            r'\b(?:nomor\s+)?(?:bpjs|nokk|no\s*kk|npwp|nik|ktp|rekening|norek|no\.?\s*rek|no\.?\s*hp|whatsapp|telepon|ponsel|wa|hp)\b\s*(?:saya|adalah)?\s*[:=#.-]?\s*\+?\d(?:[\s()._\/–—-]*\d){3,}',
+            caseSensitive: false),
+        '[IDENTITAS_DISAMARKAN]');
     // Keep ambiguous long numbers local, even without an account label.
     return result
         .replaceAll(RegExp(r'\d(?:[ \t\u00a0.()-]{0,3}\d){8,}'),
@@ -185,6 +199,40 @@ PANTANGAN:
             RegExp(r'\b(?:iban|swift|bic)\s*[:=-]?\s*[a-z]{2}[a-z0-9]{6,32}\b',
                 caseSensitive: false),
             '[IDENTITAS_DISAMARKAN]');
+  }
+
+  static List<String> scrubTurns(List<String> turns) {
+    final start = RegExp(r'^[\s().+/_-]*\p{Nd}', unicode: true);
+    final end = RegExp(r'\p{Nd}[\s().+/_-]*$', unicode: true);
+    const hidden = '[IDENTITAS_DISAMARKAN]';
+    return List.generate(turns.length, (i) {
+      var text = turns[i];
+      if (i > 0 && end.hasMatch(turns[i - 1]) && start.hasMatch(turns[i])) {
+        text = text.replaceFirst(
+            RegExp(r'^[\p{Nd}\s().+/_-]+', unicode: true), hidden);
+      }
+      if (i + 1 < turns.length &&
+          end.hasMatch(turns[i]) &&
+          start.hasMatch(turns[i + 1])) {
+        text = text.replaceFirst(
+            RegExp(r'[\p{Nd}\s().+/_-]+$', unicode: true), hidden);
+      }
+      return scrubPii(text);
+    });
+  }
+
+  static List<String> _recentUserTurns(
+      List<ConsultationMessage> history, String current, int limit) {
+    final messages = [
+      for (final m in history)
+        if (m.role == ChatRole.user) m.content,
+      if (history.isEmpty ||
+          history.last.role != ChatRole.user ||
+          history.last.content.trim() != current.trim())
+        current,
+    ];
+    final safe = scrubTurns(messages);
+    return safe.length > limit ? safe.sublist(safe.length - limit) : safe;
   }
 
   static Stream<String> streamReply({
@@ -260,7 +308,7 @@ PANTANGAN:
         apiKey: apiKey.trim(),
         modelName: modelName,
         history: history,
-        currentMessage: scrubPii(currentMessage),
+        currentMessage: currentMessage,
         controller: controller,
         cancelToken: cancelToken,
       );
@@ -346,25 +394,9 @@ PANTANGAN:
       },
     ));
 
-    final recent =
-        history.length > 8 ? history.sublist(history.length - 8) : history;
-
-    final alreadyEndsWithCurrent = recent.isNotEmpty &&
-        recent.last.role == ChatRole.user &&
-        recent.last.content.trim() == currentMessage.trim();
-
-    final messagesPayload = <Map<String, String>>[
-      for (final m in recent)
-        if (m.role == ChatRole.user)
-          {
-            'role': 'user',
-            'content': scrubPii(m.content),
-          },
-      if (!alreadyEndsWithCurrent)
-        {
-          'role': 'user',
-          'content': scrubPii(currentMessage),
-        },
+    final messagesPayload = [
+      for (final text in _recentUserTurns(history, currentMessage, 15))
+        {'role': 'user', 'content': text},
     ];
 
     try {
@@ -497,31 +529,15 @@ PANTANGAN:
     final url =
         'https://generativelanguage.googleapis.com/v1beta/models/$modelName:streamGenerateContent?alt=sse';
 
-    final contents = <Map<String, dynamic>>[];
-
-    // Masukkan sliding history (maks 6 pesan terakhir) dengan penyamaran PII tanpa duplikasi pesan terakhir
-    final recent =
-        history.length > 6 ? history.sublist(history.length - 6) : history;
-    final alreadyEndsWithCurrent = recent.isNotEmpty &&
-        recent.last.role == ChatRole.user &&
-        scrubPii(recent.last.content).trim() == currentMessage.trim();
-    for (final m in recent.where((m) => m.role == ChatRole.user)) {
-      contents.add({
-        'role': m.role.toApiRole(),
-        'parts': [
-          {'text': scrubPii(m.content)}
-        ],
-      });
-    }
-
-    if (!alreadyEndsWithCurrent) {
-      contents.add({
-        'role': 'user',
-        'parts': [
-          {'text': currentMessage}
-        ],
-      });
-    }
+    final contents = [
+      for (final text in _recentUserTurns(history, currentMessage, 6))
+        {
+          'role': 'user',
+          'parts': [
+            {'text': text}
+          ]
+        },
+    ];
 
     final requestBody = {
       'system_instruction': {

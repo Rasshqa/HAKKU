@@ -45,7 +45,7 @@ export default function TentangPage() {
 
           <div className="space-y-3 text-xs sm:text-sm text-brand-text/90 leading-relaxed">
             <p>
-              HAKKU <strong>bukan kantor advokat, bukan aparat penegak hukum, dan bukan lembaga peradilan</strong>. Informasi yang disajikan merupakan pemetaan awal berdasarkan peraturan perundang-undangan yang berlaku dan tidak menggantikan nasihat hukum advokat berlisensi.
+              HAKKU <strong>bukan kantor advokat, bukan aparat penegak hukum, dan bukan lembaga peradilan</strong>. Materi ini merupakan panduan awal. Belum semua rujukan mendapat telaah ahli. Periksa aturan yang berlaku pada tanggal kejadian bersama pendamping hukum.
             </p>
             <p>
               Fokus layanan kami adalah membantu warga merapikan fakta kejadian, menghitung hak normatif secara terukur, menyusun daftar bukti menurut jenis perkara & UU ITE, serta menyusun draf surat formil yang siap digunakan.
@@ -75,7 +75,7 @@ export default function TentangPage() {
 
           <div className="space-y-3 text-xs sm:text-sm text-brand-text/90 leading-relaxed">
             <p>
-              Analisis daring dapat mengirim pesan pengguna, kategori dan hasil alat ke penyedia AI, termasuk penyedia cadangan. Data yang disamarkan otomatis masih dapat dikenali dari konteks. Hapus identitas dan rahasia sebelum mengirim. Permintaan melalui 9router dapat diteruskan ke penyedia lain. HAKKU hanya beralih langsung ke Gemini jika pengelola mengaktifkan opsi cadangan. Masa simpan bergantung pada penyedia dan paket layanan.
+              Analisis daring dapat mengirim pesan pengguna, kategori dan hasil alat ke penyedia AI, termasuk penyedia cadangan. Data yang disamarkan otomatis masih dapat dikenali dari konteks. Hapus identitas dan rahasia sebelum mengirim. Permintaan melalui 9router dapat diteruskan ke penyedia lain. HAKKU hanya beralih langsung ke Gemini jika pengelola mengaktifkan opsi cadangan. Server meminta agar jawaban 9router tidak disimpan. Permintaan ini tidak menjamin penghapusan log oleh penyedia. Masa simpan bergantung pada penyedia dan paket layanan.
             </p>
             <p>
               Layanan Gemini gratis dapat memakai masukan dan jawaban untuk pengembangan produk serta peninjauan manusia. Google menjelaskan penyimpanan masukan, konteks, dan jawaban selama 55 hari dalam <a className="underline" href="https://ai.google.dev/gemini-api/docs/usage-policies">kebijakan pemantauan penyalahgunaan</a>. Lihat{" "}

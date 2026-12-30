@@ -113,7 +113,8 @@ export function needsFactConfirmation(turns: string[]): boolean {
   if (/\b(?:yang (?:tadi|itu|sebelumnya)|seperti tadi|sama seperti sebelumnya|nominal tersebut|tanggal tersebut|kasus itu|pihak tersebut|pakai data lama)\b/i.test(current)) return true;
   const boundary = turns.findLastIndex(turn =>
     /^\s*(?:saya konfirmasi|data final|konfirmasi ulang)\s*[:,]/i.test(turn));
-  const active = turns.slice(Math.max(0, boundary)).filter(turn => !hasUnconfirmedInput(turn));
+  const correction = turns.findLastIndex(turn => /\b(?:ralat|koreksi|salah ketik)\b/i.test(turn));
+  const active = turns.slice(Math.max(0, boundary, correction + 1)).filter(turn => !hasUnconfirmedInput(turn));
   const different = (values: (string | number)[]) => new Set(values).size > 1;
   const story = active.join("\n").toLowerCase();
   if (/hitung|simulasi|estimasi|berapa/i.test(current) && /pesangon|kompensasi|phk|upmk|uang pisah/i.test(current)) {
@@ -129,6 +130,8 @@ export function needsFactConfirmation(turns: string[]): boolean {
       different(story.match(/\b\d{4}-\d{2}-\d{2}\b/g) ?? [])) return true;
   if (/ubah|perbarui|tutup|selesaikan/i.test(current) &&
       different(story.match(/\bhk-\d{4}-[a-z0-9]{4,20}\b/g) ?? [])) return true;
+  if (/ingatkan|pengingat|jadwalkan/i.test(current) &&
+      different([...story.matchAll(/\b(\d+)\s*hari\b/g)].map(match => Number(match[1])))) return true;
   if (/somasi|bipartit|pengaduan|surat/i.test(current)) {
     const recipients = [...story.matchAll(/\b(?:kepada|penerima|tujuan)\s*:?\s*([^,;\n]+)/g)]
       .map(match => match[1].split(/\s+(?:dengan|sebesar|senilai|dan)\b/)[0].trim().replace(/[.!?]+$/, ""));
@@ -136,6 +139,15 @@ export function needsFactConfirmation(turns: string[]): boolean {
         .map(match => match[1].trim()))) return true;
   }
   return false;
+}
+
+export function requestedReferral(assessment: ConsultationAssessment, message: string, keyword?: string) {
+  const normalize = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const target = normalize(keyword ?? "");
+  if (keyword === undefined) return getReferralsByCategory(assessment.category)[0];
+  if (target.length < 3 || !(" " + normalize(message) + " ").includes(" " + target + " ")) return;
+  return VERIFIED_REFERRAL_SERVICES.find(service =>
+    [service.name, service.serviceType].some(field => (" " + normalize(field) + " ").includes(" " + target + " ")));
 }
 
 export function hasSingleCaseCode(text: string, code: string) {
@@ -148,6 +160,8 @@ export function supportsCalculation(text: string, facts: SeveranceFacts) {
   if (!/hitung|simulasi|estimasi|berapa|kalkulator/i.test(text) ||
       !/pesangon|kompensasi|phk|upmk|uang pisah/i.test(text)) return false;
   if (/\b(?:tidak|belum|mungkin|bukan|atau|kurang|sekitar)\b/i.test(text)) return false;
+  if (/\b(?:per\s+(?:hari|minggu|tahun)|harian|mingguan|tahunan|gaji lama|upah lama|gaji sebelumnya|perkiraan|estimasi upah)\b/i.test(text)) return false;
+  if (/\b(?:gaji|upah)\b[^,;\n]*\d[^,;\n]*(?:sampai|hingga|s\.d\.|[-–])\s*(?:rp\.?\s*)?\d/i.test(text)) return false;
   const reason = TERMINATION_REASONS.find(r => r.id === facts.terminationReason);
   if (!reason?.applicableTo.includes(facts.employmentType)) return false;
   const contracts: string[] = [...text.toLowerCase().matchAll(/\bpkwtt?\b/g)].map(match => String(match[0]));
@@ -286,9 +300,12 @@ export function documentFactsMatch(
   };
   const requested = Object.keys(templates).filter(key => templates[key as LegalDocumentType].test(message));
   if (requested.length !== 1 || requested[0] !== draft.documentType) return false;
+  if (/\b(?:atau|bukan|belum pasti|pihak tersebut|yang tadi|orang itu)\b/i.test(message)) return false;
   const recipient = draft.recipientName?.trim();
   if (recipient !== undefined) {
     const start = message.indexOf(recipient);
+    if (/\b(?:dia|beliau|mereka|tersebut|itu|tadi|sebelumnya)\b/i.test(recipient) ||
+        /\[(?:IDENTITAS|EMAIL|NOMOR_HP)_DISAMARKAN\]/.test(recipient)) return false;
     if (!recipient || start < 0 || !/\b(?:kepada|penerima|untuk|ke|tujuan)\s*:?\s*$/i.test(message.slice(0,start))) return false;
     if (!/^(?:\s*$|[,.;!?\n]|\s+(?:dengan|sebesar|senilai|dan)\b)/i.test(message.slice(start + recipient.length))) return false;
   }
@@ -383,6 +400,107 @@ function buildQueryString(params: Record<string, string | number | boolean | und
 
 
 /**
+ * Penjaga relevansi tool sisi server (Consultation-First Guard):
+ * Mencegah LLM memicu kartu perangkat/tool yang tidak diminta pengguna pada obrolan biasa,
+ * sapaan, atau penggalian fakta awal — kecuali diminta eksplisit, data lengkap, atau darurat.
+ */
+export function isToolRelevantToUserRequest(
+  toolName: string,
+  userText: string,
+  assessment: ConsultationAssessment
+): boolean {
+  const text = userText.trim();
+  if (!text) return false;
+  if (!["trigger_emergency_protocol", "emergency_alert"].includes(toolName) && (assessment.needsConfirmation || hasUnconfirmedInput(text))) return false;
+
+  switch (toolName) {
+    case "trigger_emergency_protocol":
+    case "emergency_alert":
+      return (
+        assessment.urgencyLevel === "urgent_safety" ||
+        /(kdrt|ancaman\s+fisik|pisau|senjata|bunuh|culik|pukul|kekerasan|darurat|polisi\s+sekarang)/i.test(
+          text
+        )
+      );
+
+    case "calculate_severance": {
+      if (!/pesangon|kompensasi|phk|pkwtt?|uang pisah/i.test(text)) return false;
+      const hasNumericAmount =
+        /\b\d[\d.,]*\s*(juta|jt|ribu|rb)\b|rp\s*\d|\b\d{6,}\b/i.test(text);
+      const asksToCalculate =
+        /(hitung(kan)?|kalkulator|simulasi|berapa\s+(estimasi\s+)?(pesangon|kompensasi|uang\s+pisah|hak\s+uang))/i.test(
+          text
+        );
+      return hasNumericAmount && asksToCalculate;
+    }
+
+    case "analyze_contract": {
+      const asksContractAudit =
+        /(cek\s+kontrak|audit\s+kontrak|periksa\s+(kontrak|pasal|klausul)|bedah\s+(kontrak|pasal|klausul))/i.test(
+          text
+        );
+      const looksLikeClause =
+        text.length >= 120 &&
+        /\b(pasal\s+\d+|pihak\s+pertama|pihak\s+kedua|perjanjian\s+kerja|masa\s+percobaan|denda\s+penalti)\b/i.test(
+          text
+        );
+      return asksContractAudit || looksLikeClause;
+    }
+
+    case "prepare_legal_document":
+    case "prepare_document":
+      return (
+        /(buat(kan)?|siapkan|susun|bikin|cetak|draf(t)?|format|template|tolong\s+surat)\s+.*(surat|somasi|bipartit|pengaduan|laporan|kronologi|disnaker|bpsk)/i.test(
+          text
+        ) ||
+        /\b(draf\s+somasi|surat\s+bipartit|surat\s+somasi|surat\s+pengaduan|surat\s+teguran|surat\s+mediasi)\b/i.test(
+          text
+        )
+      );
+
+    case "create_case_record":
+    case "save_case_proposal":
+      return !/\b(?:jangan|tidak|batal|belum)\s+(?:pernah\s+)?(?:simpan|catat|arsip|masukkan|buat)/i.test(text) &&
+        /(simpan|catat|arsip(kan)?|masukkan|buat\s+berkas)\s+.*?(kasus|perkara|berkas|riwayat)/i.test(
+        text
+      );
+
+    case "update_case_status":
+    case "query_user_cases":
+    case "open_case":
+      return (
+        /\bHK-\d{4}-\d{3,6}\b/i.test(text) ||
+        /(kasus\s+saya|berkas\s+saya|cek\s+kasus|daftar\s+kasus|status\s+(kasus|perkara)|ubah\s+status|perbarui\s+status|tutup\s+kasus|selesai(kan)?\s+kasus)/i.test(
+          text
+        )
+      );
+
+    case "check_deadline":
+      return /(tenggat|batas\s+waktu|daluwarsa|kadaluarsa|berapa\s+(hari|lama)|deadline|kapan\s+batas)/i.test(
+        text
+      );
+
+    case "schedule_legal_reminder":
+      return /(pengingat|ingatkan|jadwal(kan)?|kalender|reminder|notifikasi)/i.test(
+        text
+      );
+
+    case "find_legal_aid":
+      return /(lbh|bantuan\s+hukum|pengacara\s+gratis|advokat|lapor\s+ke\s+mana|kontak\s+(disnaker|ojk|bpsk|polri|sapa|lbh)|rujukan|instansi\s+pengaduan|cari(kan)?\s+lbh)/i.test(
+        text
+      );
+
+    case "open_evidence":
+      return /(matriks\s+bukti|audit\s+bukti|cek\s+kelengkapan\s+bukti|susun\s+alat\s+bukti)/i.test(
+        text
+      );
+
+    default:
+      return false;
+  }
+}
+
+/**
  * Mengeksekusi intent tervalidasi dengan engine resmi HAKKU (<5ms, zero extra LLM call)
  */
 export function executeAgentIntents(
@@ -408,6 +526,8 @@ export function executeAgentIntents(
   for (const intent of intents) {
     if (cards.length >= 2) break;
     if (seenTypes.has(intent.type)) continue;
+    if (!RawActionIntentSchema.safeParse(intent).success ||
+        !isToolRelevantToUserRequest(intent.type, context.lastUserMessage, context.assessment)) continue;
 
     const card = materializeIntent(intent, context);
     if (card) {
@@ -558,7 +678,7 @@ function materializeIntent(
     }
 
     case "analyze_contract": {
-      if (!contractMatches(intent.domain, context.lastUserMessage) || !context.lastUserMessage.includes(intent.clauseExcerpt)) return null;
+      if (intent.clauseExcerpt.trim().length < 20 || !contractMatches(intent.domain, context.lastUserMessage) || !context.lastUserMessage.includes(intent.clauseExcerpt)) return null;
       const audit = analyzeContractClauses(intent.domain, intent.clauseExcerpt);
       const prefill = {
         domain: intent.domain,
@@ -613,13 +733,10 @@ function materializeIntent(
     }
 
     case "open_evidence": {
-      const items =
-        intent.suggestedItems && intent.suggestedItems.length > 0
-          ? intent.suggestedItems
-          : context.assessment.missingEvidence;
+      const items = context.assessment.missingEvidence;
       const prefill = {
         category: context.assessment.category,
-        note: intent.focusNote || context.assessment.recommendedAction,
+        note: context.assessment.recommendedAction,
       };
 
       return {
@@ -628,7 +745,6 @@ function materializeIntent(
         badge: "MATRIKS ALAT BUKTI",
         title: "Siapkan & Audit Alat Bukti Anda",
         summary:
-          intent.focusNote ||
           "Susun kronologi dan periksa kelengkapan bukti sebelum mencetak.",
         metrics: items.slice(0, 2).map((item, idx) => ({
           label: `Prioritas Bukti ${idx + 1}`,
@@ -642,19 +758,8 @@ function materializeIntent(
     }
 
     case "find_legal_aid": {
-      const byCategory = getReferralsByCategory(context.assessment.category);
-      const keyword = (intent.keyword || "").toLowerCase().trim();
-      const matched =
-        (keyword
-          ? VERIFIED_REFERRAL_SERVICES.find(
-              (r) =>
-                r.name.toLowerCase().includes(keyword) ||
-                r.serviceType.toLowerCase().includes(keyword) ||
-                r.description.toLowerCase().includes(keyword)
-            )
-          : undefined) ||
-        byCategory[0] ||
-        VERIFIED_REFERRAL_SERVICES[0];
+      const matched = requestedReferral(context.assessment, context.lastUserMessage, intent.keyword);
+      if (!matched) return null;
 
       const cleanPhone = matched.phone?.match(/[\d\-+()]+/)?.[0];
 
@@ -689,7 +794,6 @@ function materializeIntent(
         badge: `BERKAS ${owned.caseCode}`,
         title: owned.title,
         summary:
-          intent.reason ||
           `Kategori ${owned.categoryLabel} • Status: ${owned.status}.`,
         primaryLabel: "Buka Berkas Kasus",
         webHref: `/kasus/${owned.caseCode}`,
@@ -697,26 +801,12 @@ function materializeIntent(
       };
     }
 
-    case "save_case_proposal": {
-      return {
-        id: `act_save_${Date.now()}`,
-        type: "save_case_proposal",
-        badge: "SIMPAN PERKARA",
-        title: intent.title,
-        summary: intent.summary,
-        primaryLabel: "Simpan ke Kasus Saya",
-        webHref: "/kasus",
-        mobileRoute: "/kasus",
-        prefill: {
-          title: intent.title,
-          summary: intent.summary,
-          category: context.assessment.category,
-        },
-      };
-    }
+    // Only the server-side approval gate may offer persistence.
+    case "save_case_proposal":
+      return null;
 
     case "emergency_alert":
-      return buildEmergencyCard(intent.reason);
+      return buildEmergencyCard();
 
     default:
       return null;

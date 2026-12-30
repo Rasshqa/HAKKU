@@ -176,13 +176,13 @@ export function ContractScannerWorkspace() {
               <SearchCheck className="w-4 h-4 text-brand-primary" />
               <span>Pemeriksaan Pra-Tanda Tangan</span>
               <span aria-hidden="true">·</span>
-              <span>Deteksi Klausul Timpang & Batal Demi Hukum</span>
+              <span>Pemeriksaan risiko klausul</span>
             </div>
             <h1 className="text-xl sm:text-2xl font-bold text-brand-text tracking-tight">
               Pemeriksa Klausul Kontrak & Perjanjian
             </h1>
             <p className="text-xs sm:text-sm text-brand-muted max-w-2xl leading-relaxed">
-              Tempelkan isi draf kontrak kerja (PKWT), perjanjian sewa tempat tinggal, atau syarat layanan pinjaman sebelum Anda tanda tangani. Sistem memetakan klausul yang bertentangan dengan undang-undang beserta kalimat usulan revisinya.
+              Tempelkan isi draf kontrak kerja (PKWT), perjanjian sewa tempat tinggal, atau syarat layanan pinjaman sebelum Anda tanda tangani. Sistem menandai pola risiko dan menyarankan revisi. Mintalah pendamping hukum memeriksa isi lengkap dan pengecualian yang berlaku.
             </p>
           </div>
 
@@ -375,7 +375,7 @@ export function ContractScannerWorkspace() {
                     : "bg-white/80 text-[#1B365D] hover:bg-white"
                 }`}
               >
-                Sesuai Regulasi ({auditResult.safeCount})
+                Tanpa indikasi risiko ({auditResult.safeCount})
               </button>
             </div>
           </div>

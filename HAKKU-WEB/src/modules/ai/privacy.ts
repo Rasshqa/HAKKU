@@ -7,6 +7,9 @@ export interface PiiScrubResult {
 }
 
 const PII_PATTERNS: Array<{ type: string; pattern: RegExp; replacement: string }> = [
+  { type: "secret", pattern: /\b(?:bearer|api[_ -]?key|access[_ -]?token|refresh[_ -]?token|cvv|cvc|kode keamanan)\b["\s:=]+[^\s,;"}]+/gi, replacement: "[RAHASIA_DISAMARKAN]" },
+  { type: "identity", pattern: /\b(?:nama ibu kandung|nama ayah|nama korban|nama pelapor|nama pemohon|nama tergugat|nama penggugat|tempat tanggal lahir|tanggal lahir|ttl|alamat ktp|alamat lengkap|alamat sekarang|berkediaman di|tinggal di)\b\s*[:=]?\s*[^,;!?\n"{}]+/gi, replacement: "[IDENTITAS_DISAMARKAN]" },
+  { type: "email", pattern: /[\w%+.-]{1,100}\s+(?:at|arroba)\s+[\w-]+(?:\s+dot\s+[\w-]+)+/gi, replacement: "[EMAIL_DISAMARKAN]" },
   { type: "secret", pattern: /\b(?:otp|pin|kode verifikasi)\s*[:=#-]?\s*\d(?:[\s.-]*\d){3,}\b/gi, replacement: "[RAHASIA_DISAMARKAN]" },
   { type: "email", pattern: /(?<![\w%+.-])[\w%+-]+(?:\s*\.\s*[\w%+-]+){0,20}\s*(?:@|\[at\]|\(at\))\s*[\w-]+(?:\s*(?:\.|\[dot\]|\(dot\))\s*[\w-]+)+/gi, replacement: "[EMAIL_DISAMARKAN]" },
   { type: "identity", pattern: /\b(?:nama saya adalah|saya bernama|nama saya|nama lengkap|tinggal di|beralamat di|berdomisili di|tempat tinggal|alamat surel|nama pemegang rekening)\s*[:=]?\s*[^,;!?\n"{}]{2,240}/gi, replacement: "[IDENTITAS_DISAMARKAN]" },
@@ -83,6 +86,7 @@ const PII_PATTERNS: Array<{ type: string; pattern: RegExp; replacement: string }
     pattern: /\b(?:no\.?\s*(?:rek(?:ening)?|hp|telp)|norek|rekening|nik|npwp|ktp|kk|iban|bca|bni|bri|mandiri|bsi|cimb|danamon)\b\s*[:=#.-]?\s*(?:\+?62\s*)?(?:\d[ ().-]?){6,21}\d\b/gi,
     replacement: "[IDENTITAS_DISAMARKAN]",
   },
+  { type: "identity", pattern: /\b(?:nomor\s+)?(?:bpjs|nokk|no\s*kk|npwp|nik|ktp|rekening|norek|no\.?\s*rek|no\.?\s*hp|whatsapp|telepon|ponsel|wa|hp)\b\s*(?:saya|adalah)?\s*[:=#.-]?\s*\+?\d(?:[\s()._\/–—-]*\d){3,}/gi, replacement: "[IDENTITAS_DISAMARKAN]" },
   // Mask grouped identifiers before the final contiguous digit fallback.
   {
     type: "identifier",
@@ -207,7 +211,7 @@ export function verifyCitationsAgainstCorpus(text: string): CitationVerification
 // Provider prose may include an invented instrument without any numbered article.
 export function hasGeneratedCitation(text: string): boolean {
   const plain = text.normalize("NFKC").replace(/[*_\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, "");
-  return /\b(?:u[\s.]+u|p[\s.]+p|(?:pasal|uu|pp)\d+\w*|peraturan\s+\w+|permen\w*|pergub|perwali|perbup|perkap|perkaba\w*|keputusan\s+\w+|putusan|klausul\s+\d+|jo\.\s*pasal|(?:menurut|berdasarkan|sesuai)\s+(?:ketentuan|hukum|aturan|regulasi)|(?:hukum|aturan|regulasi)\s+(?:mewajibkan|melarang|menjamin|menetapkan)|(?:pasti|dijamin)\s+(?:menang|berhasil|berhak)|https?:\/\/|pasal|ayat|uu(?:d)?|undang[- ]undang|pp|perda|sema|surat\s+edaran|keppres|inpres|skep|kepmen\w*|yurisprudensi|pojk|perpu|perppu|perpres|perma|kuh(?:ap|p(?:erdata)?))\b/i.test(plain);
+  return /\b(?:(?:secara|demi)\s+hukum|(?:menurut|berdasarkan)\s+(?:ketetapan|putusan|surat|konstitusi|yurisprudensi)|(?:wajib|harus)\s+(?:membayar|mengganti|menyerahkan|dipidana)|(?:terbukti|otomatis)\s+(?:bersalah|sah|melanggar|berhak)|(?:terancam|diancam|dijatuhi)\s+(?:hukuman|pidana|denda)|(?:batal|tidak sah)\s+demi|(?:peraturan|regulasi|hukum)\s+(?:menyatakan|mengatur|menentukan)|(?:pasal|ayat|uu|pp)\s*[:.-]?\s*\d+[a-z]*|u[\s.]+u|p[\s.]+p|(?:pasal|uu|pp)\d+\w*|peraturan\s+\w+|permen\w*|pergub|perwali|perbup|perkap|perkaba\w*|keputusan\s+\w+|putusan|klausul\s+\d+|jo\.\s*pasal|(?:menurut|berdasarkan|sesuai)\s+(?:ketentuan|hukum|aturan|regulasi)|(?:hukum|aturan|regulasi)\s+(?:mewajibkan|melarang|menjamin|menetapkan)|(?:pasti|dijamin)\s+(?:menang|berhasil|berhak)|https?:\/\/|pasal|ayat|uu(?:d)?|undang[- ]undang|pp|perda|sema|surat\s+edaran|keppres|inpres|skep|kepmen\w*|yurisprudensi|pojk|perpu|perppu|perpres|perma|kuh(?:ap|p(?:erdata)?))\b/i.test(plain);
 }
 
 export function filterLegalReply(text: string, permittedLabels?: readonly string[]) {
@@ -215,7 +219,9 @@ export function filterLegalReply(text: string, permittedLabels?: readonly string
   const kept = lines.filter(line => {
     if (!hasGeneratedCitation(line)) return true;
     const normalized = line.normalize("NFKC").replace(/[*_\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, "");
-    if (permittedLabels && !permittedLabels.includes(normalized.trim())) return false;
+    // When the caller supplies the server's category labels, accept only a
+    // verbatim label on its own line, never a title plus generated commentary.
+    if (permittedLabels) return permittedLabels.includes(line.trim());
     const check = verifyCitationsAgainstCorpus(normalized);
     if (!check.matchedCorpusIds.length || check.unmatchedArticles.length) return false;
     let rest = normalized.toLowerCase();

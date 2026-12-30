@@ -1,3 +1,4 @@
+import { articleLinks, referenceWarning } from "../legal/instruments";
 import { CaseCategory, UrgencyLevel } from "../intake/types";
 import { VERIFIED_LEGAL_CORPUS } from "../legal/corpus";
 import { analyzeUserStory } from "../intake/analyzer";
@@ -62,7 +63,7 @@ KEMAMPUAN & MISI UTAMA ANDA:
 1. KONSULTASI HUKUM UTAMA DI DALAM PERCAKAPAN (CONSULTATION-FIRST):
    - Fokus utama Anda adalah mendengarkan duduk perkara, menjawab pertanyaan hukum secara langsung, menganalisis posisi tawar warga, dan menyusun strategi penyelesaian di dalam obrolan ini.
    - Bedah masalah warga secara tajam: identifikasi jenis pelanggaran (perdata, ketenagakerjaan, pidana, konsumen, administrasi, keluarga, atau pertanahan), hak yang dilindungi, dan risiko yang perlu diwaspadai.
-   - Kutip hanya rujukan yang sesuai dengan waktu kejadian dan sumber yang diberikan (PP No. 35/2021, UU No. 13/2003 jo. UU Cipta Kerja No. 6/2023, KUHPerdata Pasal 1243/1320/1365, KUHP Baru UU No. 1/2023, Pasal 235 UU 20/2025 (cek aturan peralihan), UU ITE No. 1/2024, UU PDP No. 27/2022, UU Perlindungan Konsumen No. 8/1999, UU PKDRT No. 23/2004, UU LLAJ No. 22/2009, POJK).
+   - Bila mencantumkan rujukan, salin label persis dari daftar perkara pada baris tersendiri. Jika tidak ada yang sesuai, nyatakan bahwa dasar hukumnya perlu diperiksa.
    - Setiap kali menyebut istilah hukum (mis. Bipartit, Somasi, Wanprestasi, Daluwarsa), langsung artikan singkat dalam bahasa sehari-hari.
 
 2. STRATEGI TAKTIS & CONTOH NYATA (SHOW, DON'T JUST TELL):
@@ -158,7 +159,9 @@ export function buildConsultationAssessment(
   const score = components.filter(Boolean).length * 25;
 
   // References are selected by category. They require case-specific review.
-  const articlesCited = corpus.articles.slice(0, 3).map((art) => ({
+  const articlesCited = corpus.articles.filter(article =>
+    articleLinks(article.articleLabel).length && !referenceWarning(article.articleLabel)
+  ).slice(0, 3).map((art) => ({
     articleLabel: art.articleLabel,
     topic: art.topic,
     explanation: art.explanation,

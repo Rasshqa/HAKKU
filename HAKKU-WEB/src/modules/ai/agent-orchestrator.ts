@@ -5,10 +5,6 @@ import { EmploymentType } from "../calculator/types";
 import { analyzeContractClauses } from "../contract/analyzer";
 import { ContractDomainType } from "../contract/types";
 import { LegalDocumentType } from "../document/types";
-import {
-  getReferralsByCategory,
-  VERIFIED_REFERRAL_SERVICES,
-} from "../referral/directory";
 import { getCaseRepository } from "../db/repository";
 import { CaseStatus } from "../db/types";
 import {
@@ -18,8 +14,9 @@ import {
   supportsCalculation,
   contractMatches,
   documentFactsMatch,
-  hasUnconfirmedInput,
+  isToolRelevantToUserRequest,
   hasSingleCaseCode,
+  requestedReferral,
   localIntents,
   clarification,
   extractActionIntentsFromReply,
@@ -331,106 +328,7 @@ const APPROVAL_GATED_TOOLS = new Set([
 const ROUND_1_TIMEOUT_MS = 7_000;
 const ROUND_2_TIMEOUT_MS = 5_000;
 
-/**
- * Penjaga relevansi tool sisi server (Consultation-First Guard):
- * Mencegah LLM memicu kartu perangkat/tool yang tidak diminta pengguna pada obrolan biasa,
- * sapaan, atau penggalian fakta awal — kecuali diminta eksplisit, data lengkap, atau darurat.
- */
-export function isToolRelevantToUserRequest(
-  toolName: string,
-  userText: string,
-  assessment: ConsultationAssessment
-): boolean {
-  const text = userText.trim();
-  if (!text) return false;
-  if (!["trigger_emergency_protocol", "emergency_alert"].includes(toolName) && (assessment.needsConfirmation || hasUnconfirmedInput(text))) return false;
-
-  switch (toolName) {
-    case "trigger_emergency_protocol":
-    case "emergency_alert":
-      return (
-        assessment.urgencyLevel === "urgent_safety" ||
-        /(kdrt|ancaman\s+fisik|pisau|senjata|bunuh|culik|pukul|kekerasan|darurat|polisi\s+sekarang)/i.test(
-          text
-        )
-      );
-
-    case "calculate_severance": {
-      if (!/pesangon|kompensasi|phk|pkwtt?|uang pisah/i.test(text)) return false;
-      const hasNumericAmount =
-        /\b\d[\d.,]*\s*(juta|jt|ribu|rb)\b|rp\s*\d|\b\d{6,}\b/i.test(text);
-      const asksToCalculate =
-        /(hitung(kan)?|kalkulator|simulasi|berapa\s+(estimasi\s+)?(pesangon|kompensasi|uang\s+pisah|hak\s+uang))/i.test(
-          text
-        );
-      return hasNumericAmount && asksToCalculate;
-    }
-
-    case "analyze_contract": {
-      const asksContractAudit =
-        /(cek\s+kontrak|audit\s+kontrak|periksa\s+(kontrak|pasal|klausul)|bedah\s+(kontrak|pasal|klausul))/i.test(
-          text
-        );
-      const looksLikeClause =
-        text.length >= 120 &&
-        /\b(pasal\s+\d+|pihak\s+pertama|pihak\s+kedua|perjanjian\s+kerja|masa\s+percobaan|denda\s+penalti)\b/i.test(
-          text
-        );
-      return asksContractAudit || looksLikeClause;
-    }
-
-    case "prepare_legal_document":
-    case "prepare_document":
-      return (
-        /(buat(kan)?|siapkan|susun|bikin|cetak|draf(t)?|format|template|tolong\s+surat)\s+.*(surat|somasi|bipartit|pengaduan|laporan|kronologi|disnaker|bpsk)/i.test(
-          text
-        ) ||
-        /\b(draf\s+somasi|surat\s+bipartit|surat\s+somasi|surat\s+pengaduan|surat\s+teguran|surat\s+mediasi)\b/i.test(
-          text
-        )
-      );
-
-    case "create_case_record":
-    case "save_case_proposal":
-      return !/\b(?:jangan|tidak|batal|belum)\s+(?:pernah\s+)?(?:simpan|catat|arsip|masukkan|buat)/i.test(text) &&
-        /(simpan|catat|arsip(kan)?|masukkan|buat\s+berkas)\s+.*?(kasus|perkara|berkas|riwayat)/i.test(
-        text
-      );
-
-    case "update_case_status":
-    case "query_user_cases":
-    case "open_case":
-      return (
-        /\bHK-\d{4}-\d{3,6}\b/i.test(text) ||
-        /(kasus\s+saya|berkas\s+saya|cek\s+kasus|daftar\s+kasus|status\s+(kasus|perkara)|ubah\s+status|perbarui\s+status|tutup\s+kasus|selesai(kan)?\s+kasus)/i.test(
-          text
-        )
-      );
-
-    case "check_deadline":
-      return /(tenggat|batas\s+waktu|daluwarsa|kadaluarsa|berapa\s+(hari|lama)|deadline|kapan\s+batas)/i.test(
-        text
-      );
-
-    case "schedule_legal_reminder":
-      return /(pengingat|ingatkan|jadwal(kan)?|kalender|reminder|notifikasi)/i.test(
-        text
-      );
-
-    case "find_legal_aid":
-      return /(lbh|bantuan\s+hukum|pengacara\s+gratis|advokat|lapor\s+ke\s+mana|kontak\s+(disnaker|ojk|bpsk|polri|sapa|lbh)|rujukan|instansi\s+pengaduan|cari(kan)?\s+lbh)/i.test(
-        text
-      );
-
-    case "open_evidence":
-      return /(matriks\s+bukti|audit\s+bukti|cek\s+kelengkapan\s+bukti|susun\s+alat\s+bukti)/i.test(
-        text
-      );
-
-    default:
-      return false;
-  }
-}
+export { isToolRelevantToUserRequest } from "./actions";
 
 /**
  * Sintesis deterministik jika LLM Putaran 2 gagal atau timeout agar hasil komputasi tool
@@ -528,6 +426,11 @@ async function executeReadOnlyTool(
     case "query_user_cases": {
       const requestedCode =
         typeof args.caseCode === "string" ? args.caseCode.trim().toUpperCase() : "";
+      const codes = ctx.lastUserMessage.match(/\bHK-\d{4}-[A-Z0-9]{3,20}\b/gi) ?? [];
+      if ((requestedCode && !hasSingleCaseCode(ctx.lastUserMessage, requestedCode)) ||
+          (!requestedCode && (codes.length || !/\b(?:daftar|arsip|semua|kasus saya|berkas saya)\b/i.test(ctx.lastUserMessage)))) {
+        return { stepTitle:"Arsip", outputSummary:"Konfirmasi satu kode perkara atau minta daftar kasus.", toolOutputJson:{error:"Kode belum jelas."} };
+      }
       let cases = ctx.userCases;
 
       if (ctx.userId && cases.length === 0) {
@@ -547,9 +450,6 @@ async function executeReadOnlyTool(
       }
 
       if (requestedCode) {
-        if (!hasSingleCaseCode(ctx.lastUserMessage, requestedCode)) {
-          return { stepTitle: "Arsip", outputSummary: "Konfirmasi kode perkara.", toolOutputJson: {found:false} };
-        }
         const matched = cases.find((c) => c.caseCode.toUpperCase() === requestedCode);
         if (matched) {
           return {
@@ -568,6 +468,7 @@ async function executeReadOnlyTool(
             },
           };
         }
+        return { stepTitle:"Arsip", outputSummary:"Kode tidak ditemukan di daftar aktif.", toolOutputJson:{found:false} };
       }
 
       return {
@@ -655,7 +556,7 @@ async function executeReadOnlyTool(
         return {
           stepTitle: "Audit Klausul Kontrak",
           outputSummary: "Teks pasal terlalu singkat untuk diaudit.",
-          toolOutputJson: { error: "Kutipan pasal minimal 15 karakter." },
+          toolOutputJson: { error: "Periksa jenis kontrak dan kutipan asli minimal 20 karakter." },
         };
       }
 
@@ -740,20 +641,11 @@ async function executeReadOnlyTool(
     }
 
     case "find_legal_aid": {
-      const keyword =
-        typeof args.keyword === "string" ? args.keyword.toLowerCase().trim() : "";
-      const byCategory = getReferralsByCategory(ctx.assessment.category);
-      const matched =
-        (keyword
-          ? VERIFIED_REFERRAL_SERVICES.find(
-              (r) =>
-                r.name.toLowerCase().includes(keyword) ||
-                r.serviceType.toLowerCase().includes(keyword) ||
-                r.description.toLowerCase().includes(keyword)
-            )
-          : undefined) ||
-        byCategory[0] ||
-        VERIFIED_REFERRAL_SERVICES[0];
+      const matched = requestedReferral(ctx.assessment, ctx.lastUserMessage,
+        typeof args.keyword === "string" ? args.keyword : undefined);
+      if (!matched) {
+        return { stepTitle:"Rujukan", outputSummary:"Sebutkan instansi tujuan.", toolOutputJson:{error:"Instansi belum dikonfirmasi."} };
+      }
 
       const cleanPhone = matched.phone?.match(/[\d\-+()]+/)?.[0];
 
@@ -955,7 +847,7 @@ function stageApprovalGate(
       if (!z.number().int().min(1).max(365).safeParse(args.daysFromNow).success) return null;
       if (/\b(?:kerja|atau|jangan|batal|bukan)\b/i.test(ctx.lastUserMessage)) return null;
       const intervals = [...ctx.lastUserMessage.matchAll(/\b(\d{1,3})\s*hari\b/gi)];
-      if (intervals.length !== 1) return null;
+      if (intervals.length !== 1 || /\b(?:sebelum|sesudah|minggu|bulan|tahun|kemarin|besok|sekitar|kurang lebih)\b|\d[.,/-]\d/i.test(ctx.lastUserMessage)) return null;
       const requestedDays = intervals[0];
       if (!requestedDays || Number(requestedDays[1]) !== args.daysFromNow) return null;
       if (/\d{4}-\d{2}-\d{2}|hari\s+kerja/i.test(ctx.lastUserMessage)) return null;

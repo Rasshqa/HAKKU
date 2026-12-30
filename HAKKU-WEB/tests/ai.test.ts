@@ -121,3 +121,11 @@ describe("AI Engine: Validation & Provider Abstraction", () => {
     assert.equal(nineRouterCfg.geminiFallbackModelName, "gemini-2.5-flash");
   });
 });
+
+it("does not silently forward data to another provider after a configuration typo", t => {
+  const original = process.env;
+  process.env = {...original,LLM_PROVIDER:"gemni",GEMINI_API_KEY:"demo",NINE_ROUTER_API_KEY:"demo"};
+  t.after(()=>{process.env = original;});
+  assert.equal(resolveActiveAIConfig().provider,"mock");
+  assert.equal(resolveActiveAIConfig().geminiFallbackApiKey,"");
+});

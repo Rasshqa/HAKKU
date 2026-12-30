@@ -363,3 +363,23 @@ test("masks split identifiers and filters disguised authorities", () => {
     assert.equal(filterLegalReply(claim).text, "");
   }
 });
+
+test("protects multi-turn fragments, secrets and family details before context trimming", () => {
+  const turns = ["NIK 32104567","12348765, gaji 6 juta","CVV 489, nama ibu kandung Bunga, demo at contoh dot test","Bearer synthetic-token"].map(content => ({role:"user",content}));
+  for (const limit of [3,4]) {
+    const safe = JSON.stringify(prepareConversation(turns,limit));
+    assert.doesNotMatch(safe,/32104567|12348765|489|Bunga|demo|synthetic-token/);
+    assert.match(safe,/gaji 6 juta/);
+  }
+  for (const claim of ["Anda otomatis berhak.","Dia terancam pidana","Secara hukum ini sah"]) {
+    assert.equal(filterLegalReply(claim).text,"");
+  }
+});
+
+test("rejects ambiguous targets and non-monthly pay even for schema-valid tool inputs", () => {
+  const lastUserMessage = "Cari bantuan hukum untuk saya";
+  const assessment = buildConsultationAssessment([],lastUserMessage);
+  assert.deepEqual(executeAgentIntents([{type:"find_legal_aid",keyword:"Disnaker"}],{assessment,lastUserMessage}),[]);
+  assert.equal(documentFactsMatch("Buat somasi kepada dia", {documentType:"somasi_warning", recipientName:"dia"}),false);
+  assert.deepEqual(localIntents("Hitung pesangon PKWTT pensiun, upah 6 juta tanpa tunjangan per tahun masa kerja 4 tahun"),[]);
+});

@@ -3,8 +3,26 @@ import 'package:hakku_mobile/domain/contract/contract_models.dart';
 import 'package:hakku_mobile/domain/contract/contract_analyzer.dart';
 
 void main() {
+  test('distinguishes PKWTT from PKWT and conditions for compensation', () {
+    ContractAuditResult audit(String text) => ContractAnalyzer.analyze(
+        contractType: ContractDomainType.pkwtLabor, contractText: text);
+    final indefinite = audit(
+        'PKWTT dengan masa percobaan, tanpa uang kompensasi. Pekerja dilarang mengajukan tuntutan hukum.');
+    expect(
+        indefinite.findings.any((f) => f.id.startsWith('rule-pkwt-')), isFalse);
+    expect(indefinite.findings.single.legalBasis, contains('UU 2/2004'));
+    final fixed =
+        audit('PKWT tanpa uang kompensasi dan denda penalti lima kali gaji.');
+    expect(
+        fixed.findings.any((f) => f.explanation.contains('tenaga kerja asing')),
+        isTrue);
+    expect(fixed.findings.any((f) => f.recommendedRevision.contains('30 hari')),
+        isFalse);
+  });
   group('ContractAnalyzer Unit Tests', () {
-    test('deteksi klausul probation ilegal pada PKWT (Pasal 58 UU Ketenagakerjaan)', () {
+    test(
+        'deteksi klausul probation ilegal pada PKWT (Pasal 58 UU Ketenagakerjaan)',
+        () {
       const text = '''
       Pasal 3: Hubungan kerja ini adalah PKWT selama 1 tahun.
       Pekerja wajib menjalani masa percobaan (probation) selama 3 bulan.
@@ -41,7 +59,8 @@ void main() {
       );
     });
 
-    test('deteksi pemotongan deposit sepihak pada perjanjian sewa kontrakan', () {
+    test('deteksi pemotongan deposit sepihak pada perjanjian sewa kontrakan',
+        () {
       const text = '''
       Pemilik berhak melakukan pemotongan deposit tanpa rincian apabila kamar dinilai kurang bersih.
       ''';
@@ -57,7 +76,9 @@ void main() {
       );
     });
 
-    test('deteksi akses kontak ponsel ilegal oleh pinjaman online (UU PDP No. 27/2022)', () {
+    test(
+        'deteksi akses kontak ponsel ilegal oleh pinjaman online (UU PDP No. 27/2022)',
+        () {
       const text = '''
       Peminjam memberikan hak kepada kreditur untuk mengakses seluruh kontak dan akses galeri foto.
       ''';
@@ -74,7 +95,8 @@ void main() {
       );
     });
 
-    test('kontrak dengan klausul musyawarah terdeteksi sebagai klausul aman', () {
+    test('kontrak dengan klausul musyawarah terdeteksi sebagai klausul aman',
+        () {
       const text = '''
       Apabila terjadi perselisihan, Para Pihak sepakat mengutamakan musyawarah untuk mufakat.
       Pekerja didaftarkan pada program BPJS Ketenagakerjaan.

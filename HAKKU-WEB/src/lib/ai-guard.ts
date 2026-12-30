@@ -210,6 +210,20 @@ export function prepareConversation(
   history: ReadonlyArray<{role:string; content:string}>,
   limit: number
 ) {
-  return history.filter(m => m.role === "user").slice(-limit)
-    .map((message,index,turns) => providerTurn(message.content,index >= turns.length - 2));
+  const users = history.filter(m => m.role === "user");
+  // Check adjacent user turns before the context window drops the first fragment.
+  return users.map(({content}, index) => {
+    const previous = users[index - 1]?.content ?? "";
+    const next = users[index + 1]?.content ?? "";
+    const splitLeft = /\p{Nd}[\s().+/_-]*$/u.test(previous) && /^[\s().+/_-]*\p{Nd}/u.test(content);
+    const splitRight = /\p{Nd}[\s().+/_-]*$/u.test(content) && /^[\s().+/_-]*\p{Nd}/u.test(next);
+    const hidden = "[IDENTITAS_DISAMARKAN]";
+    if (splitLeft) content = content.replace(/^[\p{Nd}\s().+/_-]+/u, hidden);
+    if (splitRight) content = content.replace(/[\p{Nd}\s().+/_-]+$/u, hidden);
+    return {content, split:splitLeft || splitRight};
+  }).slice(-limit).map(({content,split},index,turns) => {
+    const turn = providerTurn(content,index >= turns.length - 2);
+    if (split) turn.redactedCount++;
+    return turn;
+  });
 }

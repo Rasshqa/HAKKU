@@ -7,7 +7,7 @@ enum LegalDocumentType {
     'bipartite_request',
     'Surat Permohonan Perundingan Bipartit',
     'Permohonan musyawarah wajib antara pekerja dan pengusaha sebelum mediasi Disnaker (maks. 30 hari kerja).',
-    'Pasal 3 & 6 UU No. 2 Tahun 2004 tentang PPHI jo. PP No. 35/2021',
+    'Pasal 3 & 6 UU No. 2 Tahun 2004 tentang PPHI',
     'Perselisihan hak upah, PHK sepihak, pesangon, kompensasi PKWT',
   ),
   disnakerTripartite(
@@ -35,7 +35,7 @@ enum LegalDocumentType {
     'legal_aid_chronology',
     'Permohonan Bantuan Hukum & Kronologi Perkara (LBH/Posbankum)',
     'Surat permohonan resmi disertai kronologi fakta dan daftar alat bukti untuk advokat Posbankum Pengadilan atau LBH terakreditasi.',
-    'Pasal 4 & 14 UU No. 16 Tahun 2011 tentang Bantuan Hukum',
+    'Pasal 4, 5 dan 14 UU 16/2011. Pemohon yang tidak mampu menyusun permohonan tertulis dapat mengajukan secara lisan.',
     'Semua jenis perkara pidana/perdata untuk pendampingan advokat pro bono',
   );
 
@@ -228,7 +228,8 @@ II. PERMOHONAN (PETITUM)
 Berdasarkan uraian tersebut di atas, dengan iktikad baik Pemohon mengajukan permohonan resmi kepada Pimpinan $recipient untuk melaksanakan pertemuan Perundingan Bipartit pada:
 Waktu Usulan : $meetingDate
 Tempat       : Kantor $recipient atau tempat lain yang disepakati bersama
-Agenda       : Musyawarah penyelesaian hak normatif pekerja dan pembuatan Risalah Perundingan Bipartit (Pasal 6 UU No. 2 Tahun 2004).
+Agenda       : Musyawarah penyelesaian hak normatif pekerja dan pembuatan Risalah Perundingan Bipartit.
+Setiap perundingan wajib dicatat dalam risalah yang ditandatangani para pihak sesuai Pasal 6 UU 2/2004. Cantumkan identitas dan alamat, waktu dan tempat, pokok perselisihan, pendapat para pihak, hasil serta tanggal dan tanda tangan.
 
 Mohon konfirmasi jadwal perundingan. Jika perundingan ditolak atau gagal, Pemohon dapat mencatatkan perselisihan dengan melampirkan bukti upaya bipartit sesuai Pasal 4 UU 2/2004.
 

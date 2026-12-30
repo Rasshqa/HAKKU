@@ -10,9 +10,10 @@ test("chat withholds adjacent unsupported claims and asks locally about conflict
     NINE_ROUTER_BASE_URL: "https://provider.example.test", DATABASE_URL: "" };
   t.after(() => { process.env = original; });
   const outbound: string[] = [];
+  let content = "Pergub 999/2099\nAnda otomatis mendapat hadiah.";
   t.mock.method(globalThis, "fetch", async (_url: string, init: RequestInit) => {
     outbound.push(String(init.body));
-    return Response.json({ choices: [{message: {content: "Pergub 999/2099\nAnda otomatis mendapat hadiah."}}] });
+    return Response.json({ choices: [{message: {content}}] });
   });
   const origin = "https://www.hakku.biz.id";
   const token = await createSessionToken({id:crypto.randomUUID(),name:"Demo",email:"demo@example.test"});
@@ -37,4 +38,15 @@ test("chat withholds adjacent unsupported claims and asks locally about conflict
   assert.match(second.reply,/Saya konfirmasi/);
   assert.equal(second.privacyMeta.modelUsed,"rule-engine");
   assert.deepEqual(second.approvalGates,[]);
+  content = "PP No. 35/2021 Pasal 15";
+  const third = await chat("Bagaimana kompensasi kontrak kerja PKWT di perusahaan saya?");
+  assert.deepEqual(third.groundingSources.map((s: {title:string}) => s.title), ["PP 35/2021"]);
+  assert.equal(JSON.parse(outbound.at(-1)!).store, false);
+  const count = outbound.length;
+  const land = await chat("Ada sengketa sertifikat tanah, batas tanah dan kepemilikan tanah di kantor pertanahan BPN.");
+  assert.equal(land.assessment.category, "property_land");
+  assert.equal(outbound.length,count);
+  assert.equal(land.privacyMeta.modelUsed,"rule-engine");
+  assert.deepEqual(land.groundingSources,[]);
+  assert.match(land.reply,/Belum ada rujukan/);
 });

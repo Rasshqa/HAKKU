@@ -1,3 +1,4 @@
+import { articleLinks } from "@/modules/legal/instruments";
 import { readBoundedJson } from "@/lib/security";
 import { CORPUS_VERSION } from "@/modules/legal/corpus";
 import { stageProposals } from "@/modules/db/approvals";
@@ -209,7 +210,8 @@ export async function POST(request: NextRequest) {
     const contextMessages = allMessages;
 
     const aiConfig = resolveActiveAIConfig();
-    const apiKey = aiConfig.apiKey;
+    const localOnly = !assessment.articlesCited.length;
+    const apiKey = localOnly ? "" : aiConfig.apiKey;
     const model = aiConfig.modelName;
 
     let aiReplyText = "";
@@ -261,14 +263,14 @@ ${verifiedArticlesBlock}${turnInstruction}`;
     ];
 
     const geminiKeyToUse =
-      aiConfig.provider === "gemini" ? apiKey : aiConfig.geminiFallbackApiKey;
+      localOnly ? "" : aiConfig.provider === "gemini" ? apiKey : aiConfig.geminiFallbackApiKey;
     const geminiModelToUse =
       aiConfig.provider === "gemini" ? model : aiConfig.geminiFallbackModelName;
 
     let actualModel = assessment.needsConfirmation ? "rule-engine" : model;
     const providerStarted = Date.now();
     const orchestratorResult = await runHakkiAgentOrchestrator({
-      provider: aiConfig.provider,
+      provider: localOnly ? "mock" : aiConfig.provider,
       baseUrl: aiConfig.baseUrl,
       apiKey,
       model,
@@ -319,14 +321,18 @@ ${verifiedArticlesBlock}${turnInstruction}`;
     const agentPlan = orchestratorResult.plan;
     const approvalGates = orchestratorResult.approvalGates;
 
-    const filtered = filterLegalReply(aiReplyText, assessment.articlesCited.map(article => article.articleLabel));
+    const permittedLabels = assessment.articlesCited.map(article => article.articleLabel)
+      .filter(label => articleLinks(label).length > 0);
+    const filtered = filterLegalReply(aiReplyText, permittedLabels);
     // A removed citation may support a claim on another line. Do not present the
     // remaining provider text or attach a source to an unrelated claim.
-    if (filtered.omitted && actualModel !== "rule-engine") {
+    if ((!permittedLabels.length || filtered.omitted) && actualModel !== "rule-engine") {
       const emergency = actions.find(card => card.type === "emergency_alert");
       aiReplyText = [
         emergency?.summary,
-        "Jawaban AI memuat rujukan atau klaim yang belum dapat dikonfirmasi dan disembunyikan.",
+        permittedLabels.length
+          ? "Jawaban AI memuat rujukan atau klaim yang belum dapat dikonfirmasi dan disembunyikan."
+          : "Belum ada dasar hukum yang dapat dikonfirmasi untuk kategori ini.",
         assessment.recommendedAction,
         "Periksa dokumen dan tanggal kejadian bersama pendamping hukum.",
       ].filter(Boolean).join("\n\n");
@@ -336,11 +342,17 @@ ${verifiedArticlesBlock}${turnInstruction}`;
     const citationCheck = verifyCitationsAgainstCorpus(aiReplyText);
     const { VERIFIED_LEGAL_CORPUS } = await import("@/modules/legal/corpus");
     const source = VERIFIED_LEGAL_CORPUS[assessment.category];
-    const hasExactReference = assessment.articlesCited.some(article =>
-      aiReplyText.split("\n").some(line => line.trim() === article.articleLabel));
-    if (source && hasExactReference && citationCheck.matchedCorpusIds.includes(source.id) &&
-        !citationCheck.unmatchedArticles.length) {
-      groundingSources.push({title: source.sourceLabel ?? source.title, uri: source.sourceUrl});
+    const lines = new Set(aiReplyText.split("\n").map(line => line.trim()));
+    if (source && !citationCheck.unmatchedArticles.length) {
+      for (const label of permittedLabels) {
+        if (!lines.has(label)) continue;
+        for (const link of articleLinks(label)) {
+          if (!groundingSources.some(item => item.uri === link.uri)) groundingSources.push(link);
+        }
+      }
+    }
+    if (groundingSources.length) {
+      citationCheck.matchedCorpusIds = [source.id];
       aiReplyText += "\n\nRujukan awal. Periksa penafsiran dan status aturan bersama pendamping hukum.";
     } else {
       citationCheck.matchedCorpusIds = [];

@@ -19,6 +19,7 @@ void main() {
         fields: const DocumentCustomFields(),
       );
       expect(doc.fullText, isNot(contains('7 (tujuh) hari kerja')));
+      if (type == LegalDocumentType.bipartiteRequest) expect(doc.fullText, contains('risalah yang ditandatangani'));
       expect(doc.fullText, contains(type == LegalDocumentType.bipartiteRequest
           ? '30 hari kerja sejak perundingan dimulai' : 'Pasal 14 UU 16/2011'));
     }

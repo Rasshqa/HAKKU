@@ -131,6 +131,7 @@ describe("Evidence Module: Legal Evidence Matrix & Incident Report", () => {
     }
     const criminal = evaluateEvidenceReadiness({...completeSampleInput, category:"criminal_safety"});
     assert.match(criminal.formattedReportText, /Pasal 235 UU 20\/2025.*peralihan Pasal 361/);
+    assert.match(criminal.formattedReportText, /hakim menilai autentikasi/);
     assert.doesNotMatch(criminal.statutoryLegalBasis.join(" "), /1866/);
     assert.ok(text.includes("Pasal 5 UU ITE"));
     assert.ok(text.includes("Rian Hidayat"));

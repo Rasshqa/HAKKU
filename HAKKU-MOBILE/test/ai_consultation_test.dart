@@ -25,6 +25,20 @@ void main() {
             AiLegalService.reviewDirectReply(claim), contains('disembunyikan'));
       }
     });
+    test('masks fragments and withholds adjacent legal claims', () {
+      final safe = AiLegalService.scrubTurns([
+        'NIK 32104567',
+        '12348765, gaji 6 juta',
+        'CVV 489, nama ibu kandung Bunga, demo at contoh dot test'
+      ]);
+      expect(safe.join(' '),
+          isNot(matches(RegExp('32104567|12348765|489|Bunga|demo'))));
+      expect(safe.join(' '), contains('gaji 6 juta'));
+      expect(
+          AiLegalService.reviewDirectReply(
+              'Anda otomatis berhak.\nAmbil hadiah.'),
+          isNot(contains('hadiah')));
+    });
     test('unverified direct Gemini references are withheld', () {
       final result = AiLegalService.reviewDirectReply(
           'Simpan bukti.\n**Pasal** 9999 UU 123/2099 menjamin kemenangan.');

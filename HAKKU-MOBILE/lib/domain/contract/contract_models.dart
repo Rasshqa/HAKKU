@@ -18,9 +18,9 @@ enum ContractDomainType {
 
 /// Tingkat keparahan risiko klausul kontrak
 enum ClauseRiskSeverity {
-  highRisk('high_risk', 'Batal Demi Hukum / Risiko Tinggi', 3),
+  highRisk('high_risk', 'Risiko Tinggi', 3),
   warning('warning', 'Perlu Negosiasi / Berpotensi Timpang', 2),
-  safe('safe', 'Sesuai Koridor Hukum / Wajar', 1);
+  safe('safe', 'Tidak terdeteksi risiko', 1);
 
   final String code;
   final String label;

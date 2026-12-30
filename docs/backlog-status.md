@@ -1,11 +1,11 @@
 # HAKKU — Status 484 pemeriksaan
 
-Nomor mengikuti urutan daftar awal. [Pembaruan 1.2.1](p0-validation.md#pembaruan-121) mencatat pengamanan tambahan dan batas verifikasinya. [Panduan teknis dan hasil](technical-backlog-review.md) menjelaskan bukti, skema, sumber dan batas pengukuran.
+Nomor mengikuti urutan daftar awal. [Pembaruan 1.2.2](p0-1.2.2.md) mencatat pengamanan tambahan dan batas verifikasinya. [Panduan teknis dan hasil](technical-backlog-review.md) menjelaskan bukti, skema, sumber dan batas pengukuran.
 
 | Klasifikasi awal | Status pekerjaan | Jumlah |
 | --- | --- | ---: |
-| CONFIRMED ISSUE | Diubah dan diuji lokal | 206 |
-| CONFIRMED ISSUE | Sebagian | 126 |
+| CONFIRMED ISSUE | Diubah dan diuji lokal | 207 |
+| CONFIRMED ISSUE | Sebagian | 125 |
 | ALREADY IMPLEMENTED | Tersedia, lihat lingkup | 18 |
 | POTENTIAL ISSUE | Risiko terbuka | 30 |
 | NEEDS VALIDATION | Perlu validasi | 93 |
@@ -17,7 +17,7 @@ Status lokal mengacu pada pemeriksaan tertentu di setiap kelompok. Butir yang me
 
 Urutan kerja berikutnya dimulai dengan telaah hukum dan penanganan data sensitif, dilanjutkan pengujian kedua perangkat pada staging, lalu pengecekan rilis dan latihan juri.
 
-Dari 17 P0 yang diperiksa kembali, enam memenuhi pemeriksaan lokal. Dari 99 P0, 87 diubah dan diuji lokal, satu sudah tersedia, tiga masih parsial dan delapan memerlukan validasi. [Bukti, sumber dan risiko untuk 17 butir](p0-validation.md) serta [hasil regresi](technical-backlog-review.md#hasil-regresi-lokal).
+Dari 17 P0 yang diperiksa kembali, tujuh memenuhi pemeriksaan lokal. Dari 99 P0, 88 diubah dan diuji lokal, satu sudah tersedia, dua masih parsial dan delapan memerlukan validasi. [Bukti, sumber dan risiko untuk 17 butir](p0-validation.md) serta [hasil regresi](technical-backlog-review.md#hasil-regresi-lokal).
 
 ## 1. Server-Side Agent Approval Gate (P0)
 
@@ -195,12 +195,12 @@ Pemeriksaan lokal mencakup ai-actions, hardening-regression dan demo. Format per
 
 Nama alat saja sebelumnya cukup untuk meneruskan beberapa parameter. [Orkestrator](../HAKKU-WEB/src/modules/ai/agent-orchestrator.ts) memeriksa skema alat, batas, kecocokan tanggal, kode perkara, komponen upah dan data yang dinyatakan. [Tes regresi](../HAKKU-WEB/tests/hardening-regression.test.ts) mencakup argumen buatan, tanggal ganda, upah nol, konflik kontrak dan kegagalan penyedia. Nilai nol bawaan untuk cuti, tunggakan dan sisa kontrak dicantumkan pada simulasi. Kemampuan mengenali koreksi dan asumsi dalam percakapan lintas giliran masih terbatas.
 
-P0-07.08 memisahkan data yang dinyatakan dari estimasi dan asumsi. [Pengujian percakapan](../HAKKU-WEB/tests/consultation.test.ts) dan [aksi Flutter](../HAKKU-MOBILE/test/agent_action_test.dart) melengkapi pengujian koreksi, contoh hipotetis dan pembatalan. P0-07.02 tetap parsial karena referensi ambigu dan pertentangan lintas pesan masih membutuhkan klarifikasi pengguna.
+P0-07.08 memisahkan data yang dinyatakan dari estimasi dan asumsi. [Pengujian percakapan](../HAKKU-WEB/tests/consultation.test.ts) dan [aksi Flutter](../HAKKU-MOBILE/test/agent_action_test.dart) melengkapi pengujian koreksi, contoh hipotetis dan pembatalan. P0-07.02 memeriksa skema, maksud dan fakta yang tersedia sebelum penggunaan alat. Jika fakta yang dibutuhkan tidak tersedia, pengguna harus melengkapinya. Riwayat yang tidak dikirim tidak dapat diperiksa.
 
 | ID | Masalah atau permintaan awal | Klasifikasi | Hasil |
 | --- | --- | --- | --- |
 | P0-07.01 | Jangan menjalankan kalkulator hanya karena terdapat nominal uang atau kata "hitung". | CONFIRMED ISSUE | Diubah dan diuji lokal |
-| P0-07.02 | Validasi seluruh required facts sebelum tool execution. | CONFIRMED ISSUE | Sebagian |
+| P0-07.02 | Validasi seluruh required facts sebelum tool execution. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-07.03 | Pastikan jenis hubungan kerja diketahui. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-07.04 | Pastikan alasan PHK diketahui jika relevan. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-07.05 | Pastikan masa kerja diketahui. | CONFIRMED ISSUE | Diubah dan diuji lokal |

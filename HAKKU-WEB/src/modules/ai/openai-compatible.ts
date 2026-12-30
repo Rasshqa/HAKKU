@@ -13,7 +13,7 @@ export function scrubToolJson(raw: string): string {
   try {
     const value: unknown = JSON.parse(raw);
     return JSON.stringify(value, (key, field) => {
-      if (/^(?:nama|name|alamat|address|recipient|recipientName|ownerName|fullName|caseCode|caseTitle|nomorRekening|accountNumber|noRek|bankAccount|noHp|phoneNumber|namaLengkap|alamatLengkap|nik|npwp|phone|email)$/i.test(key.replace(/[_ -]/g, ""))) {
+      if (/^(?:nama|name|alamat|address|recipient|recipientName|ownerName|fullName|caseCode|caseTitle|nomorRekening|accountNumber|noRek|bankAccount|noHp|phoneNumber|namaLengkap|alamatLengkap|nik|npwp|phone|email|password|pin|otp|cvv|cvc|token|accessToken|refreshToken|apiKey|secret|birthDate|dateOfBirth|motherName|namaIbuKandung|reporterName|reporterAddress|reportedPartyName|reportedPartyContact|clauseExcerpt|note|summary|title)$/i.test(key.replace(/[_ -]/g, ""))) {
         return "[IDENTITAS_DISAMARKAN]";
       }
       if (typeof field === "string") return scrubPiiForLlm(field).scrubbed;
@@ -124,6 +124,7 @@ export async function callOpenAICompatibleWithTools(
 
   const payload: Record<string, unknown> = {
     model: options.model,
+    store: false,
     messages: options.messages.map(message => ({
       role: message.role,
       ...(message.tool_call_id && {tool_call_id: scrubPiiForLlm(message.tool_call_id).scrubbed}),
@@ -166,6 +167,7 @@ export async function callOpenAICompatibleWithTools(
       body: JSON.stringify(payload),
       signal: controller.signal,
       cache: "no-store",
+      redirect: "error",
     });
 
     if (!res.ok) {

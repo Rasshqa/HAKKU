@@ -1,6 +1,10 @@
 # HAKKU — Pemeriksaan 17 butir P0
 
-Revisi 2026-12-review.7 mencakup [11 kategori web](../HAKKU-WEB/src/modules/legal/corpus.ts) dan [enam entri Flutter](../HAKKU-MOBILE/lib/domain/legal/legal_corpus.dart). Enam butir memenuhi pemeriksaan lokal untuk cakupan yang dijelaskan di bawah. Sebelas masih terbuka. [Hasil regresi](technical-backlog-review.md#hasil-regresi-lokal) dan [daftar per butir](backlog-status.md) mencatat status akhir.
+Revisi 2026-12-review.7 mencakup [11 kategori web](../HAKKU-WEB/src/modules/legal/corpus.ts) dan [enam entri Flutter](../HAKKU-MOBILE/lib/domain/legal/legal_corpus.dart). Tujuh butir memenuhi pemeriksaan lokal untuk cakupan yang dijelaskan di bawah. Sepuluh masih terbuka. [Hasil regresi](technical-backlog-review.md#hasil-regresi-lokal) dan [daftar per butir](backlog-status.md) mencatat status akhir.
+
+## Pembaruan 1.2.2
+
+[Hasil 11 pemeriksaan, daftar sumber dan batas verifikasi](p0-1.2.2.md) memperbarui catatan 1.2.1 di bawah. P0-07.02 memenuhi pemeriksaan lokal pada jalur alat yang didukung.
 
 ## Masukan pengguna dan penyedia AI
 

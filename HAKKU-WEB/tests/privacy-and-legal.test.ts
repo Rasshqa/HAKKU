@@ -174,3 +174,24 @@ it("keeps updated wage, transition, collection and trademark references distinct
   assert.doesNotMatch(corpus.finance_loans.articles[1].officialContent, /5 tahun/);
   assert.match(corpus.tax_business.articles[0].articleLabel, /83 dan 100/);
 });
+
+it("binds every article to specific sources and excludes disputed citations", async () => {
+  const { articleLinks, referenceWarning, instrumentLinks } = await import("../src/modules/legal/instruments");
+  const { buildConsultationAssessment } = await import("../src/modules/ai/consultation");
+  for (const source of Object.values(VERIFIED_LEGAL_CORPUS)) {
+    for (const id of source.instrumentIds) {
+      assert.ok(Object.hasOwn(instrumentLinks, id.replace(/^kuhperdata-\d+$/, "kuhperdata")),id);
+    }
+    for (const article of source.articles) {
+      const links = articleLinks(article.articleLabel);
+      assert.ok(links.length,article.articleLabel);
+      for (const {uri} of links) assert.match(uri,/^https:\/\/[a-z.]+\.go\.id\/.+/);
+    }
+  }
+  assert.deepEqual(articleLinks("Pasal 9999"),[]);
+  const disputed = Object.values(VERIFIED_LEGAL_CORPUS).flatMap(s=>s.articles)
+    .find(a => a.articleLabel.includes("24/1997"))!;
+  assert.match(referenceWarning(disputed.articleLabel)!,/berbeda/);
+  assert.ok(!buildConsultationAssessment([],"Sengketa sertifikat tanah di kantor pertanahan").articlesCited
+    .some(article=>article.articleLabel === disputed.articleLabel));
+});

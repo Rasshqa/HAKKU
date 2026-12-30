@@ -36,7 +36,7 @@ class ContractAnalyzer {
       ],
       title: 'Klausul Masa Percobaan (Probation) dalam Kontrak PKWT',
       severity: ClauseRiskSeverity.highRisk,
-      severityLabel: 'Batal Demi Hukum',
+      severityLabel: 'Perlu pemeriksaan hukum',
       legalBasis:
           'Pasal 58 ayat (1) & (2) UU No. 13 Tahun 2003 jo. UU No. 6 Tahun 2023 & Pasal 12 PP No. 35 Tahun 2021',
       explanation:
@@ -70,18 +70,17 @@ class ContractAnalyzer {
       keywords: [
         RegExp(r'tidak\s+berhak.*kompensasi', caseSensitive: false),
         RegExp(r'tanpa\s+uang\s+kompensasi', caseSensitive: false),
-        RegExp(r'menolak\s+tuntutan\s+pesangon', caseSensitive: false),
         RegExp(r'melepaskan\s+hak.*kompensasi', caseSensitive: false),
       ],
       title: 'Peniadaan Hak Uang Kompensasi Berakhirnya PKWT',
       severity: ClauseRiskSeverity.highRisk,
-      severityLabel: 'Batal Demi Hukum',
+      severityLabel: 'Perlu pemeriksaan hukum',
       legalBasis:
-          'Pasal 61A UU No. 13 Tahun 2003 jo. UU No. 6 Tahun 2023 & Pasal 15 PP No. 35 Tahun 2021',
+          'Pasal 61A UU No. 13 Tahun 2003 jo. UU No. 6 Tahun 2023 & Pasal 15–17 PP No. 35 Tahun 2021',
       explanation:
-          'Pengusaha wajib memberikan uang kompensasi kepada pekerja PKWT yang telah mempunyai masa kerja paling sedikit 1 (satu) bulan secara terus-menerus. Pelepasan hak normatif di bawah standar undang-undang tidak sah secara hukum.',
+          'Periksa masa kerja PKWT minimal satu bulan terus-menerus, periode perpanjangan, pengecualian tenaga kerja asing dan ketentuan usaha mikro atau kecil.',
       recommendedRevision:
-          'Pada saat berakhirnya jangka waktu PKWT, Pihak Pertama wajib membayarkan Uang Kompensasi kepada Pihak Kedua sesuai perhitungan Pasal 15 dan Pasal 16 Peraturan Pemerintah Nomor 35 Tahun 2021.',
+          'Hitung kompensasi setiap periode yang memenuhi syarat berdasarkan masa kerja yang telah dijalani, termasuk bila kontrak berakhir lebih awal.',
     ),
     _StatutoryClauseRule(
       id: 'rule-pkwt-disproportionate-penalty',
@@ -96,11 +95,11 @@ class ContractAnalyzer {
       severity: ClauseRiskSeverity.warning,
       severityLabel: 'Perlu Negosiasi',
       legalBasis:
-          'Pasal 62 UU No. 13 Tahun 2003 tentang Ketenagakerjaan & Asas Proporsionalitas KUHPerdata',
+          'Pasal 61 dan 62 UU 13/2003 sebagaimana diubah dengan UU 6/2023 serta Pasal 17 PP 35/2021',
       explanation:
-          'Pasal 62 UU Ketenagakerjaan mengatur bahwa ganti rugi pengakhiran PKWT berlaku timbal balik sebesar sisa upah sampai batas waktu berakhirnya perjanjian, bukan denda sepihak berkali-kali lipat yang hanya membebani pekerja.',
+          'Periksa siapa yang mengakhiri PKWT, alasan berakhirnya menurut Pasal 61 ayat (1), dan sisa waktunya. Ganti rugi sisa upah dan kompensasi masa kerja perlu ditelaah terpisah.',
       recommendedRevision:
-          'Apabila salah satu pihak mengakhiri hubungan kerja sebelum berakhirnya jangka waktu PKWT, penyelesaian hak dan kewajiban dilakukan secara proporsional sesuai ketentuan Pasal 62 UU No. 13 Tahun 2003 dengan pemberitahuan tertulis minimal 30 hari sebelumnya.',
+          'Para pihak akan mencatat alasan dan tanggal berakhirnya PKWT serta menghitung ganti rugi dan kompensasi sesuai ketentuan yang berlaku.',
     ),
     _StatutoryClauseRule(
       id: 'rule-labor-unpaid-overtime',
@@ -113,13 +112,13 @@ class ContractAnalyzer {
       ],
       title: 'Kewajiban Kerja Lembur Tanpa Perhitungan Upah Lembur',
       severity: ClauseRiskSeverity.highRisk,
-      severityLabel: 'Melanggar Hak Normatif',
+      severityLabel: 'Periksa hak lembur',
       legalBasis:
-          'Pasal 78 ayat (2) UU No. 13 Tahun 2003 jo. Pasal 26 & 31 PP No. 35 Tahun 2021',
+          'Pasal 78 ayat (2) UU No. 13 Tahun 2003 jo. Pasal 21, 27, 28 dan 31 PP No. 35 Tahun 2021',
       explanation:
-          'Pengusaha yang mempekerjakan pekerja melebihi waktu kerja standar (7 jam/hari atau 40 jam/minggu) wajib membayar upah kerja lembur kecuali untuk jabatan tertentu level pemikir/eksekutif dengan kompensasi upah lebih tinggi.',
+          'Periksa jadwal kerja lima atau enam hari, aturan sektor, perintah dan persetujuan lembur. Periksa kriteria dan pengaturan golongan jabatan tertentu dalam perjanjian kerja, peraturan perusahaan atau perjanjian kerja bersama.',
       recommendedRevision:
-          'Setiap penugasan kerja yang melebihi jam kerja normal (40 jam seminggu) dilakukan atas persetujuan tertulis dan diperhitungkan sebagai jam kerja lembur sesuai tarif Pasal 31 PP No. 35 Tahun 2021.',
+          'Perintah dan persetujuan lembur dicatat secara tertulis atau digital. Bayarkan upah lembur sesuai waktu kerja dan ketentuan yang berlaku.',
     ),
     _StatutoryClauseRule(
       id: 'rule-tenancy-arbitrary-deposit',
@@ -128,9 +127,11 @@ class ContractAnalyzer {
         RegExp(r'deposit.*hangus\s+sepihak', caseSensitive: false),
         RegExp(r'uang\s+jaminan.*tidak\s+dikembalikan', caseSensitive: false),
         RegExp(r'pemotongan\s+deposit\s+tanpa\s+rincian', caseSensitive: false),
-        RegExp(r'deposit\s+menjadi\s+hak\s+penuh\s+pemilik', caseSensitive: false),
+        RegExp(r'deposit\s+menjadi\s+hak\s+penuh\s+pemilik',
+            caseSensitive: false),
       ],
-      title: 'Penahanan / Penghangusan Uang Deposit Sewa Tanpa Rincian Kerusakan',
+      title:
+          'Penahanan / Penghangusan Uang Deposit Sewa Tanpa Rincian Kerusakan',
       severity: ClauseRiskSeverity.warning,
       severityLabel: 'Perlu Negosiasi',
       legalBasis:
@@ -170,11 +171,11 @@ class ContractAnalyzer {
       ],
       title: 'Izin Akses Daftar Kontak / Galeri Pribadi untuk Penagihan',
       severity: ClauseRiskSeverity.highRisk,
-      severityLabel: 'Melanggar UU PDP & POJK',
+      severityLabel: 'Risiko privasi',
       legalBasis:
           'Pasal 20 & 65 UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) jo. POJK No. 40 Tahun 2024',
       explanation:
-          'Penyelenggara layanan pinjaman hanya diizinkan mengakses Kamera, Mikrofon, dan Lokasi (Camilan). Pengambilan daftar kontak telepon dan penyebaran data pribadi kepada pihak ketiga dilarang keras dan diancam pidana.',
+          'Periksa tujuan dan dasar pemrosesan data, cakupan akses, serta penerima data. Periksa apakah layanan tunduk pada aturan pendanaan bersama berbasis teknologi informasi.',
       recommendedRevision:
           'Hapus klausul pemberian akses buku telepon/galeri foto. Penagihan hanya dilakukan secara langsung kepada Debitur melalui saluran komunikasi resmi yang terdaftar.',
     ),
@@ -189,26 +190,24 @@ class ContractAnalyzer {
         RegExp(r'dilarang\s+mengajukan\s+tuntutan\s+hukum',
             caseSensitive: false),
         RegExp(r'melepaskan\s+hak\s+untuk\s+menggugat', caseSensitive: false),
-        RegExp(
-            r'tidak\s+dapat\s+dituntut\s+secara\s+perdata\s+maupun\s+pidana',
+        RegExp(r'tidak\s+dapat\s+dituntut\s+secara\s+perdata\s+maupun\s+pidana',
             caseSensitive: false),
         RegExp(r'tunduk\s+sepenuhnya\s+pada\s+aturan\s+baru.*sepihak',
             caseSensitive: false),
       ],
       title: 'Klausul Eksonerasi / Pelepasan Hak Upaya Hukum Warga',
       severity: ClauseRiskSeverity.highRisk,
-      severityLabel: 'Batal Demi Hukum',
+      severityLabel: 'Perlu pemeriksaan hukum',
       legalBasis:
           'Pasal 18 ayat (1) & (3) UU No. 8 Tahun 1999 tentang Perlindungan Konsumen jo. Pasal 1337 KUHPerdata',
       explanation:
-          'Setiap klausul baku yang menyatakan pengalihan tanggung jawab pelaku usaha atau membatasi hak hukum warga untuk menempuh penyelesaian sengketa melalui badan peradilan dinyatakan batal demi hukum.',
+          'Periksa apakah para pihak merupakan pelaku usaha dan konsumen, serta apakah klausul baku memenuhi salah satu larangan Pasal 18. Penilaian memerlukan konteks perjanjian.',
       recommendedRevision:
           'Apabila timbul perselisihan dari perjanjian ini, Para Pihak sepakat menyelesaikannya terlebih dahulu secara musyawarah untuk mufakat, dan apabila tidak tercapai sepakat maka diselesaikan melalui jalur hukum yang berlaku.',
     ),
   ];
 
-  static String _extractMatchingSentence(
-      String text, List<RegExp> regexList) {
+  static String _extractMatchingSentence(String text, List<RegExp> regexList) {
     final blocks = text
         .split(RegExp(r'\n+|(?<=[.!?])\s+'))
         .map((b) => b.trim())
@@ -216,9 +215,7 @@ class ContractAnalyzer {
 
     for (final block in blocks) {
       if (regexList.any((rx) => rx.hasMatch(block))) {
-        return block.length > 260
-            ? '${block.substring(0, 257)}...'
-            : block;
+        return block.length > 260 ? '${block.substring(0, 257)}...' : block;
       }
     }
     return text.length > 200 ? text.substring(0, 200).trim() : text.trim();
@@ -233,7 +230,20 @@ class ContractAnalyzer {
     final List<ContractClauseFinding> findings = [];
 
     // Evaluasi aturan-aturan risiko
+    final indefiniteOnly =
+        RegExp(r'\bpkwtt\b|waktu tidak tertentu', caseSensitive: false)
+                .hasMatch(normalized) &&
+            !RegExp(r'\bpkwt\b|waktu tertentu', caseSensitive: false)
+                .hasMatch(normalized);
     for (final rule in _rules) {
+      if (indefiniteOnly &&
+          const {
+            'rule-pkwt-probation',
+            'rule-pkwt-no-compensation',
+            'rule-pkwt-disproportionate-penalty'
+          }.contains(rule.id)) {
+        continue;
+      }
       if (!rule.domains.contains(contractType)) continue;
       final isMatched = rule.keywords.any((rx) => rx.hasMatch(normalized));
       if (isMatched) {
@@ -241,12 +251,17 @@ class ContractAnalyzer {
           ContractClauseFinding(
             id: rule.id,
             title: rule.title,
-            clauseExcerpt:
-                _extractMatchingSentence(normalized, rule.keywords),
+            clauseExcerpt: _extractMatchingSentence(normalized, rule.keywords),
             severity: rule.severity,
             severityLabel: rule.severityLabel,
-            legalBasis: rule.legalBasis,
-            explanation: rule.explanation,
+            legalBasis: rule.id == 'rule-consumer-exoneration' &&
+                    contractType == ContractDomainType.pkwtLabor
+                ? 'Periksa mekanisme perselisihan menurut UU 2/2004.'
+                : rule.legalBasis,
+            explanation: rule.id == 'rule-consumer-exoneration' &&
+                    contractType == ContractDomainType.pkwtLabor
+                ? 'Periksa pembatasan akses pekerja ke mekanisme penyelesaian perselisihan hubungan industrial.'
+                : rule.explanation,
             recommendedRevision: rule.recommendedRevision,
           ),
         );
@@ -267,12 +282,14 @@ class ContractAnalyzer {
             RegExp(r'bipartit', caseSensitive: false),
           ]),
           severity: ClauseRiskSeverity.safe,
-          severityLabel: 'Sesuai Regulasi',
-          legalBasis: 'Pasal 1338 KUHPerdata & UU No. 2 Tahun 2004',
+          severityLabel: 'Klausul terdeteksi',
+          legalBasis: contractType == ContractDomainType.pkwtLabor
+              ? 'Pasal 3 UU 2/2004'
+              : 'Pasal 1338 KUHPerdata',
           explanation:
-              'Pencantuman mekanisme musyawarah mufakat sebelum menempuh jalur litigasi memberikan perlindungan prosedural yang seimbang bagi kedua belah pihak.',
+              'Periksa prosedur, batas waktu dan akses ke forum yang berwenang bila musyawarah gagal.',
           recommendedRevision:
-              'Klausul ini sudah baik dan sesuai standar perjanjian yang sehat.',
+              'Cantumkan cara pemberitahuan dan pencatatan hasil musyawarah.',
         ),
       );
     }
@@ -289,7 +306,7 @@ class ContractAnalyzer {
             RegExp(r'bpjs|jaminan\s+sosial', caseSensitive: false),
           ]),
           severity: ClauseRiskSeverity.safe,
-          severityLabel: 'Sesuai Regulasi',
+          severityLabel: 'Klausul terdeteksi',
           legalBasis:
               'UU No. 24 Tahun 2011 tentang Badan Penyelenggara Jaminan Sosial',
           explanation:
@@ -334,16 +351,16 @@ class ContractAnalyzer {
             : ClauseRiskSeverity.safe;
 
     final String overallRiskLabel = overallRisk == ClauseRiskSeverity.highRisk
-        ? 'Berisiko Tinggi — Terdapat Klausul Batal Demi Hukum / Melanggar UU'
+        ? 'Risiko tinggi. Periksa klausul bersama pendamping hukum'
         : overallRisk == ClauseRiskSeverity.warning
             ? 'Perlu Negosiasi — Terdapat Klausul Timpang yang Merugikan'
-            : 'Relatif Aman — Klausul Pokok Sesuai Koridor Hukum';
+            : 'Tidak ada pola risiko yang terdeteksi';
 
     final String summaryText = highRiskCount > 0
-        ? 'Ditemukan $highRiskCount klausul berisiko tinggi dan $warningCount klausul yang perlu dinegosiasikan. Jangan menandatangani draf ini sebelum mengajukan revisi tertulis atas poin yang bertentangan dengan undang-undang.'
+        ? 'Ditemukan $highRiskCount klausul berisiko tinggi dan $warningCount klausul yang perlu dinegosiasikan. Periksa isi dan pengecualian setiap klausul sebelum menandatangani.'
         : warningCount > 0
             ? 'Ditemukan $warningCount klausul yang memberatkan salah satu pihak. Gunakan draf kalimat revisi di bawah ini untuk bernegosiasi sebelum penandatanganan.'
-            : 'Tidak ditemukan klausul yang secara terang-terangan melanggar larangan undang-undang. Tetap periksa kejelasan nominal, jadwal, dan identitas para pihak.';
+            : 'Pemeriksaan otomatis terbatas pada pola tertentu dan tidak menentukan keabsahan kontrak. Tetap periksa kejelasan nominal, jadwal, dan identitas para pihak.';
 
     return ContractAuditResult(
       contractType: contractType,

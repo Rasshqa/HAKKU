@@ -18,7 +18,7 @@ export const AVAILABLE_DOCUMENT_TEMPLATES: LegalDocumentTemplateMeta[] = [
     description:
       "Surat resmi undangan musyawarah penyelesaian hak/upah antara pekerja/serikat pekerja dan pimpinan perusahaan sesuai Pasal 3 UU No. 2 Tahun 2004.",
     legalBasis:
-      "Pasal 3 UU No. 2 Tahun 2004 tentang Penyelesaian Perselisihan Hubungan Industrial jo. PP No. 35 Tahun 2021",
+      "Pasal 3 dan 6 UU No. 2 Tahun 2004 tentang Penyelesaian Perselisihan Hubungan Industrial",
     recommendedFor: "Perselisihan hak upah, PHK sepihak, pesangon, kompensasi PKWT",
   },
   {
@@ -72,7 +72,7 @@ export const AVAILABLE_DOCUMENT_TEMPLATES: LegalDocumentTemplateMeta[] = [
     ],
     description:
       "Surat pengantar resmi beserta rincian fakta perkara dan daftar bukti untuk permohonan pendampingan ke Lembaga Bantuan Hukum (LBH) atau Posbankum.",
-    legalBasis: "Undang-Undang No. 16 Tahun 2011 tentang Bantuan Hukum",
+    legalBasis: "Pasal 4, 5 dan 14 UU 16/2011. Pemohon yang tidak mampu menyusun permohonan tertulis dapat mengajukan secara lisan.",
     recommendedFor: "Permohonan bantuan hukum pro bono ke LBH atau Posbankum Pengadilan",
   },
 ];
@@ -247,7 +247,7 @@ function generateBipartiteDocument(
     recipientAddress,
     salutation: "Dengan Hormat,",
     openingParagraph: `Dengan surat ini kami sampaikan kepada Bapak/Ibu Pimpinan ${recipientName}, bahwa sehubungan dengan adanya permasalahan pemenuhan hak normatif ketenagakerjaan atas nama ${senderName} (${senderRole}), maka kami mengajukan permohonan resmi untuk melaksanakan perundingan Bipartit secara musyawarah untuk mencapai mufakat sebagaimana diwajibkan oleh Pasal 3 Undang-Undang No. 2 Tahun 2004 tentang Penyelesaian Perselisihan Hubungan Industrial.`,
-    legalBasisParagraph: `Pasal 3 ayat (2) UU 2/2004 mengatur batas paling lama 30 (tiga puluh) hari kerja sejak perundingan dimulai. Kami mengusulkan agar hasil perundingan dicatat dalam risalah sesuai Pasal 6.`,
+    legalBasisParagraph: `Pasal 3 ayat (2) UU 2/2004 mengatur batas paling lama 30 (tiga puluh) hari kerja sejak perundingan dimulai. Setiap perundingan wajib dicatat dalam risalah yang ditandatangani para pihak sesuai Pasal 6 UU 2/2004. Cantumkan identitas dan alamat, waktu dan tempat, pokok perselisihan, pendapat para pihak, hasil serta tanggal dan tanda tangan.`,
     detailIntroText: `Maka, mohon kesediaan Bapak/Ibu Pimpinan atau pejabat yang diberi kuasa untuk hadir dalam pertemuan perundingan Bipartit yang kami usulkan pada :`,
     detailRows: [
       { label: "Tanggal", value: meetingDate },
@@ -645,7 +645,7 @@ function generateLegalAidDocument(
   return {
     type: "legal_aid_chronology",
     title: "Lembar Kronologi Fakta & Permohonan Konsultasi LBH",
-    legalBasis: "Undang-Undang No. 16 Tahun 2011 tentang Bantuan Hukum",
+    legalBasis: "Pasal 4, 5 dan 14 UU 16/2011. Pemohon yang tidak mampu menyusun permohonan tertulis dapat mengajukan secara lisan.",
     fullText,
     structured,
     metadata: {

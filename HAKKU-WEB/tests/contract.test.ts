@@ -86,3 +86,14 @@ it("AI findings must quote the submitted contract and cannot invent authority", 
   assert.equal(result.findings.filter(f => f.id.startsWith("ai_clause_")).length, 1);
   assert.doesNotMatch(JSON.stringify(result), /9999/);
 });
+
+it("separates fixed-term compensation, employment waivers and civil negotiations", () => {
+  const indefinite = analyzeContractClauses("pkwt_labor","PKWTT dengan masa percobaan tanpa uang kompensasi. Pekerja dilarang mengajukan tuntutan hukum.");
+  assert.equal(indefinite.findings.length,1);
+  assert.match(indefinite.findings[0].legalBasis,/UU 2\/2004/);
+  const fixed = analyzeContractClauses("pkwt_labor","PKWT tanpa uang kompensasi dan denda penalti lima kali gaji.");
+  assert.match(JSON.stringify(fixed),/tenaga kerja asing/);
+  assert.doesNotMatch(JSON.stringify(fixed),/30 hari|Batal Demi Hukum/);
+  const lease = analyzeContractClauses("tenancy_lease","Diselesaikan secara musyawarah.");
+  assert.doesNotMatch(JSON.stringify(lease),/UU No. 2 Tahun 2004|Sesuai Regulasi/);
+});

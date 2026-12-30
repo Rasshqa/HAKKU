@@ -62,7 +62,7 @@ class _EvidenceScreenState extends State<EvidenceScreen> {
     switch (_selectedCategoryCode) {
       case 'criminal_safety':
         return {
-          'basis': 'Periksa tahap perkara pada 2 Januari 2026 sesuai Pasal 361 UU 20/2025 sebelum menggunakan Pasal 235.',
+          'basis': 'Periksa tahap perkara pada 2 Januari 2026 sesuai Pasal 361 UU 20/2025 sebelum menggunakan Pasal 235. Menurut Pasal 235 ayat (3)–(5), hakim menilai autentikasi dan cara perolehan bukti. Simpan berkas asli dan riwayat perolehannya.',
           'writtenTitle': 'Visum et Repertum & Laporan Polisi (STTLP)',
           'writtenSub': 'Surat keterangan medis visum, surat laporan SPKT, bukti identitas korban',
           'digitalTitle': 'Rekaman CCTV, Chat Ancaman, & Lokasi Terakhir',
@@ -74,7 +74,7 @@ class _EvidenceScreenState extends State<EvidenceScreen> {
         };
       case 'digital_scam':
         return {
-          'basis': 'Pasal 5 & 6 UU ITE No. 1/2024 jo. Pasal 492 KUHP Baru.',
+          'basis': 'Pasal 5 dan 6 UU ITE sebagaimana diubah dengan UU 1/2024. Periksa keaslian, akses dan keutuhan dokumen. Penilaian unsur pidana terpisah.',
           'writtenTitle': 'Kronologi Tertulis & Tanda Terima Laporan',
           'writtenSub': 'Ringkasan kronologi kejadian, laporan platform/bank, atau STTLP',
           'digitalTitle': 'Screenshot Chat, Profil Pelaku & Nomor HP',
