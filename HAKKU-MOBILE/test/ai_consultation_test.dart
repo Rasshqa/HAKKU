@@ -12,6 +12,9 @@ void main() {
           'Simpan bukti.\n**Pasal** 9999 UU 123/2099 menjamin kemenangan.');
       expect(result, contains('Simpan bukti.'));
       expect(result, isNot(contains('9999')));
+      expect(
+          AiLegalService.reviewDirectReply('Peraturan Pemerintah Nomor 999 Tahun 2099'),
+          isNot(contains('2099')));
       expect(result, contains('disembunyikan'));
     });
     test('masks compact field labels and formatted phone numbers', () {
@@ -26,6 +29,13 @@ void main() {
           'norek: １２３４５６７８, NIK ٣١٧٤٠٥١٢٠٣٩٠٠٠١, w\u2060arga@example.test, gaji 6 juta');
       expect(variants, isNot(matches(RegExp('1234|3174|example|３|٣'))));
       expect(variants, contains('gaji 6 juta'));
+      final grouped = AiLegalService.scrubPii('Tujuan 123 456 7890, SWIFT: ABCDIDJA');
+      expect(grouped, isNot(matches(RegExp(r'.*(123|7890|ABCD).*'))));
+      expect(AiLegalService.reviewDirectReply('Surat Edaran 999 Tahun 2099'),
+          isNot(contains('2099')));
+      final bare = AiLegalService.scrubPii('Transfer ke 1234567890, gaji 6500000');
+      expect(bare, isNot(contains('1234567890')));
+      expect(bare, contains('6500000'));
       final extra = AiLegalService.scrubPii(
           'OTP:512678, password: latihan-rahasia, 12345678\u200B90123456');
       expect(extra, isNot(contains('512678')));

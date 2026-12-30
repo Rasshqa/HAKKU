@@ -58,9 +58,9 @@ class ContractAnalyzer {
       severity: ClauseRiskSeverity.highRisk,
       severityLabel: 'Klausul Berisiko Tinggi',
       legalBasis:
-          'Pasal 1320 & 1338 KUHPerdata (Asas Kepatutan & Keseimbangan) jo. Perda Ketenagakerjaan & SE Menaker',
+          'SE Menaker M/5/HK.04.00/IV/2025 tentang larangan penahanan ijazah dan dokumen pribadi',
       explanation:
-          'Penahanan dokumen negara asli (Ijazah, Akta, KTP, BPKB) tanpa dasar jaminan kebendaan yang sah menempatkan pekerja dalam posisi tidak seimbang dan berpotensi menghambat hak konstitusional warga untuk mencari penghidupan (Pasal 27 ayat 2 UUD 1945).',
+          'Periksa apakah dokumen diminta sebagai jaminan kerja. Untuk ijazah atau sertifikat kompetensi dari pelatihan yang dibiayai pemberi kerja, periksa kebutuhan mendesak yang sah, perjanjian tertulis dan seluruh syarat pengecualian dalam surat edaran.',
       recommendedRevision:
           'Pihak Pertama hanya berhak melakukan verifikasi kesesuaian Ijazah asli pada saat rekrutmen dan menyimpan salinan (fotokopi/scan) yang telah dilegalisasi, sedangkan dokumen asli dikembalikan kepada Pihak Kedua.',
     ),

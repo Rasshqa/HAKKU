@@ -124,8 +124,14 @@ describe("Evidence Module: Legal Evidence Matrix & Incident Report", () => {
     const text = evaluation.formattedReportText;
 
     assert.ok(text.includes("LAPORAN KRONOLOGI KEJADIAN & MATRIKS ALAT BUKTI"));
-    assert.ok(text.includes("Pasal 235 UU 20/2025"));
-    assert.ok(text.includes("peralihan"));
+    assert.doesNotMatch(text, /Pasal 235|penggelapan/i);
+    for (const category of ["labor", "general_dispute", "tenancy_contract", "finance_loans"]) {
+      const report = evaluateEvidenceReadiness({...completeSampleInput, category});
+      assert.doesNotMatch(report.formattedReportText + report.statutoryLegalBasis.join(" "), /Pasal (235|486|492)|penggelapan/i);
+    }
+    const criminal = evaluateEvidenceReadiness({...completeSampleInput, category:"criminal_safety"});
+    assert.match(criminal.formattedReportText, /Pasal 235 UU 20\/2025.*peralihan Pasal 361/);
+    assert.doesNotMatch(criminal.statutoryLegalBasis.join(" "), /1866/);
     assert.ok(text.includes("Pasal 5 UU ITE"));
     assert.ok(text.includes("Rian Hidayat"));
     assert.ok(text.includes("Rp 4.500.000"));

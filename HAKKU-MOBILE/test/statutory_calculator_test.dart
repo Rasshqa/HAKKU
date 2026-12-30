@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:io';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:hakku_mobile/domain/document/document_templates.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +10,32 @@ import 'package:hakku_mobile/domain/evidence/evidence_models.dart';
 import 'package:hakku_mobile/domain/intake/intake_engine.dart';
 
 void main() {
+  test('complaints do not presume a violation or failed negotiations', () async {
+    await initializeDateFormatting('id_ID');
+    for (final type in [LegalDocumentType.bipartiteRequest, LegalDocumentType.legalAidChronology]) {
+      final doc = DocumentTemplateEngine.generate(
+        type: type,
+        factSummary: IntakeEngine.processStory('Saya perlu bantuan.'),
+        fields: const DocumentCustomFields(),
+      );
+      expect(doc.fullText, isNot(contains('7 (tujuh) hari kerja')));
+      expect(doc.fullText, contains(type == LegalDocumentType.bipartiteRequest
+          ? '30 hari kerja sejak perundingan dimulai' : 'Pasal 14 UU 16/2011'));
+    }
+    for (final type in [LegalDocumentType.bpskComplaint, LegalDocumentType.disnakerTripartite]) {
+      final doc = DocumentTemplateEngine.generate(
+        type: type,
+        factSummary: IntakeEngine.processStory('Saya perlu bantuan.'),
+        fields: const DocumentCustomFields(),
+      );
+      expect(doc.fullText, isNot(contains('perbuatan Teradu melanggar')));
+      expect(doc.fullText, isNot(contains('Pelaku usaha tidak memenuhi hak')));
+      expect(doc.fullText, isNot(contains('Perundingan bipartit tidak mencapai kesepakatan')));
+      expect(doc.fullText, contains(type == LegalDocumentType.bpskComplaint
+          ? 'sukarela' : 'tanggapan atau penolakan'));
+    }
+  });
+
   test('somasi uses the chosen period without inferring criminal allegations', () async {
     await initializeDateFormatting('id_ID');
     final doc = DocumentTemplateEngine.generate(
@@ -52,8 +80,10 @@ void main() {
   });
 
   group('StatutoryCalculatorEngine — PP No. 35 Tahun 2021', () {
-    test('illness and death use 2x severance and 1x service award', () {
-      for (final code in ['prolonged_illness', 'death']) {
+    test('three years at 6 million matches every shared PKWTT scenario', () {
+      final rows = jsonDecode(File('../docs/severance-fixtures.json').readAsStringSync()) as List;
+      for (final row in rows.cast<Map<String, dynamic>>()) {
+        final code = row['reason'] as String;
         final result = StatutoryCalculatorEngine.calculateSeverance(
           contractType: ContractType.pkwtt,
           monthlySalary: 6000000,
@@ -61,9 +91,16 @@ void main() {
           endDate: DateTime(2023),
           reason: TerminationReason.fromCode(code)!,
         );
-        expect(result.severancePay, 48000000);
-        expect(result.longServicePay, 12000000);
-        expect(result.grandTotal, 60000000);
+        expect(result.severancePay, row['up'], reason: code);
+        expect(result.longServicePay, row['upmk'], reason: code);
+        expect(result.grandTotal, row['up'] + row['upmk'], reason: code);
+      }
+    });
+
+    test('PKWT prorates one continuous period by complete months', () {
+      for (var months = 1; months <= 60; months++) {
+        expect(StatutoryCalculatorEngine.calculateContractCompensation(
+            tenureMonths: months, monthlySalary: 6000000), months * 500000);
       }
     });
 

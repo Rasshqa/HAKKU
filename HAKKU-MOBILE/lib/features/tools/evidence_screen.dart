@@ -62,7 +62,7 @@ class _EvidenceScreenState extends State<EvidenceScreen> {
     switch (_selectedCategoryCode) {
       case 'criminal_safety':
         return {
-          'basis': 'Pasal 235 UU 20/2025 (cek aturan peralihan) & KUHP Baru (UU No. 1 Tahun 2023).',
+          'basis': 'Periksa tahap perkara pada 2 Januari 2026 sesuai Pasal 361 UU 20/2025 sebelum menggunakan Pasal 235.',
           'writtenTitle': 'Visum et Repertum & Laporan Polisi (STTLP)',
           'writtenSub': 'Surat keterangan medis visum, surat laporan SPKT, bukti identitas korban',
           'digitalTitle': 'Rekaman CCTV, Chat Ancaman, & Lokasi Terakhir',

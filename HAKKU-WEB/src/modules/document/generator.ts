@@ -247,7 +247,7 @@ function generateBipartiteDocument(
     recipientAddress,
     salutation: "Dengan Hormat,",
     openingParagraph: `Dengan surat ini kami sampaikan kepada Bapak/Ibu Pimpinan ${recipientName}, bahwa sehubungan dengan adanya permasalahan pemenuhan hak normatif ketenagakerjaan atas nama ${senderName} (${senderRole}), maka kami mengajukan permohonan resmi untuk melaksanakan perundingan Bipartit secara musyawarah untuk mencapai mufakat sebagaimana diwajibkan oleh Pasal 3 Undang-Undang No. 2 Tahun 2004 tentang Penyelesaian Perselisihan Hubungan Industrial.`,
-    legalBasisParagraph: `Sehingga melalui perundingan Bipartit ini diharapkan kedua belah pihak dapat menyepakati penyelesaian secara patut sesuai ketentuan Undang-Undang No. 13 Tahun 2003 jo. Undang-Undang No. 6 Tahun 2023 dan Peraturan Pemerintah No. 35 Tahun 2021 dalam batas waktu paling lama 30 (tiga puluh) hari kerja.`,
+    legalBasisParagraph: `Pasal 3 ayat (2) UU 2/2004 mengatur batas paling lama 30 (tiga puluh) hari kerja sejak perundingan dimulai. Kami mengusulkan agar hasil perundingan dicatat dalam risalah sesuai Pasal 6.`,
     detailIntroText: `Maka, mohon kesediaan Bapak/Ibu Pimpinan atau pejabat yang diberi kuasa untuk hadir dalam pertemuan perundingan Bipartit yang kami usulkan pada :`,
     detailRows: [
       { label: "Tanggal", value: meetingDate },
@@ -330,20 +330,20 @@ function generateDisnakerTripartiteDocument(
     letterNumber:
       fields.letterNumber || `012/TRIPARTIT-PHI/${getRomanMonth(new Date())}/${new Date().getFullYear()}`,
     attachment:
-      fields.attachmentText || "1 (satu) bundel risalah bipartit & bukti kerja",
+      fields.attachmentText || "[Isi jumlah dan jenis bukti upaya bipartit yang dilampirkan.]",
     subject:
       "Permohonan Pencatatan Perselisihan Hubungan Industrial (Mediasi Tripartit)",
     recipientTitle: `Kepala Dinas Tenaga Kerja dan Transmigrasi ${city}`,
     recipientAddress: disnakerAddress,
     salutation: "Dengan Hormat,",
-    openingParagraph: `Dengan surat ini kami sampaikan kepada Bapak/Ibu Kepala Dinas Tenaga Kerja dan Transmigrasi ${city}, bahwa upaya perundingan Bipartit antara pekerja atas nama ${senderName} dengan pihak manajemen ${companyName} telah ditempuh secara patut namun tidak mencapai kesepakatan (deadlock) atau tidak diindahkan dalam batas waktu formil.`,
+    openingParagraph: `Kami memohon pencatatan perselisihan antara ${senderName} dan ${companyName}. Upaya bipartit yang telah dilakukan dan hasilnya adalah [isi tanggal, tanggapan atau penolakan sesuai bukti].`,
     legalBasisParagraph: `Berdasarkan Pasal 4 ayat (1) dan Pasal 8 Undang-Undang Nomor 2 Tahun 2004 tentang Penyelesaian Perselisihan Hubungan Industrial, bersama ini kami mencatatkan perselisihan tersebut untuk dimediasi oleh Mediator Hubungan Industrial pada Dinas Tenaga Kerja.`,
     detailIntroText: `Adapun identitas para pihak dan objek perselisihan yang kami mohonkan pencatatannya adalah pada :`,
     detailRows: [
       { label: "Pemohon", value: `${senderName} (${fields.senderAddress || city})` },
       { label: "Termohon", value: companyName },
       { label: "Jenis Sengketa", value: `Perselisihan Hak / PHK (${factSummary.categoryLabel})` },
-      { label: "Bukti Bipartit", value: "Terlampir Surat Undangan & Kronologi Bipartit" },
+      { label: "Bukti Bipartit", value: "[Sebutkan dan lampirkan bukti upaya bipartit yang tersedia.]" },
     ],
     agendaTitle: "Pokok Permasalahan & Permohonan Mediasi :",
     agendaItems:
@@ -518,14 +518,14 @@ function generateBpskComplaintDocument(
     dateFormatted,
     letterNumber:
       fields.letterNumber || `004/PENGADUAN-BPSK/${getRomanMonth(new Date())}/${new Date().getFullYear()}`,
-    attachment: fields.attachmentText || "1 (satu) berkas bukti transaksi",
+    attachment: fields.attachmentText || "[Isi jumlah dan jenis bukti transaksi yang dilampirkan.]",
     subject:
       "Pengaduan Sengketa Konsumen & Permohonan Penyelesaian (UU No. 8/1999)",
     recipientTitle: `Ketua Badan Penyelesaian Sengketa Konsumen (BPSK) ${city}`,
     recipientAddress: bpskLocation,
     salutation: "Dengan Hormat,",
-    openingParagraph: `Dengan surat ini kami sampaikan kepada Bapak/Ibu Ketua Badan Penyelesaian Sengketa Konsumen (BPSK) ${city}, bahwa konsumen atas nama ${senderName} telah mengalami kerugian akibat tindakan pelaku usaha ${businessName} yang tidak memenuhi standar kewajiban sebagaimana diatur dalam Undang-Undang Nomor 8 Tahun 1999 tentang Perlindungan Konsumen.`,
-    legalBasisParagraph: `Sesuai ketentuan Pasal 19, Pasal 45, dan Pasal 52 Undang-Undang Nomor 8 Tahun 1999, konsumen berhak memperoleh kompensasi, ganti rugi, dan/atau penggantian atas barang/jasa yang tidak sesuai dengan perjanjian melalui forum penyelesaian BPSK.`,
+    openingParagraph: `Saya, ${senderName}, memohon pemeriksaan sengketa konsumen dengan ${businessName} berdasarkan uraian dan bukti berikut.`,
+    legalBasisParagraph: `Merujuk Pasal 19, 45 dan 52 UU 8/1999, saya memohon pemeriksaan kewenangan BPSK dan penyelesaian sesuai pilihan sukarela para pihak.`,
     detailIntroText: `Adapun rincian identitas para pihak dan sengketa konsumen yang kami adukan adalah pada :`,
     detailRows: [
       { label: "Pengadu", value: `${senderName} (${fields.senderPhone || "-"})` },
@@ -538,8 +538,8 @@ function generateBpskComplaintDocument(
       factSummary.knownFacts.length > 0
         ? factSummary.knownFacts
         : [
-            "Pengembalian dana (refund) atau penggantian kerugian materiil konsumen secara utuh",
-            "Pencabutan klausul baku sepihak yang melanggar Pasal 18 UU Perlindungan Konsumen",
+            "[Uraikan transaksi, masalah dan bukti yang tersedia.]",
+            "[Tuliskan penyelesaian yang dimohon dan dasar perhitungannya.]",
           ],
     closingParagraph: `Demikianlah surat pengaduan sengketa konsumen ini kami sampaikan untuk dapat diproses oleh Majelis BPSK. Atas perhatiannya kami ucapkan terima kasih.`,
     signatoryRole: "Konsumen Pengadu",
@@ -618,7 +618,7 @@ function generateLegalAidDocument(
     recipientAddress,
     salutation: "Dengan Hormat,",
     openingParagraph: `Dengan surat ini kami sampaikan kepada Bapak/Ibu Tim Advokat dan Paralegal pada ${recipientName}, bahwa pemohon atas nama ${senderName} memohon kesediaan pemberian layanan konsultasi dan pendampingan bantuan hukum berdasarkan UU No. 16 Tahun 2011 tentang Bantuan Hukum atas duduk perkara: "${factSummary.originalStory}".`,
-    legalBasisParagraph: `Sehubungan dengan perkara tersebut, pemohon telah menginventarisasi kronologi kejadian serta bukti-bukti awal agar memudahkan proses telaah hukum oleh Advokat Pembimbing.`,
+    legalBasisParagraph: `Mohon periksa kelengkapan permohonan menurut Pasal 14 UU 16/2011. Dokumen perkara dan keterangan tidak mampu yang disertakan adalah [isi sesuai lampiran].`,
     detailIntroText: `Adapun data diri pemohon dan klasifikasi perkara yang dimohonkan adalah pada :`,
     detailRows: [
       { label: "Nama Pemohon", value: senderName },

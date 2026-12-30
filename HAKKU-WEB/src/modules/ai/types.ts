@@ -83,6 +83,11 @@ export const IntakeAnalysisResultSchema = z.object({
   extractedEntities: ExtractedEntitiesSchema.optional(),
 });
 
+export const IntakeClassificationSchema = IntakeAnalysisResultSchema.pick({
+  category: true,
+  urgencyLevel: true,
+});
+
 export const IntakeRequestSchema = z.object({
   story: z
     .string()

@@ -19,11 +19,11 @@ export default function BuktiPage() {
           <Breadcrumbs
             items={[
               { label: "Hukum Pembuktian", href: "/pendampingan" },
-              { label: "Audit Matriks Alat Bukti (Pasal 235 UU 20/2025 (cek aturan peralihan))" },
+              { label: "Audit Matriks Alat Bukti" },
             ]}
           />
           <span className="self-start sm:self-auto text-xs font-semibold text-[#1B365D] bg-[#E8EEF5] border border-[#1B365D]/25 px-2.5 py-1 rounded-full">
-            Hukum Pembuktian • Pasal 235 UU 20/2025 (cek aturan peralihan)
+            Kelengkapan dan sumber bukti
           </span>
         </div>
 
@@ -49,7 +49,7 @@ export default function BuktiPage() {
               <span>Memahami Hukum Pembuktian & Standar Berkas di Indonesia</span>
             </h2>
             <p className="text-xs sm:text-sm text-brand-muted leading-relaxed">
-              Banyak laporan penipuan online, sengketa sewa, dan perselisihan kerja ditolak di Sentra Pelayanan Kepolisian Terpadu (SPKT) atau mediator bukan karena peristiwanya tidak terjadi, melainkan karena pelapor <strong>tidak membawa berkas pembuktian yang terstruktur</strong>.
+              Urutkan peristiwa berdasarkan tanggal dan hubungkan setiap peristiwa dengan berkas pendukung. Periksa kelengkapan yang diminta oleh instansi tujuan.
             </p>
           </div>
 
@@ -57,20 +57,20 @@ export default function BuktiPage() {
             <div className="space-y-2 bg-gray-50 p-4 rounded-lg border border-brand-border/60">
               <div className="flex items-center gap-2 text-brand-text font-bold">
                 <ShieldCheck className="w-4 h-4 text-brand-primary" />
-                <span>Sahnya Bukti Elektronik (UU ITE)</span>
+                <span>Pemeriksaan bukti elektronik</span>
               </div>
               <p>
-                Berdasarkan <strong>Pasal 5 & 6 UU ITE No. 1/2024 jo. UU 11/2008</strong>, tangkapan layar chat WhatsApp, email, dan mutasi m-banking adalah alat bukti hukum yang sah yang memperluas alat bukti petunjuk dalam <strong>Pasal 235 UU 20/2025 (cek aturan peralihan)</strong>.
+                Tangkapan layar, email dan mutasi rekening dapat membantu mendokumentasikan kejadian. Periksa keaslian, sumber dan keutuhan dokumen sesuai <strong>Pasal 5 dan 6 UU ITE</strong>. Untuk perkara pidana, periksa juga tahap perkara menurut Pasal 361 UU 20/2025 sebelum menerapkan Pasal 235.
               </p>
             </div>
 
             <div className="space-y-2 bg-gray-50 p-4 rounded-lg border border-brand-border/60">
               <div className="flex items-center gap-2 text-brand-text font-bold">
                 <CheckCircle2 className="w-4 h-4 text-brand-success" />
-                <span>Notasi Bukti Standar (P-1, P-2)</span>
+                <span>Penomoran berkas (P-1, P-2)</span>
               </div>
               <p>
-                Penomoran kode bukti <strong>P-1, P-2, P-3</strong> (bukti Pelapor / Penggugat) merupakan konvensi baku peradilan dan kepolisian di Indonesia yang mempermudah penyidik mencocokkan setiap peristiwa dengan bukti pendukungnya.
+                Gunakan <strong>P-1, P-2, P-3</strong> untuk mencocokkan berkas dengan kronologi. Sesuaikan penomoran saat menyerahkan berkas ke instansi yang dituju.
               </p>
             </div>
 

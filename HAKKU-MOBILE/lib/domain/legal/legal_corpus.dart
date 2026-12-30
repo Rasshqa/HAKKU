@@ -51,7 +51,7 @@ class LegalCorpus {
           'Undang-undang induk ketenagakerjaan Indonesia. Sebagian pasal diubah oleh UU Cipta Kerja.',
       keyArticles: [
         'Pasal 79 — Periksa ketentuan cuti tahunan dan perubahan undang-undang',
-        'Pasal 156 — Kompensasi PHK',
+        'Pasal 156 — Periksa perubahan serta Putusan MK 168/PUU-XXI/2023 mengenai batas minimum pesangon',
       ],
       verifiedDate: null,
       isActive: null,
@@ -60,12 +60,14 @@ class LegalCorpus {
     // Perdata
     LegalSource(
       id: 'kuhperdata-1238',
+      // Awal berlakunya BW secara historis, bukan validasi pasal saat ini.
+      effectiveFrom: '1848-05-01',
       title: 'KUHPerdata Pasal 1238',
       fullTitle:
           'Kitab Undang-Undang Hukum Perdata, Pasal 1238 tentang Somasi (Teguran Hukum Tertulis)',
       category: LegalCategory.civil,
       summary:
-          'Dasar hukum penerbitan surat somasi. Debitur dinyatakan lalai setelah menerima surat teguran tertulis.',
+          'Periksa teguran dan isi perjanjian. Kelalaian juga dapat timbul setelah lewatnya waktu bila perikatan mengaturnya.',
       keyArticles: [
         'Pasal 1238 — Dasar somasi tertulis',
         'Pasal 1243 — Ganti rugi akibat kelalaian',
@@ -86,7 +88,7 @@ class LegalCorpus {
           'Mengatur informasi dan transaksi elektronik, termasuk pembuktian bukti digital dan penipuan online.',
       keyArticles: [
         'Pasal 5 — Kedudukan dokumen/informasi elektronik sebagai alat bukti',
-        'Pasal 28 — Larangan penyebaran berita bohong',
+        'Pasal 28 ayat (1) — Periksa informasi bohong atau menyesatkan dan kerugian materiil konsumen dalam transaksi elektronik',
       ],
       verifiedDate: null,
       isActive: null,
@@ -104,7 +106,9 @@ class LegalCorpus {
           'Menjamin hak warga negara tidak mampu untuk mendapatkan bantuan hukum cuma-cuma dari LBH terakreditasi.',
       keyArticles: [
         'Pasal 1 — Definisi bantuan hukum',
-        'Pasal 4 — Hak penerima bantuan hukum',
+        'Pasal 4 dan 5 — Ruang lingkup dan penerima bantuan hukum',
+        'Pasal 12 — Hak penerima bantuan hukum',
+        'Pasal 14 — Syarat permohonan',
       ],
       verifiedDate: null,
       isActive: null,
@@ -149,7 +153,7 @@ class LegalSource {
   final String? verifiedDate;
   final String? effectiveFrom;
   final String reviewStatus;
-  static const String corpusVersion = '2026-12-review.4';
+  static const String corpusVersion = '2026-12-review.7';
   String? get lastReviewedAt => verifiedDate;
   final bool? isActive;
   final String url;

@@ -35,6 +35,20 @@ describe("Document Generator: Legal Document Drafts", () => {
     responseDeadlineDays: 7,
   };
 
+  it("leaves unconfirmed proceedings and remedies for the applicant", () => {
+    const facts = {...sampleFactSummary, knownFacts:[]};
+    const consumer = generateLegalDocument("bpsk_complaint", facts, sampleFields);
+    assert.match(consumer.fullText, /sukarela/);
+    const aid = generateLegalDocument("legal_aid_chronology", facts, sampleFields);
+    assert.match(aid.fullText, /Pasal 14 UU 16/);
+    const invitation = generateLegalDocument("bipartite_request", facts, sampleFields);
+    assert.match(invitation.fullText, /hari kerja sejak perundingan dimulai/);
+    assert.doesNotMatch(consumer.fullText, /penggantian kerugian materiil konsumen secara utuh/);
+    const labor = generateLegalDocument("disnaker_tripartite", facts, sampleFields);
+    assert.match(labor.fullText, /tanggapan atau penolakan/);
+    assert.doesNotMatch(labor.fullText, /telah ditempuh secara patut/);
+  });
+
   it("harus merekomendasikan template bipartit untuk kasus ketenagakerjaan", () => {
     const template = getRecommendedTemplate("labor");
     assert.equal(template.id, "bipartite_request");

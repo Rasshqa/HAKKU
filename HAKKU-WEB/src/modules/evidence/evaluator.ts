@@ -27,11 +27,15 @@ export function evaluateEvidenceReadiness(
   let score = 0;
   const strengths: string[] = [];
   const missingCriticalItems: string[] = [];
-  const statutoryLegalBasis: string[] = [
-    "Pasal 235 UU 20/2025 (cek aturan peralihan)",
-    "Pasal 5 & 6 UU ITE No. 1 Tahun 2024 jo. UU No. 11/2008 (Kekuatan Hukum Dokumen Elektronik)",
-    "Pasal 1866 Kitab Undang-Undang Hukum Perdata (Alat Bukti Perdata)",
+  const criminal = input.category === "criminal_safety";
+  const statutoryLegalBasis = [
+    "Dokumen elektronik: Pasal 5 dan 6 UU ITE sebagaimana diubah dengan UU 1/2024. Periksa keaslian dan cara memperoleh bukti.",
   ];
+  if (criminal) {
+    statutoryLegalBasis.push("Pasal 235 UU 20/2025. Periksa tahap perkara pada 2 Januari 2026 menurut aturan peralihan Pasal 361.");
+  } else if (["tenancy_contract", "general_dispute", "consumer_digital"].includes(input.category)) {
+    statutoryLegalBasis.push("Pasal 1866 KUHPerdata untuk pembuktian perdata.");
+  }
   const proceduralAdvice: string[] = [];
 
   const availableEvidences = input.evidences.filter((e) => e.isAvailable);
@@ -142,23 +146,10 @@ export function evaluateEvidenceReadiness(
     );
   }
 
-  // Tambahan dasar hukum spesifik kategori
-  if (input.category === "consumer_digital" || input.category === "finance_loans") {
-    statutoryLegalBasis.push(
-      "Pasal 28 ayat (1) jo. Pasal 45A ayat (1) UU ITE No. 1 Tahun 2024 (Penipuan Transaksi Elektronik)",
-      "Pasal 492 UU No. 1 Tahun 2023 tentang KUHP Baru (Penipuan, ex Pasal 378 KUHP)",
-      "Undang-Undang No. 8 Tahun 1999 tentang Perlindungan Konsumen"
-    );
+  if (input.category === "consumer_digital") {
+    statutoryLegalBasis.push("UU 8/1999 jika transaksi termasuk sengketa konsumen.");
   } else if (input.category === "labor") {
-    statutoryLegalBasis.push(
-      "UU No. 2 Tahun 2004 tentang Penyelesaian Perselisihan Hubungan Industrial",
-      "PP No. 35 Tahun 2021 & PP No. 36 Tahun 2021 jo. PP No. 51 Tahun 2023 (Upah & Kompensasi)"
-    );
-  } else {
-    statutoryLegalBasis.push(
-      "Pasal 1238 & 1243 KUHPerdata (Wanprestasi dan Ganti Kerugian)",
-      "Pasal 486 UU No. 1 Tahun 2023 tentang KUHP Baru (Penggelapan, ex Pasal 372 KUHP)"
-    );
+    statutoryLegalBasis.push("UU 2/2004 tentang Penyelesaian Perselisihan Hubungan Industrial.");
   }
 
   // Format Dokumen Resmi Laporan Pengaduan & Matriks Bukti
@@ -209,7 +200,10 @@ const todayFormatted = new Intl.DateTimeFormat("id-ID", {
   }).format(new Date());
 
   return `LAPORAN KRONOLOGI KEJADIAN & MATRIKS ALAT BUKTI
-(Standar Pembuktian Pasal 235 UU 20/2025 (cek aturan peralihan) jo. Pasal 5 UU ITE No. 1/2024)
+${input.category === "criminal_safety"
+    ? "Perkara pidana: Pasal 235 UU 20/2025. Periksa aturan peralihan Pasal 361 sesuai tahap perkara."
+    : "Daftar persiapan berkas. Periksa aturan pembuktian di forum yang dituju."}
+Bukti elektronik: Pasal 5 UU ITE. Periksa keaslian dan cara memperolehnya.
 
 Perihal: Laporan Kronologis Dugaan Pelanggaran Hukum / Kerugian: ${input.caseTitle}
 

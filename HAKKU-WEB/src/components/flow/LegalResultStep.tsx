@@ -69,7 +69,7 @@ export function LegalResultStep({
               <p className="text-xs text-brand-muted">
                 Penerbit: {legalSource.issuer}
                 {legalSource.effectiveFrom && (
-                  <span className="block">Berlaku sejak {legalSource.effectiveFrom} untuk {legalSource.linkedInstrumentId}. Periksa perubahan berikutnya.</span>
+                  <span className="block">Tanggal berlaku awal {legalSource.linkedInstrumentId} adalah {legalSource.effectiveFrom}. Periksa perubahan dan penerapannya pada kasus Anda.</span>
                 )}
               </p>
             </div>

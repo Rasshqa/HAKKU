@@ -30,6 +30,7 @@ void main() {
     }
     expect(LegalCorpus.byId('kuhperdata-1238')?.url,
         contains('/kitab-undang-undang-hukum-perdata/'));
+    expect(LegalCorpus.byId('kuhperdata-1238')?.effectiveFrom, '1848-05-01');
     expect(LegalCorpus.byId('uu1-2024-ite')?.effectiveFrom, '2024-01-02');
   });
 

@@ -73,7 +73,7 @@ PANTANGAN:
 
   static String reviewDirectReply(String reply) {
     final citation = RegExp(
-      r'\b(?:pasal|ayat|uu(?:d)?|undang[- ]undang|pp|pojk|perpu|perppu|perpres|permen\w*|perma|putusan\s+(?:mk|ma)|kuh(?:ap|p(?:erdata)?))\b',
+      r'\b(?:pasal|ayat|uu(?:d)?|undang[- ]undang|pp|peraturan\s+(?:pemerintah|presiden|menteri|daerah|otoritas|mahkamah)|perda|sema|surat\s+edaran|keppres|inpres|skep|kepmen\w*|yurisprudensi|putusan\s+(?:nomor|pengadilan|mahkamah)|pojk|perpu|perppu|perpres|permen\w*|perma|putusan\s+(?:mk|ma)|kuh(?:ap|p(?:erdata)?))\b',
       caseSensitive: false,
     );
     final lines = reply.split('\n');
@@ -145,7 +145,14 @@ PANTANGAN:
           caseSensitive: false),
       '[IDENTITAS_DISAMARKAN]',
     );
-    return result;
+    // Keep ambiguous long numbers local, even without an account label.
+    return result
+        .replaceAll(RegExp(r'\d(?:[ \t\u00a0.()-]{0,3}\d){8,}'),
+            '[IDENTITAS_DISAMARKAN]')
+        .replaceAll(
+            RegExp(r'\b(?:iban|swift|bic)\s*[:=-]?\s*[a-z]{2}[a-z0-9]{6,32}\b',
+                caseSensitive: false),
+            '[IDENTITAS_DISAMARKAN]');
   }
 
   static Stream<String> streamReply({

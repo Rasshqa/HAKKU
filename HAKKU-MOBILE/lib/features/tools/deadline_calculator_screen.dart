@@ -32,7 +32,7 @@ const List<LegalDeadlineRule> kIndonesianLegalDeadlines = [
     isWorkingDays: true,
     statutoryBasis: 'Pasal 3 ayat (2) UU No. 2 Tahun 2004 (PPHI)',
     summary:
-        'Batas maksimal penyelesaian perundingan bipartit antara pekerja dan pengusaha sebelum dicatatkan ke Disnaker.',
+        'Pilih tanggal perundingan bipartit dimulai. Tanggal PHK atau pengiriman undangan belum tentu sama dengan tanggal mulai perundingan.',
   ),
   LegalDeadlineRule(
     id: 'phi_phk',
@@ -81,9 +81,9 @@ const List<LegalDeadlineRule> kIndonesianLegalDeadlines = [
     title: 'Batas Gugatan ke PTUN',
     category: 'Administrasi Negara',
     days: 90,
-    statutoryBasis: 'Pasal 55 UU No. 5/1986 jo. UU No. 51/2009',
+    statutoryBasis: 'Pasal 55 UU 5/1986 dan Pasal 5 PERMA 6/2018',
     summary:
-        'Periksa upaya administratif yang berlaku sebelum memilih tanggal awal. Gunakan estimasi 90 hari hanya setelah memastikan keputusan yang menjadi dasar gugatan.',
+        'Setelah upaya administratif, gunakan tanggal keputusan atas upaya tersebut diterima atau diumumkan. Untuk pihak ketiga atau prosedur khusus, periksa titik awal dengan pendamping hukum.',
   ),
   LegalDeadlineRule(
     id: 'pajak',

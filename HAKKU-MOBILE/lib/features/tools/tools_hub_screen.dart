@@ -45,8 +45,8 @@ class ToolsHubScreen extends StatelessWidget {
               icon: Icons.checklist_outlined,
               title: 'Audit Matriks Bukti',
               subtitle:
-                  'Nilai kesiapan berkas perkara Anda berdasarkan Pasal 235 UU 20/2025 (cek aturan peralihan) & UU ITE No. 1/2024',
-              tag: 'KUHAP',
+                  'Susun kronologi dan periksa kelengkapan berkas sesuai jenis perkara.',
+              tag: 'Bukti',
               color: HakkuColors.success,
               route: '/perangkat/bukti',
             ).animate().fadeIn(duration: 300.ms, delay: 100.ms),

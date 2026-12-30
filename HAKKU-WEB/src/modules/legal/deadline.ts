@@ -100,13 +100,14 @@ export function formatDeadlineDate(kind: string, iso?: string): string | null {
 export function matchesDeadline(kind: string, text: string) {
   const dates = text.match(/\b\d{4}-\d{2}-\d{2}\b/g);
   if (dates && dates.length > 1) return false;
-  if (/\b(?:belum tahu|tanggal salah|bukan tanggal|misalnya)\b/i.test(text)) return false;
+  if (/\b(?:belum|tanggal salah|bukan|misalnya|ralat|koreksi|mungkin|batal|jangan|kira-kira|tidak jadi|belum pasti)\b/i.test(text)) return false;
   switch (kind) {
-    case "bipartite_30d": return /bipartit/i.test(text) && !/\b(?:belum dimulai|belum mulai|tanggal phk|surat phk)\b/i.test(text);
+    case "bipartite_30d": return /bipartit/i.test(text) && /\b(?:sejak|mulai|dimulai|awal|pertama)\b/i.test(text) && !/\b(?:belum dimulai|belum mulai|tanggal phk|surat phk)\b/i.test(text);
     case "phk_lawsuit_1y": return /phk/i.test(text) && /mediasi|konsiliasi/i.test(text) && /gagal|buntu|tidak (?:ada|tercapai)|tanpa (?:hasil|kesepakatan)/i.test(text);
     case "somasi_7d": return /somasi/i.test(text) && /\b7 hari/i.test(text) && !/\b14 hari/i.test(text);
     case "somasi_14d": return /somasi/i.test(text) && /\b14 hari/i.test(text) && !/\b7 hari/i.test(text);
-    case "consumer_bpsk": return /bpsk/i.test(text) && /(?:menerima|diterima|penerimaan)/i.test(text);
+    case "consumer_bpsk": return /\bgugatan\b/i.test(text) &&
+      /\b(?:bpsk\s+(?:telah\s+)?menerima\s+gugatan|gugatan(?:\s+konsumen)?\s+(?:telah\s+)?diterima\s+(?:oleh\s+)?bpsk|penerimaan\s+gugatan\s+(?:oleh\s+)?bpsk)\b/i.test(text);
     case "police_report": return /polisi|spkt/i.test(text);
     default: return false;
   }

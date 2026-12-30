@@ -90,14 +90,13 @@ export function CompensationCalculator({
     const qYears = Number(sp.get("years"));
     const qMonths = Number(sp.get("months"));
 
-    if (qType === "pkwt" || qType === "pkwtt") {
-      setEmploymentType(qType);
-    }
-    if (
-      qReason &&
-      TERMINATION_REASONS.some((r) => r.id === qReason)
-    ) {
-      setTerminationReason(qReason as TerminationReason);
+    const type = qType === "pkwt" || qType === "pkwtt" ? qType : initialType;
+    const reason = TERMINATION_REASONS.find(r => r.id === qReason && r.applicableTo.includes(type));
+    if (!qReason || reason) {
+      setEmploymentType(type);
+      setTerminationReason(reason?.id ?? (type === "pkwt" ? "pkwt_end" : "efficiency_loss"));
+    } else {
+      return;
     }
     if (Number.isFinite(qSalary) && qSalary > 0) {
       setMonthlySalary(Math.round(qSalary));
@@ -108,7 +107,7 @@ export function CompensationCalculator({
     if (Number.isFinite(qMonths) && qMonths >= 0 && sp.has("months")) {
       setMonthsOfService(Math.min(11, Math.floor(qMonths)));
     }
-  }, []);
+  }, [initialType]);
 
   // Compare YYYY-MM-DD inputs as civil dates in UTC.
   const handleDateChange = (start: string, end: string) => {

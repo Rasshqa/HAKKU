@@ -16,6 +16,9 @@ describe("Contract Red-Flag Scanner: Pemeriksa Klausul Kontrak Berbahaya", () =>
     assert.equal(result.contractType, "pkwt_labor");
     assert.equal(result.overallRisk, "high_risk");
     assert.ok(result.highRiskCount >= 2);
+    const diploma = result.findings.find(f => f.id === "rule-pkwt-diploma-withholding");
+    assert.ok(diploma && diploma.legalBasis.includes("M/5/HK.04.00/IV/2025"));
+    assert.match(diploma.explanation, /pengecualian/);
     assert.ok(
       result.findings.some(
         (f) => f.id === "rule-pkwt-probation" && f.severity === "high_risk"

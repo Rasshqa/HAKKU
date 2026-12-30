@@ -364,7 +364,7 @@ class _CaseDetailScreenState extends State<CaseDetailScreen> {
                   icon: Icons.verified_user_outlined,
                   title: 'Audit Matriks Bukti (${c.categoryLabel})',
                   subtitle:
-                      'Daftar bukti khusus kasus ini sesuai KUHAP / KUHPerdata / UU ITE',
+                      'Daftar persiapan bukti. Periksa aturan sesuai jenis dan tahap perkara.',
                   onTap: () {
                     HapticFeedback.lightImpact();
                     context.push('/perangkat/bukti?kasus=${c.caseCode}');

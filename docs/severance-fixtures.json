@@ -1,0 +1,57 @@
+[
+  {
+    "reason": "efficiency_loss",
+    "up": 12000000,
+    "upmk": 12000000
+  },
+  {
+    "reason": "efficiency_prevent",
+    "up": 24000000,
+    "upmk": 12000000
+  },
+  {
+    "reason": "merger_worker_refuse",
+    "up": 12000000,
+    "upmk": 12000000
+  },
+  {
+    "reason": "merger_company_refuse",
+    "up": 24000000,
+    "upmk": 12000000
+  },
+  {
+    "reason": "bankruptcy",
+    "up": 12000000,
+    "upmk": 12000000
+  },
+  {
+    "reason": "force_majeure",
+    "up": 12000000,
+    "upmk": 12000000
+  },
+  {
+    "reason": "violation_sp3",
+    "up": 12000000,
+    "upmk": 12000000
+  },
+  {
+    "reason": "prolonged_illness",
+    "up": 48000000,
+    "upmk": 12000000
+  },
+  {
+    "reason": "retirement",
+    "up": 42000000,
+    "upmk": 12000000
+  },
+  {
+    "reason": "death",
+    "up": 48000000,
+    "upmk": 12000000
+  },
+  {
+    "reason": "resignation",
+    "up": 0,
+    "upmk": 0
+  }
+]

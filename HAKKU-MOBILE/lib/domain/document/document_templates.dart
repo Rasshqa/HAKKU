@@ -188,17 +188,17 @@ class DocumentTemplateEngine {
         ? '[Alamat Resmi Perusahaan]'
         : fields.recipientAddress.trim();
     final meetingDate = fields.proposedMeetingDate.trim().isEmpty
-        ? '7 (tujuh) hari kerja sejak surat ini diterima'
+        ? '[Isi usulan tanggal dan jam pertemuan.]'
         : fields.proposedMeetingDate.trim();
     final facts = _formatFacts(
       factSummary,
-      'Terjadi perselisihan hak normatif ketenagakerjaan antara Pemohon dan Perusahaan.',
+      '[Tuliskan pokok perselisihan dan waktu kejadian.]',
     );
 
     final text = '''$city, $dateFormatted
 
 Nomor    : 001/BIPARTIT-PPHI/$roman/$year
-Lampiran : 1 (satu) berkas salinan bukti pendukung
+Lampiran : [Isi jumlah dan jenis lampiran, misalnya salinan bukti pendukung.]
 Perihal  : Permohonan Perundingan Bipartit Penyelesaian Perselisihan Hubungan Industrial
 
 Yth.
@@ -218,11 +218,11 @@ Nomor Kontak        : $phone
 Selanjutnya disebut sebagai "PIHAK PEKERJA / PEMOHON".
 
 I. DUDUK PERKARA DAN DASAR HUKUM (POSITA)
-1. Bahwa Pemohon memiliki hubungan kerja yang sah dengan $recipient.
-2. Bahwa telah timbul perselisihan hak normatif ketenagakerjaan dengan uraian fakta sebagai berikut:
+1. Hubungan kerja Pemohon dengan $recipient adalah [isi status dan periode kerja].
+2. Pokok perselisihan yang dimohonkan untuk dirundingkan adalah sebagai berikut.
 $facts
-3. Bahwa berdasarkan Pasal 3 ayat (1) Undang-Undang Nomor 2 Tahun 2004 tentang Penyelesaian Perselisihan Hubungan Industrial (UU PPHI), setiap perselisihan hubungan industrial wajib diupayakan penyelesaiannya terlebih dahulu melalui perundingan bipartit secara musyawarah untuk mencapai mufakat dalam jangka waktu paling lama 30 (tiga puluh) hari kerja.
-4. Bahwa berdasarkan Undang-Undang Nomor 13 Tahun 2003 jo. Undang-Undang Nomor 6 Tahun 2023 tentang Cipta Kerja, Peraturan Pemerintah Nomor 35 Tahun 2021, serta Peraturan Pemerintah Nomor 36 Tahun 2021 jo. PP Nomor 51 Tahun 2023, hak-hak normatif pekerja merupakan kewajiban hukum yang wajib dipenuhi oleh Pengusaha.
+3. Berdasarkan Pasal 3 ayat (1) dan (2) UU 2/2004, penyelesaian melalui musyawarah bipartit diupayakan paling lama 30 hari kerja sejak perundingan dimulai.
+4. Hak yang dimohonkan dan dokumen pendukungnya adalah [isi sesuai perjanjian dan fakta perkara].
 
 II. PERMOHONAN (PETITUM)
 Berdasarkan uraian tersebut di atas, dengan iktikad baik Pemohon mengajukan permohonan resmi kepada Pimpinan $recipient untuk melaksanakan pertemuan Perundingan Bipartit pada:
@@ -230,7 +230,7 @@ Waktu Usulan : $meetingDate
 Tempat       : Kantor $recipient atau tempat lain yang disepakati bersama
 Agenda       : Musyawarah penyelesaian hak normatif pekerja dan pembuatan Risalah Perundingan Bipartit (Pasal 6 UU No. 2 Tahun 2004).
 
-Apabila dalam jangka waktu 7 (tujuh) hari kerja sejak surat ini diterima tidak terdapat tanggapan tertulis atau pihak Perusahaan menolak berunding, maka Pemohon akan mencatatkan perselisihan ini ke Dinas Tenaga Kerja setempat untuk proses Mediasi Tripartit sebagaimana diatur dalam Pasal 4 UU No. 2 Tahun 2004.
+Mohon konfirmasi jadwal perundingan. Jika perundingan ditolak atau gagal, Pemohon dapat mencatatkan perselisihan dengan melampirkan bukti upaya bipartit sesuai Pasal 4 UU 2/2004.
 
 Demikian surat permohonan ini disampaikan. Atas perhatian dan kerja sama yang baik, diucapkan terima kasih.
 
@@ -287,13 +287,13 @@ Tembusan:
         : fields.recipientAddress.trim();
     final facts = _formatFacts(
       factSummary,
-      'Perundingan bipartit tidak mencapai kesepakatan atau tidak ditanggapi oleh Perusahaan.',
+      '[Tuliskan pokok perselisihan dan bukti upaya bipartit.]',
     );
 
     final text = '''$city, $dateFormatted
 
 Nomor    : 002/TRIPARTIT-PHI/$roman/$year
-Lampiran : 1 (satu) bundel Risalah Bipartit & Bukti Hubungan Kerja
+Lampiran : [Isi jumlah dan jenis lampiran, misalnya Risalah Bipartit & Bukti Hubungan Kerja.]
 Perihal  : Permohonan Pencatatan Perselisihan Hubungan Industrial dan Mediasi Tripartit
 
 Yth.
@@ -317,7 +317,7 @@ Alamat Perusahaan   : $recipientAddr
 Selanjutnya disebut sebagai "TERMOHON / PIHAK PENGUSAHA".
 
 I. DUDUK PERKARA DAN DASAR HUKUM (POSITA)
-1. Bahwa Pemohon telah mengupayakan penyelesaian secara musyawarah melalui Perundingan Bipartit sesuai ketentuan Pasal 3 Undang-Undang Nomor 2 Tahun 2004 tentang PPHI, namun upaya tersebut gagal mencapai mufakat / tidak memperoleh tanggapan dari Termohon.
+1. Upaya bipartit menurut Pasal 3 UU 2/2004 dan hasilnya adalah [isi tanggal, tanggapan atau penolakan sesuai bukti].
 2. Bahwa pokok perselisihan hak / PHK adalah sebagai berikut:
 $facts
 3. Bahwa sesuai Pasal 4 ayat (1) dan ayat (2) UU Nomor 2 Tahun 2004, apabila perundingan bipartit gagal, maka salah satu atau kedua belah pihak mencatatkan perselisihannya kepada instansi yang bertanggung jawab di bidang ketenagakerjaan setempat dengan melampirkan bukti upaya bipartit.
@@ -339,7 +339,7 @@ Pemohon,
 
 $sender
 
-Lampiran Daftar Bukti:
+Contoh bukti untuk dilampirkan bila tersedia, hapus yang tidak sesuai.
 1. Fotokopi KTP Pemohon;
 2. Salinan Perjanjian Kerja / Slip Gaji / Bukti Mutasi Upah;
 3. Surat Permohonan Bipartit dan Tanda Terima / Risalah Bipartit.''';
@@ -391,7 +391,7 @@ Lampiran Daftar Bukti:
     final text = '''$city, $dateFormatted
 
 Nomor    : 003/SOMASI-I/$roman/$year
-Lampiran : 1 (satu) berkas salinan bukti transaksi / perjanjian
+Lampiran : [Isi jumlah dan jenis lampiran, misalnya salinan bukti transaksi / perjanjian.]
 Perihal  : SOMASI I (TEGURAN HUKUM PERTAMA DAN TERAKHIR)
 
 Yth.
@@ -476,13 +476,13 @@ Tembusan:
         : fields.recipientAddress.trim();
     final facts = _formatFacts(
       factSummary,
-      'Pelaku usaha tidak memenuhi hak konsumen atas barang/jasa yang diperjanjikan.',
+      '[Uraikan masalah transaksi dan kerugian yang dialami.]',
     );
 
     final text = '''$city, $dateFormatted
 
 Nomor    : 004/PENGADUAN-BPSK/$roman/$year
-Lampiran : 1 (satu) berkas bukti pembelian, kuitansi, & korespondensi
+Lampiran : [Isi jumlah dan jenis lampiran, misalnya bukti pembelian, kuitansi, & korespondensi.]
 Perihal  : Permohonan Penyelesaian Sengketa Konsumen
 
 Yth.
@@ -506,13 +506,13 @@ Alamat / Domisili   : $recipientAddr
 Selanjutnya disebut sebagai "TERADU / PELAKU USAHA".
 
 I. KRONOLOGI DAN DASAR HUKUM PENGADUAN
-1. Bahwa Pengadu telah melakukan transaksi yang sah dengan Teradu.
-2. Bahwa telah terjadi pelanggaran hak konsumen dengan fakta sebagai berikut:
+1. Rincian transaksi dengan Teradu adalah [isi tanggal, barang atau jasa dan bukti transaksi].
+2. Pengadu memohon pemeriksaan atas fakta berikut.
 $facts
-3. Bahwa perbuatan Teradu melanggar Pasal 4 (Hak Konsumen), Pasal 7 (Kewajiban Pelaku Usaha), dan/atau Pasal 18 (Larangan Pencantuman Klausul Baku) Undang-Undang Nomor 8 Tahun 1999 tentang Perlindungan Konsumen.
+3. Mohon periksa hak serta kewajiban para pihak menurut Pasal 4 dan 7 UU 8/1999 dan, bila terdapat klausul baku, relevansi Pasal 18.
 
 II. PERMOHONAN PENYELESAIAN
-Berdasarkan Pasal 45 dan Pasal 52 UU Nomor 8 Tahun 1999, Pengadu memohon kepada BPSK Kota/Kabupaten $city agar berkenan memfasilitasi penyelesaian sengketa melalui mekanisme Mediasi / Konsiliasi / Arbitrase dan mewajibkan Teradu untuk memberikan pengembalian dana (refund), penggantian barang/jasa yang setara, dan/atau ganti rugi sesuai kerugian nyata yang dialami Pengadu.
+Berdasarkan Pasal 45 dan 52 UU 8/1999, Pengadu memohon agar BPSK Kota/Kabupaten $city memeriksa kewenangannya dan memfasilitasi penyelesaian sesuai pilihan sukarela para pihak. Penyelesaian yang dimohon adalah [isi permintaan dan dasar perhitungannya].
 
 Demikian surat pengaduan ini dibuat dengan sebenar-benarnya. Atas perhatian dan tindak lanjutnya, diucapkan terima kasih.
 
@@ -568,7 +568,7 @@ $sender''';
     final text = '''$city, $dateFormatted
 
 Nomor    : 005/PBH-LBH/$roman/$year
-Lampiran : 1 (satu) berkas fotokopi identitas & bukti perkara
+Lampiran : [Isi jumlah dan jenis lampiran, misalnya fotokopi identitas & bukti perkara.]
 Perihal  : Permohonan Bantuan Hukum dan Lampiran Kronologi Perkara
 
 Yth.
@@ -593,7 +593,7 @@ II. FAKTA UTAMA YANG DAPAT DIBUKTIKAN
 $facts
 
 III. PERNYATAAN PEMOHON
-Saya menyatakan bahwa seluruh keterangan yang saya sampaikan dalam kronologi ini adalah benar dan sesuai fakta yang saya alami tanpa rekayasa, serta saya bersedia menunjukkan bukti asli dan/atau Surat Keterangan Tidak Mampu (SKTM) apabila dipersyaratkan sesuai Pasal 14 UU No. 16 Tahun 2011.
+Saya memohon pemeriksaan kelengkapan permohonan sesuai Pasal 14 UU 16/2011. Dokumen perkara dan keterangan tidak mampu yang disertakan adalah [daftar dokumen yang benar-benar dilampirkan].
 
 Demikian permohonan bantuan hukum ini saya sampaikan. Besar harapan saya untuk memperoleh jadwal konsultasi dan pendampingan hukum. Terima kasih.
 

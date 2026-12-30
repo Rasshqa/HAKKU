@@ -4,19 +4,20 @@ Nomor mengikuti urutan daftar awal. [Panduan teknis dan hasil](technical-backlog
 
 | Klasifikasi awal | Status pekerjaan | Jumlah |
 | --- | --- | ---: |
-| CONFIRMED ISSUE | Diubah dan diuji lokal | 197 |
-| CONFIRMED ISSUE | Sebagian | 135 |
+| CONFIRMED ISSUE | Diubah dan diuji lokal | 206 |
+| CONFIRMED ISSUE | Sebagian | 126 |
 | ALREADY IMPLEMENTED | Tersedia, lihat lingkup | 18 |
-| POTENTIAL ISSUE | Risiko terbuka | 31 |
-| NEEDS VALIDATION | Perlu validasi | 97 |
-| POTENTIAL ISSUE | Diubah dan diuji lokal | 2 |
+| POTENTIAL ISSUE | Risiko terbuka | 30 |
+| NEEDS VALIDATION | Perlu validasi | 93 |
+| POTENTIAL ISSUE | Diubah dan diuji lokal | 3 |
+| NEEDS VALIDATION | Diubah dan diuji lokal | 4 |
 | NOT APPLICABLE | Cache respons dinonaktifkan | 4 |
 
 Status lokal mengacu pada pemeriksaan tertentu di setiap kelompok. Butir yang membutuhkan pengujian lintas perangkat, penelaahan ahli atau layanan eksternal tetap terbuka. Klasifikasi POTENTIAL ISSUE mencatat dugaan awal. Kolom status menunjukkan hasil pemeriksaan terkini. NEEDS VALIDATION menunjukkan ketiadaan bukti memadai. Setiap baris mewarisi akar masalah, perubahan, berkas, hasil uji dan risiko dari kelompoknya.
 
 Urutan kerja berikutnya dimulai dengan telaah hukum dan penanganan data sensitif, dilanjutkan pengujian kedua perangkat pada staging, lalu pengecekan rilis dan latihan juri.
 
-Dari 53 P0 yang tersisa pada awal putaran ini, 28 memenuhi pemeriksaan lokal. Sebanyak 26 berasal dari 38 pekerjaan parsial dan dua dari risiko yang diselidiki. Dari 99 P0, 73 diubah dan diuji lokal, satu sudah tersedia dan 25 masih terbuka. Dua belas di antaranya parsial, dua belas perlu validasi dan satu risiko terkait pemisahan jenis pernyataan hukum masih terbuka. [Rincian bukti dan batas uji](technical-backlog-review.md#hasil-regresi-lokal).
+Dari 17 P0 yang diperiksa kembali, enam memenuhi pemeriksaan lokal. Dari 99 P0, 87 diubah dan diuji lokal, satu sudah tersedia, tiga masih parsial dan delapan memerlukan validasi. [Bukti, sumber dan risiko untuk 17 butir](p0-validation.md) serta [hasil regresi](technical-backlog-review.md#hasil-regresi-lokal).
 
 ## 1. Server-Side Agent Approval Gate (P0)
 
@@ -26,7 +27,7 @@ Berkas terkait meliputi [HAKKU-WEB/src/modules/db/approvals.ts](../HAKKU-WEB/src
 
 Pemeriksaan lokal mencakup approval-postgres dan uji browser. Pembersihan saat idle membutuhkan jadwal. Pastikan keputusan benar-benar tampil pada perangkat fisik.
 
-Pemicu PostgreSQL mencatat ID usulan, pemilik, alat, peristiwa dan waktu. Isinya tidak menyalin parameter perkara. Tes [approval-postgres](../HAKKU-WEB/tests/approval-postgres.test.ts) memeriksa jejak keputusan, kegagalan dan percobaan serentak. [Web](../HAKKU-WEB/src/modules/ai/receipt.ts) dan [Flutter](../HAKKU-MOBILE/test/agent_action_test.dart) mencocokkan ID, alat dan hasil sebelum memperbarui kartu. P0-01.14 menunggu uji keputusan dua arah pada perangkat.
+Pemicu PostgreSQL mencatat ID usulan, pemilik, alat, peristiwa dan waktu. Isinya tidak menyalin parameter perkara. Tes [approval-postgres](../HAKKU-WEB/tests/approval-postgres.test.ts) memeriksa jejak keputusan, kegagalan dan percobaan serentak. [Web](../HAKKU-WEB/src/modules/ai/receipt.ts) dan [Flutter](../HAKKU-MOBILE/test/agent_action_test.dart) mencocokkan ID, alat dan hasil sebelum memperbarui kartu. P0-01.14 memakai [contoh hasil bersama](approval-fixtures.json) untuk lima alat. Uji PostgreSQL memeriksa keputusan lewat token seluler sintetis dan mencegah pemakaian ulang lewat sesi web. [Penyimpanan lokal](../HAKKU-MOBILE/lib/core/storage/local_storage.dart) memeriksa revisi sesi sebelum menyalin status. Uji ini belum mencakup Google langsung atau pengiriman notifikasi di perangkat.
 
 | ID | Masalah atau permintaan awal | Klasifikasi | Hasil |
 | --- | --- | --- | --- |
@@ -43,7 +44,7 @@ Pemicu PostgreSQL mencatat ID usulan, pemilik, alat, peristiwa dan waktu. Isinya
 | P0-01.11 | Cegah perubahan parameter setelah proposal dibuat. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-01.12 | Cegah eksekusi proposal yang sudah ditolak. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-01.13 | Implementasikan audit log untuk tindakan agen. | CONFIRMED ISSUE | Diubah dan diuji lokal |
-| P0-01.14 | Pastikan approval gate bekerja konsisten di Web dan Mobile. | CONFIRMED ISSUE | Sebagian |
+| P0-01.14 | Pastikan approval gate bekerja konsisten di Web dan Mobile. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 
 ## 2. Idempotency dan Transaction Safety (P0)
 
@@ -98,6 +99,8 @@ Pengujian hardening-regression, privacy-and-legal dan ai_consultation_test memak
 
 [Konteks konsultasi](../HAKKU-WEB/src/lib/ai-guard.ts) memilih pesan pengguna dan menyamarkan isinya sebelum diringkas. Penyedia menerima jumlah fakta dan kategori. Identitas pada JSON alat disaring per nilai. Pencarian bukti memakai daftar jenis bukti. [Uji batas penyedia](../HAKKU-WEB/tests/hardening-regression.test.ts) memeriksa isi permintaan sintetis, data alat, masukan Gemini dan log kesalahan. [Uji Flutter](../HAKKU-MOBILE/test/ai_consultation_test.dart) memeriksa format identitas rapat dan tersamar. Nama bebas, alamat tanpa penanda dan retensi akun penyedia tetap perlu diperiksa.
 
+P0-04.10 mencakup digit non-ASCII, pemisah tersembunyi, variasi nomor rekening dan deret minimal sembilan digit tanpa label. [Flutter](../HAKKU-MOBILE/test/ai_consultation_test.dart) dan [web](../HAKKU-WEB/tests/hardening-regression.test.ts) memeriksa bahwa upah pendek tetap terbaca. Angka besar juga dapat tersamarkan. Identitas tanpa penanda dan format terpisah belum seluruhnya terdeteksi. P0-04.13 memerlukan bukti pengaturan akun dan retensi log di setiap penyedia.
+
 | ID | Masalah atau permintaan awal | Klasifikasi | Hasil |
 | --- | --- | --- | --- |
 | P0-04.01 | Audit seluruh data yang dikirim ke provider AI. | CONFIRMED ISSUE | Diubah dan diuji lokal |
@@ -126,11 +129,13 @@ Pemeriksaan lokal mencakup hardening-regression, deadline_test.dart, docs/deadli
 
 [Fixture bersama](deadline-fixtures.json) menguji sembilan jenis, termasuk 29 Februari, akhir bulan dan pergantian tahun. Enam aturan yang didukung agen memakai hasil fungsi web. Format pengingat menetapkan pukul 09.00 WIB. [Flutter](../HAKKU-MOBILE/test/deadline_test.dart) memeriksa tanggal rusak dan konversi UTC. Tampilan membedakan contoh pengingat dari hasil aturan. Kalender kerja dibatasi pada 2026–2027. Cuti bersama, aturan instansi, izin dan pengiriman notifikasi pada perangkat tetap terbuka.
 
+P0-05.03 diuji dari 730 tanggal awal pada kalender 2026 dan 2027. Cakupan hari kerja memakai Senin–Jumat dikurangi libur nasional. Cuti bersama dan aturan instansi memerlukan konfirmasi terpisah. P0-05.11 dan P0-06.11 telah diperiksa untuk sembilan pilihan. [Rincian pemicu](p0-validation.md#sembilan-tenggat-dan-pengingat) memuat batas pengujian dan pengecualian prosedural.
+
 | ID | Masalah atau permintaan awal | Klasifikasi | Hasil |
 | --- | --- | --- | --- |
 | P0-05.01 | Perbaiki perhitungan tenggat bipartit yang menggunakan 30 hari kalender untuk label 30 hari kerja. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-05.02 | Bedakan hari kalender dan hari kerja. | CONFIRMED ISSUE | Diubah dan diuji lokal |
-| P0-05.03 | Tangani akhir pekan dan hari libur resmi sesuai aturan yang berlaku. | CONFIRMED ISSUE | Sebagian |
+| P0-05.03 | Tangani akhir pekan dan hari libur resmi sesuai aturan yang berlaku. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-05.04 | Jangan menyamakan satu tahun kalender dengan 365 hari. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-05.05 | Tangani leap year. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-05.06 | Tangani pergantian bulan dan tahun. | CONFIRMED ISSUE | Diubah dan diuji lokal |
@@ -138,7 +143,7 @@ Pemeriksaan lokal mencakup hardening-regression, deadline_test.dart, docs/deadli
 | P0-05.08 | Validasi tanggal awal perhitungan. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-05.09 | Jangan menggunakan tanggal saat ini secara diam-diam jika tanggal kejadian tidak valid atau belum diketahui. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-05.10 | Bedakan tenggat berdasarkan undang-undang dengan tenggat rekomendasi. | CONFIRMED ISSUE | Diubah dan diuji lokal |
-| P0-05.11 | Validasi dasar hukum setiap jenis tenggat. | NEEDS VALIDATION | Perlu validasi |
+| P0-05.11 | Validasi dasar hukum setiap jenis tenggat. | NEEDS VALIDATION | Diubah dan diuji lokal |
 | P0-05.12 | Pastikan hasil perhitungan konsisten antara Web, Mobile, dan Agentic AI. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-05.13 | Tambahkan boundary tests untuk seluruh jenis tenggat. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 
@@ -152,30 +157,32 @@ Pemeriksaan lokal mencakup domain, privacy-and-legal, pemeriksaan sumber dalam p
 
 [Korpus web](../HAKKU-WEB/src/modules/legal/corpus.ts) dan [daftar luring](../HAKKU-MOBILE/lib/domain/legal/legal_corpus.dart) menggunakan versi bersama. Tanggal verifikasi kosong berarti belum ada penilaian. Rujukan KUHPerdata mengarah ke dokumen MA. [Tes versi](../HAKKU-WEB/tests/privacy-and-legal.test.ts) memeriksa sidik isi kedua platform. [Tes arsip](../HAKKU-WEB/tests/approval-postgres.test.ts) membaca kembali revisi setiap kutipan dari PostgreSQL. [Panduan luring](../HAKKU-MOBILE/lib/domain/ai/ai_legal_service.dart) membedakan petunjuk praktis dan rujukan awal. Telaah peraturan, tautan setiap instrumen, tanggal berlaku, hasil AI bebas serta kelayakan materi memerlukan peninjauan lanjutan.
 
+P0-06.14–16 memakai ID, tautan spesifik dan tanggal awal instrumen utama untuk 11 kategori web dan enam entri Flutter. [Skema pengajuan](../HAKKU-WEB/src/modules/db/types.ts) menormalkan kategori lama dan mengabaikan sumber kiriman klien. Rujukan tambahan dalam satu kategori belum seluruhnya ditinjau. P0-06.20 dan P0-06.22 memisahkan petikan, penjelasan serta saran dan menampilkan ketidakpastian. [Pemeriksaan kontrak](../HAKKU-WEB/src/modules/contract/ai-enhancer.ts) menolak petikan yang tidak ditemukan. P0-06.21 tetap parsial karena penyaringan sitasi belum menilai seluruh klaim dalam bahasa bebas. [Catatan telaah hukum](technical-backlog-review.md#peninjauan-materi-hukum) memuat sumber, perbaikan perhitungan dan batas validasi.
+
 | ID | Masalah atau permintaan awal | Klasifikasi | Hasil |
 | --- | --- | --- | --- |
-| P0-06.01 | Audit seluruh korpus hukum HAKKU. | NEEDS VALIDATION | Perlu validasi |
+| P0-06.01 | Audit seluruh korpus hukum HAKKU. | NEEDS VALIDATION | Diubah dan diuji lokal |
 | P0-06.02 | Validasi peraturan menggunakan sumber resmi. | NEEDS VALIDATION | Perlu validasi |
 | P0-06.03 | Periksa status keberlakuan setiap peraturan. | NEEDS VALIDATION | Perlu validasi |
 | P0-06.04 | Periksa perubahan, pencabutan, dan putusan pengadilan yang memengaruhi aturan. | NEEDS VALIDATION | Perlu validasi |
-| P0-06.05 | Periksa referensi KUHAP dan peraturan lain yang mengalami perubahan. | CONFIRMED ISSUE | Sebagian |
-| P0-06.06 | Validasi ulang dasar hukum kalkulator pesangon. | CONFIRMED ISSUE | Sebagian |
-| P0-06.07 | Validasi ulang dasar hukum kompensasi PKWT. | NEEDS VALIDATION | Perlu validasi |
+| P0-06.05 | Periksa referensi KUHAP dan peraturan lain yang mengalami perubahan. | CONFIRMED ISSUE | Diubah dan diuji lokal |
+| P0-06.06 | Validasi ulang dasar hukum kalkulator pesangon. | CONFIRMED ISSUE | Diubah dan diuji lokal |
+| P0-06.07 | Validasi ulang dasar hukum kompensasi PKWT. | NEEDS VALIDATION | Diubah dan diuji lokal |
 | P0-06.08 | Validasi ulang dasar hukum matriks bukti. | NEEDS VALIDATION | Perlu validasi |
 | P0-06.09 | Validasi ulang dasar hukum pemeriksaan kontrak. | NEEDS VALIDATION | Perlu validasi |
 | P0-06.10 | Validasi ulang dasar hukum generator dokumen. | NEEDS VALIDATION | Perlu validasi |
-| P0-06.11 | Validasi ulang dasar hukum kalkulator tenggat. | NEEDS VALIDATION | Perlu validasi |
+| P0-06.11 | Validasi ulang dasar hukum kalkulator tenggat. | NEEDS VALIDATION | Diubah dan diuji lokal |
 | P0-06.12 | Jangan memberi label "terverifikasi" pada artikel yang berasal langsung dari payload client. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-06.13 | Validasi artikel terhadap korpus hukum server. | CONFIRMED ISSUE | Diubah dan diuji lokal |
-| P0-06.14 | Gunakan identifier sumber hukum yang konsisten. | CONFIRMED ISSUE | Sebagian |
-| P0-06.15 | Gunakan tautan langsung ke dokumen hukum resmi, bukan hanya homepage JDIH. | CONFIRMED ISSUE | Sebagian |
-| P0-06.16 | Tambahkan metadata tanggal berlaku. | CONFIRMED ISSUE | Sebagian |
+| P0-06.14 | Gunakan identifier sumber hukum yang konsisten. | CONFIRMED ISSUE | Diubah dan diuji lokal |
+| P0-06.15 | Gunakan tautan langsung ke dokumen hukum resmi, bukan hanya homepage JDIH. | CONFIRMED ISSUE | Diubah dan diuji lokal |
+| P0-06.16 | Tambahkan metadata tanggal berlaku. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-06.17 | Tambahkan metadata tanggal verifikasi terakhir. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-06.18 | Tambahkan versioning untuk korpus hukum. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-06.19 | Tambahkan mekanisme pembaruan korpus. | CONFIRMED ISSUE | Diubah dan diuji lokal |
-| P0-06.20 | Bedakan kutipan hukum, interpretasi, dan rekomendasi. | POTENTIAL ISSUE | Risiko terbuka |
+| P0-06.20 | Bedakan kutipan hukum, interpretasi, dan rekomendasi. | POTENTIAL ISSUE | Diubah dan diuji lokal |
 | P0-06.21 | Jangan mengarang dasar hukum ketika sumber tidak ada. | CONFIRMED ISSUE | Sebagian |
-| P0-06.22 | Tampilkan ketidakpastian apabila aturan tidak jelas. | CONFIRMED ISSUE | Sebagian |
+| P0-06.22 | Tampilkan ketidakpastian apabila aturan tidak jelas. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-06.23 | Lakukan validasi oleh pihak yang kompeten di bidang hukum sebelum membuat klaim akurasi hukum. | NEEDS VALIDATION | Perlu validasi |
 
 ## 7. Agentic AI Fact Validation (P0)
@@ -188,6 +195,8 @@ Pemeriksaan lokal mencakup ai-actions, hardening-regression dan demo. Format per
 
 Nama alat saja sebelumnya cukup untuk meneruskan beberapa parameter. [Orkestrator](../HAKKU-WEB/src/modules/ai/agent-orchestrator.ts) memeriksa skema alat, batas, kecocokan tanggal, kode perkara, komponen upah dan data yang dinyatakan. [Tes regresi](../HAKKU-WEB/tests/hardening-regression.test.ts) mencakup argumen buatan, tanggal ganda, upah nol, konflik kontrak dan kegagalan penyedia. Nilai nol bawaan untuk cuti, tunggakan dan sisa kontrak dicantumkan pada simulasi. Kemampuan mengenali koreksi dan asumsi dalam percakapan lintas giliran masih terbatas.
 
+P0-07.08 memisahkan data yang dinyatakan dari estimasi dan asumsi. [Pengujian percakapan](../HAKKU-WEB/tests/consultation.test.ts) dan [aksi Flutter](../HAKKU-MOBILE/test/agent_action_test.dart) melengkapi pengujian koreksi, contoh hipotetis dan pembatalan. P0-07.02 tetap parsial karena referensi ambigu dan pertentangan lintas pesan masih membutuhkan klarifikasi pengguna.
+
 | ID | Masalah atau permintaan awal | Klasifikasi | Hasil |
 | --- | --- | --- | --- |
 | P0-07.01 | Jangan menjalankan kalkulator hanya karena terdapat nominal uang atau kata "hitung". | CONFIRMED ISSUE | Diubah dan diuji lokal |
@@ -197,7 +206,7 @@ Nama alat saja sebelumnya cukup untuk meneruskan beberapa parameter. [Orkestrato
 | P0-07.05 | Pastikan masa kerja diketahui. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-07.06 | Pastikan komponen upah yang diperlukan diketahui. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-07.07 | Jangan membiarkan LLM mengarang parameter yang hilang. | CONFIRMED ISSUE | Diubah dan diuji lokal |
-| P0-07.08 | Bedakan fakta pengguna dengan asumsi AI. | CONFIRMED ISSUE | Sebagian |
+| P0-07.08 | Bedakan fakta pengguna dengan asumsi AI. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-07.09 | Implementasikan clarification flow untuk data tidak lengkap. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-07.10 | Tampilkan asumsi perhitungan secara eksplisit. | CONFIRMED ISSUE | Diubah dan diuji lokal |
 | P0-07.11 | Validasi tool arguments menggunakan schema spesifik untuk setiap tool. | CONFIRMED ISSUE | Diubah dan diuji lokal |

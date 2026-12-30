@@ -324,8 +324,8 @@ const QUESTION_BANK: Record<CaseCategory, ClarifyingQuestion[]> = {
       id: "criminal_report_status",
       category: "criminal_safety",
       question: "Apakah sudah ada laporan resmi ke Polisi (110) atau tindakan medis/visum?",
-      helperText: "Visum et Repertum dan Laporan Polisi adalah alat bukti utama dalam KUHAP.",
-      whyWeAsk: "Pasal 235 UU 20/2025 (cek aturan peralihan) mensyaratkan alat bukti sah (keterangan saksi, ahli/visum, surat, petunjuk) untuk proses penyidikan.",
+      helperText: "Jika aman, simpan catatan medis dan tanda terima laporan yang tersedia. Utamakan keselamatan.",
+      whyWeAsk: "Jenis bukti dan cara memperolehnya perlu diperiksa sesuai tahap perkara. Lihat Pasal 235 dan ketentuan peralihan Pasal 361 UU 20/2025.",
       options: [
         "Belum melapor — baru mengumpulkan bukti awal",
         "Sudah melapor ke Polisi / memiliki STTLP",
@@ -371,7 +371,11 @@ const QUESTION_BANK: Record<CaseCategory, ClarifyingQuestion[]> = {
  * 2. Kategori hukum dominan
  * 3. Pertanyaan klarifikasi yang disesuaikan
  */
-export function analyzeUserStory(story: string): IntakeAnalysisResult {
+// The model may classify a story, but cannot supply facts, helplines or legal advice.
+export function analyzeUserStory(
+  story: string,
+  classification?: Pick<IntakeAnalysisResult, "category" | "urgencyLevel">
+): IntakeAnalysisResult {
   const normalized = story.toLowerCase();
 
   // 1. Cek Sinyal Keselamatan
@@ -382,7 +386,7 @@ export function analyzeUserStory(story: string): IntakeAnalysisResult {
   let urgencyLevel: UrgencyLevel = "normal";
   let safetyWarning: IntakeAnalysisResult["safetyWarning"] = undefined;
 
-  if (hasSafetyTrigger) {
+  if (hasSafetyTrigger || classification?.urgencyLevel === "urgent_safety") {
     urgencyLevel = "urgent_safety";
     safetyWarning = {
       title: "Peringatan Keselamatan Fisik & Situasi Darurat",
@@ -500,6 +504,15 @@ export function analyzeUserStory(story: string): IntakeAnalysisResult {
       selectedCategory = cat;
     }
   });
+
+  if (classification) {
+    if (!hasSafetyTrigger && classification.category !== "general_dispute") {
+      selectedCategory = classification.category;
+    }
+    if (urgencyLevel === "normal" && classification.urgencyLevel === "needs_attention") {
+      urgencyLevel = "needs_attention";
+    }
+  }
 
   // 3. Ekstraksi Entitas Spesifik dari Cerita (Nominal, Pihak, Platform, Waktu)
   const extractedEntities = extractEntitiesFromStory(story, normalized);

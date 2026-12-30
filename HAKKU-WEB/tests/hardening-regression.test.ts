@@ -81,7 +81,7 @@ test("do not invent, contradict or coerce calculation inputs", () => {
     valid.replace("6 juta","6,000,000"), valid.replace("6 juta","6..000.000"),
     valid.replace("4 tahun","4,5 tahun"), valid.replace("4 tahun","4-5 tahun"),
     valid.replace("gaji","gaji pokok"), valid.replace("gaji","gaji bersih"),valid + " Sisa kontrak 3 bulan",
-    valid + " Gaji 8 juta", valid + " atau PKWT", valid.replace("4 tahun","5 tahun"), valid.replace(" termasuk tunjangan tetap",""), valid.replace("termasuk tunjangan tetap","pokok saja"), valid + " Tunjangan tetap 1 juta",
+    valid + " Perusahaan tutup.", valid + " Ditambah 6 bulan.", valid + " Masa tambahan 3 hari.", valid + " Gaji 8 juta", valid + " atau PKWT", valid.replace("4 tahun","5 tahun"), valid.replace(" termasuk tunjangan tetap",""), valid.replace("termasuk tunjangan tetap","pokok saja"), valid + " Tunjangan tetap 1 juta",
     valid.replace("merugi","mencegah kerugian")]) {
     assert.equal(supportsCalculation(input, facts), false);
   }
@@ -273,12 +273,23 @@ test("redact alternate digits and hidden separators without masking payroll fact
   const safe = scrubPiiForLlm("norek: １２３４５６７８, NIK ٣١٧٤٠٥١٢٠٣٩٠٠٠٠١, w\u2060arga@example.test, gaji 6 juta").scrubbed;
   assert.doesNotMatch(safe, /1234|3174|example|３|٣/);
   assert.match(safe, /gaji 6 juta/);
+  assert.doesNotMatch(scrubPiiForLlm("Tujuan 123 456 7890, SWIFT: ABCDIDJA").scrubbed, /123|7890|ABCD/);
+  assert.equal(filterLegalReply("Surat Edaran 999 Tahun 2099").text, "");
+  assert.equal(matchesDeadline("consumer_bpsk", "Saya menerima putusan BPSK 2026-02-03"), false);
+  assert.equal(matchesDeadline("consumer_bpsk", "BPSK belum menerima gugatan 2026-02-03"), false);
+  assert.equal(matchesDeadline("bipartite_30d", "Undangan bipartit dikirim 2026-02-03"), false);
+  const bare = scrubPiiForLlm("Transfer ke 1234567890, gaji 6500000").scrubbed;
+  assert.doesNotMatch(bare, /1234567890/);
+  assert.match(bare, /6500000/);
 });
 
 test("an unsupported statute cannot borrow a matched article or survive markdown", () => {
   const clean = filterLegalReply("Simpan bukti.\n**Pasal** 9999\nUU No. 2 Tahun 2004 Pasal 3 dan UU 999/2099");
   assert.deepEqual(clean, {text: "Simpan bukti.", omitted: true});
-  assert.equal(filterLegalReply("UU No. 2 Tahun 2004 Pasal 3").omitted, false);
+  const label = "UU No. 2 Tahun 2004 Pasal 3";
+  assert.equal(filterLegalReply(label).omitted, false);
+  assert.equal(filterLegalReply(label + " menjamin kemenangan.").text, "");
+  assert.equal(filterLegalReply("Peraturan Pemerintah Nomor 999 Tahun 2099").text, "");
 });
 
 test("corrections and hypothetical amounts cannot become saved facts", () => {
@@ -319,4 +330,25 @@ test("case submissions normalize legacy categories and ignore client citations",
     assert.equal(parsed.factSummary.category, expected);
     assert.deepEqual(CaseSubmissionSchema.parse({...body, legalSource:{id:"fabricated"}}), parsed);
   }
+});
+
+test("intake uses only classification from providers and never accepts generated helplines or facts", async t => {
+  const { OpenAICompatibleAIProvider } = await import("../src/modules/ai/openai-compatible");
+  const { GeminiAIProvider } = await import("../src/modules/ai/gemini");
+  const content = JSON.stringify({category:"labor", urgencyLevel:"needs_attention",
+    categoryLabel:"Pasal 9999", safetyWarning:{recommendedHelplines:[{contact:"55555555"}]},
+    extractedEntities:{monetaryAmount:"55555555"}, suggestedQuestions:[{question:"Pasal 9999"}]});
+  t.mock.method(globalThis,"fetch", async () => Response.json({
+    choices:[{message:{content}}], candidates:[{content:{parts:[{text:content}]}}],
+  }));
+  for (const provider of [new GeminiAIProvider("test"), new OpenAICompatibleAIProvider("https://provider.example.test/v1","test")]) {
+    const result = await provider.analyzeIntake("Upah belum dibayar oleh perusahaan.");
+    assert.equal(result.urgencyLevel,"needs_attention");
+    assert.ok(result.suggestedQuestions.length);
+    assert.doesNotMatch(JSON.stringify(result), /55555555|9999/);
+    const urgent = await provider.analyzeIntake("Saya dipukul dan diancam dibunuh.");
+    assert.equal(urgent.urgencyLevel,"urgent_safety");
+    assert.equal(urgent.safetyWarning?.recommendedHelplines[0].contact, "110");
+  }
+  assert.doesNotMatch(scrubToolJson('{"no_hp":"Rahasia","kode":1234567890}'), /Rahasia|1234567890/);
 });

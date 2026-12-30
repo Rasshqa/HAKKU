@@ -38,7 +38,7 @@ export interface LegalSourceItem {
 }
 
 // A version identifies a corpus snapshot, independent of legal sign-off.
-export const CORPUS_VERSION = "2026-12-review.4";
+export const CORPUS_VERSION = "2026-12-review.7";
 export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
   labor: {
     id: "src_labor_ciptaker_pp36",
@@ -51,13 +51,13 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
     legalStatus: "needs_review",
     verifiedAt: null,
     effectiveFrom: "2006-01-14",
-    instrumentIds: ["uu13-2003", "uu6-2023", "pp36-2021", "pp51-2023", "uu2-2004", "pp35-2021"],
+    instrumentIds: ["uu13-2003", "uu6-2023", "pp36-2021", "pp51-2023", "pp49-2025", "uu2-2004", "pp35-2021"],
     category: "labor",
     summary:
       "Peraturan ketenagakerjaan mengatur perlindungan hak normatif pekerja mencakup ketepatan pembayaran upah, uang lembur, kompensasi akhir kontrak, dan tata cara perundingan bipartit saat terjadi perselisihan.",
     articles: [
       {
-        articleLabel: "PP No. 36/2021 jo. PP No. 51/2023 Pasal 55 & Pasal 61",
+        articleLabel: "PP 36/2021 Pasal 55 dan 61, periksa perubahan PP 51/2023 dan PP 49/2025",
         topic: "Kewajiban Pembayaran Upah & Denda Keterlambatan",
         officialContent:
           "Pengusaha wajib membayar upah kepada pekerja/buruh pada waktu yang telah diperjanjikan. Keterlambatan pembayaran upah dikenakan denda dengan persentase tertentu dari upah pekerja.",
@@ -78,7 +78,7 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
         officialContent:
           "Pengusaha wajib memberikan uang kompensasi kepada pekerja/buruh yang hubungan kerjanya berdasarkan PKWT saat berakhirnya jangka waktu kontrak.",
         explanation:
-          "Pekerja kontrak yang telah bekerja minimal 1 bulan terus menerus berhak atas uang kompensasi proporsional ketika masa kontrak berakhir.",
+          "Periksa masa kerja terus-menerus minimal satu bulan, setiap periode perpanjangan, status tenaga kerja asing dan aturan khusus usaha mikro dan kecil sebelum menghitung.",
       },
     ],
     actionOptions: [
@@ -147,15 +147,15 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
     instrumentIds: ["uu1-2024-ite","uu11-2008","uu8-1999","uu1-2023"],
     category: "consumer_digital",
     summary:
-      "Peraturan transaksi digital dan perlindungan konsumen melindungi pembeli dari praktik penipuan, manipulasi informasi elektronik, wanprestasi penyerahan barang, serta menjamin hak pengembalian dana.",
+      "Periksa informasi yang diberikan penjual, kewajiban dalam transaksi dan kerugian yang dapat dibuktikan. Pilihan penyelesaian bergantung pada fakta dan hubungan para pihak.",
     articles: [
       {
         articleLabel: "UU ITE Pasal 28 ayat (1) jo. Pasal 45A ayat (1)",
         topic: "Larangan Penyebaran Berita Bohong yang Merugikan Konsumen",
         officialContent:
-          "Setiap orang yang dengan sengaja menyebarkan berita bohong dan menyesatkan yang mengakibatkan kerugian konsumen dalam transaksi elektronik dipidana dengan pidana penjara paling lama 6 tahun.",
+          "Periksa unsur kesengajaan, penyebaran atau transmisi informasi elektronik berisi pemberitahuan bohong atau informasi menyesatkan dan kerugian materiil konsumen dalam transaksi elektronik.",
         explanation:
-          "Pelaku penipuan online yang memajang barang fiktif atau menerima transfer tanpa berniat mengirimkan barang dapat dipidana berdasarkan ketentuan UU ITE.",
+          "Simpan iklan, bukti pembayaran dan percakapan. Keterlambatan pengiriman saja belum membuktikan tindak pidana.",
       },
       {
         articleLabel: "UU No. 1 Tahun 2023 (KUHP Baru) Pasal 492 (ex Pasal 378 KUHP)",
@@ -171,7 +171,7 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
         officialContent:
           "Konsumen berhak atas informasi yang benar, jelas, dan jujur mengenai kondisi barang/jasa, serta berhak mendapatkan kompensasi/ganti rugi apabila barang tidak sesuai kesepakatan.",
         explanation:
-          "Jika transaksi terjadi dengan penjual resmi/toko, konsumen dilindungi haknya untuk menuntut penggantian barang atau pengembalian dana penuh.",
+          "Periksa syarat penggantian barang atau pengembalian dana berdasarkan transaksi dan kerugian yang dialami.",
       },
     ],
     actionOptions: [
@@ -237,7 +237,7 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
     sourceUrl: "https://jdih.mahkamahagung.go.id/legal-product/kitab-undang-undang-hukum-perdata/download/dokumen",
     legalStatus: "needs_review",
     verifiedAt: null,
-    effectiveFrom: null,
+    effectiveFrom: "1848-05-01",
     instrumentIds: ["kuhperdata", "kuhperdata-1320", "kuhperdata-1238", "kuhperdata-1338", "kuhperdata-1243", "kuhperdata-1550"],
     category: "tenancy_contract",
     summary:
@@ -321,27 +321,27 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
     sourceUrl: "https://ojk.go.id/id/regulasi/Pages/POJK-40-Tahun-2024-Layanan-Pendanaan-Bersama-Berbasis-Teknologi-Informasi.aspx",
     legalStatus: "needs_review",
     verifiedAt: null,
-    effectiveFrom: null,
-    instrumentIds: ["pojk40-2024","uu27-2022"],
+    effectiveFrom: "2024-12-27",
+    instrumentIds: ["pojk40-2024","seojk19-2025","uu27-2022"],
     category: "finance_loans",
     summary:
-      "Peraturan pinjaman daring (POJK 40/2024 yang menggantikan POJK 10/POJK.05/2022) mengatur batas etika penagihan, larangan penyebaran data pribadi ke pihak ketiga tanpa persetujuan, serta penindakan terhadap pinjol ilegal oleh Satgas PASTI.",
+      "Periksa izin penyelenggara, cara penagihan, penggunaan kontak darurat dan dasar pemrosesan data pribadi.",
     articles: [
       {
-        articleLabel: "POJK No. 40 Tahun 2024 & Pedoman Perilaku AFPI",
-        topic: "Larangan Intimidasi & Batas Waktu Penagihan",
+        articleLabel: "POJK 40/2024 dan SEOJK 19/SEOJK.06/2025",
+        topic: "Penggunaan kontak darurat dalam pendanaan daring",
         officialContent:
-          "Penyelenggara wajib memastikan penagihan dilakukan dengan etika, tidak menggunakan ancaman, kekerasan, atau tindakan yang bersifat mempermalukan peminjam, serta dilarang menghubungi pihak di luar kontak darurat yang disetujui.",
+          "Untuk layanan pendanaan bersama berbasis teknologi informasi, kontak darurat digunakan untuk mengonfirmasi keberadaan penerima dana. Penagihan kepada pemilik kontak darurat tidak diperbolehkan.",
         explanation:
-          "Penagihan yang menyebarkan data ke nomor lain di luar persetujuan atau menggunakan teror kata-kata kasar merupakan pelanggaran berat regulasi perbankan/fintech.",
+          "Simpan pesan dan catat tujuan panggilan, waktu serta identitas penagih. Bedakan permintaan konfirmasi keberadaan dari permintaan membayar utang.",
       },
       {
         articleLabel: "UU PDP No. 27 Tahun 2022 Pasal 65 jo. Pasal 67",
         topic: "Pidana Penyebaran & Penyalahgunaan Data Pribadi",
         officialContent:
-          "Setiap orang yang dengan sengaja dan melawan hukum memperoleh atau menyebarluaskan data pribadi yang bukan miliknya dipidana dengan pidana penjara paling lama 5 tahun.",
+          "Perolehan atau pengumpulan, pengungkapan dan penggunaan data pribadi orang lain memiliki unsur dan ketentuan sanksi yang berbeda. Periksa ayat yang sesuai dengan tindakan yang dilaporkan.",
         explanation:
-          "Debt collector atau pinjol ilegal yang mengakses daftar kontak dan menyebarkan foto atau data pribadi debitur dapat dijerat hukuman pidana penjara.",
+          "Catat data yang dibagikan, penerima dan bukti pengungkapan. Minta penilaian atas dasar hukum pemrosesan dan unsur kesengajaan.",
       },
     ],
     actionOptions: [
@@ -387,7 +387,7 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
     sourceUrl: "https://jdih.mahkamahagung.go.id/legal-product/kitab-undang-undang-hukum-perdata/download/dokumen",
     legalStatus: "needs_review",
     verifiedAt: null,
-    effectiveFrom: null,
+    effectiveFrom: "1848-05-01",
     instrumentIds: ["kuhperdata", "khi", "kuhperdata-830"],
     category: "family_inheritance",
     summary:
@@ -397,9 +397,9 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
         articleLabel: "KHI Pasal 171 s.d. 175 & KUHPerdata Pasal 830",
         topic: "Terbukanya Warisan & Hak Ahli Waris",
         officialContent:
-          "Pewarisan hanya terjadi karena kematian. Harta peninggalan baru dapat dibagikan kepada ahli waris setelah diselesaikan kewajiban pengurusan jenazah, wasiat, dan pembayaran utang pewaris.",
+          "Tentukan dahulu hukum waris yang berlaku. Pasal 830 KUHPerdata mengaitkan terbukanya warisan dengan kematian. Dalam kerangka KHI, periksa kewajiban ahli waris menurut Pasal 175.",
         explanation:
-          "Harta waris tidak boleh dikuasai atau dibagi secara sepihak oleh salah satu anak tanpa persetujuan seluruh ahli waris sah yang berhak.",
+          "Identifikasi ahli waris, harta, utang dan wasiat sebelum menentukan bagian. Aturan pembagian dapat berbeda menurut rezim hukum.",
       },
     ],
     actionOptions: [
@@ -452,7 +452,7 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
         officialContent:
           "Surat-surat tanda bukti hak berlaku sebagai alat pembuktian yang kuat mengenai kepemilikan tanah dan data fisik serta yuridis yang tercantum di dalamnya.",
         explanation:
-          "Pemegang sertifikat resmi diakui sebagai pemilik sah oleh negara selama tidak dapat dibuktikan sebaliknya melalui putusan pengadilan yang berkekuatan hukum tetap.",
+          "Periksa kecocokan sertifikat dengan surat ukur dan buku tanah, riwayat peralihan serta kemungkinan sengketa di kantor pertanahan.",
       },
     ],
     actionOptions: [
@@ -494,7 +494,7 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
     sourceUrl: "https://jdih.mahkamahagung.go.id/legal-product/kitab-undang-undang-hukum-perdata/download/dokumen",
     legalStatus: "needs_review",
     verifiedAt: null,
-    effectiveFrom: null,
+    effectiveFrom: "1848-05-01",
     instrumentIds: ["kuhperdata", "kuhperdata-1365", "kuhperdata-1866", "hir-164"],
     category: "general_dispute",
     summary:
@@ -514,7 +514,7 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
         officialContent:
           "Alat pembuktian terdiri atas: bukti surat/tulisan, bukti saksi, persangkaan, pengakuan, dan sumpah.",
         explanation:
-          "Untuk menuntut hak di depan hukum, pihak yang mendalilkan sesuatu wajib membuktikannya dengan dokumen tertulis dan/atau keterangan saksi.",
+          "Tanyakan bukti yang relevan untuk tiap dalil dan forum. Periksa persyaratan tambahan bila menggunakan dokumen elektronik.",
       },
     ],
     actionOptions: [
@@ -565,9 +565,9 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
     articles: [
       {
         articleLabel: "Pasal 450 & 451 UU No. 1 Tahun 2023 (KUHP Baru)",
-        topic: "Penculikan & Penyekapan",
+        topic: "Penculikan dan penyanderaan",
         officialContent:
-          "Setiap orang yang membawa pergi seseorang dari tempat kediamannya dengan maksud menempatkan di bawah kekuasaannya atau merampas kemerdekaannya diancam pidana penjara berat.",
+          "Pasal 450 dan 451 membedakan penculikan dan penyanderaan. Periksa tindakan membawa atau menahan seseorang, tujuan pelaku, serta penggunaan kekerasan atau ancaman menurut pasal terkait.",
         explanation:
           "Segera hubungi Polisi (110) agar dilakukan pelacakan darurat dan penerbitan Laporan Polisi (LP).",
       },
@@ -597,7 +597,7 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
       { title: "Laporan Polisi (STTLP)", description: "Surat Tanda Terima Laporan Polisi dari SPKT", required: false },
     ],
     uncertainties: [
-      "Penetapan tersangka dan penahanan menjadi kewenangan penyidik Kepolisian sesuai KUHAP.",
+      "Periksa tahap proses pada 2 Januari 2026. Pasal 361 UU 20/2025 memuat aturan peralihan, termasuk untuk pemeriksaan pengadilan yang sudah dimulai dan peninjauan kembali.",
     ],
   },
   traffic_accident: {
@@ -621,7 +621,7 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
         officialContent:
           "Pengemudi yang terlibat kecelakaan wajib menghentikan kendaraan, memberi pertolongan, dan melaporkan ke Kepolisian terdekat.",
         explanation:
-          "Pelaku tabrak lari diancam pidana tambahan berat dan tetap wajib mengganti kerugian korban.",
+          "Untuk Pasal 312, periksa kesengajaan dan ada atau tidaknya alasan yang patut. Tanggung jawab ganti rugi memerlukan penilaian tersendiri.",
       },
     ],
     actionOptions: [
@@ -655,12 +655,12 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
       "Melindungi warga dari maladministrasi, pungli, dan penundaan berlarut oleh instansi pemerintah.",
     articles: [
       {
-        articleLabel: "Pasal 18 & 50 UU No. 25 Tahun 2009",
+        articleLabel: "Pasal 18 dan 40 UU No. 25 Tahun 2009",
         topic: "Hak Pengaduan ke Ombudsman RI",
         officialContent:
           "Masyarakat berhak mengadukan penyelenggara pelayanan publik yang tidak melaksanakan kewajiban sesuai standar pelayanan.",
         explanation:
-          "Ombudsman RI berwenang memeriksa instansi pemerintah secara gratis tanpa biaya perkara.",
+          "Simpan bukti pengaduan ke penyelenggara beserta tanggapannya. Periksa syarat pengaduan dan kewenangan Ombudsman.",
       },
     ],
     actionOptions: [
@@ -687,19 +687,19 @@ export const VERIFIED_LEGAL_CORPUS: Record<CaseCategory, LegalSourceItem> = {
     sourceUrl: "https://peraturan.bpk.go.id/Details/37595/uu-no-20-tahun-2016",
     legalStatus: "needs_review",
     verifiedAt: null,
-    effectiveFrom: null,
+    effectiveFrom: "2016-11-25",
     instrumentIds: ["uu20-2016","uu6-1983"],
     category: "tax_business",
     summary:
-      "Mengatur hak keberatan pajak, perlindungan merek/hak cipta UMKM, serta penyelesaian sengketa kemitraan usaha.",
+      "Bedakan keberatan atas ketetapan pajak dari sengketa penggunaan merek terdaftar. Rujukan merek di bawah tidak mengatur tata cara keberatan pajak.",
     articles: [
       {
-        articleLabel: "Pasal 100 UU No. 20 Tahun 2016",
+        articleLabel: "Pasal 83 dan 100 UU No. 20 Tahun 2016",
         topic: "Pelanggaran Hak Merek",
         officialContent:
-          "Setiap orang yang dengan tanpa hak menggunakan merek yang sama pada pokoknya atau keseluruhannya dengan merek terdaftar milik pihak lain dipidana dan digugat ganti rugi.",
+          "Pasal 83 mengatur jalur gugatan perdata. Periksa secara terpisah unsur pidana Pasal 100, termasuk penggunaan tanpa hak, persamaan merek dan jenis barang atau jasa.",
         explanation:
-          "Pemilik sertifikat merek terdaftar di DJKI berhak melayangkan somasi dan meminta takedown marketplace.",
+          "Periksa status pendaftaran dan kelas merek, simpan bukti penggunaan dan periksa prosedur pengaduan platform.",
       },
     ],
     actionOptions: [

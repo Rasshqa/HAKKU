@@ -40,6 +40,24 @@ enum TerminationReason {
     upMultiplier: 0.5,
     upmkMultiplier: 1.0,
   ),
+  acquisitionRefusal(
+    'merger_worker_refuse',
+    'Menolak perubahan syarat kerja akibat pengambilalihan',
+    upMultiplier: 0.5,
+    upmkMultiplier: 1.0,
+  ),
+  bankruptcy(
+    'bankruptcy',
+    'Perusahaan dinyatakan pailit',
+    upMultiplier: 0.5,
+    upmkMultiplier: 1.0,
+  ),
+  violationAfterWarnings(
+    'violation_sp3',
+    'Pelanggaran setelah tiga peringatan sesuai ketentuan',
+    upMultiplier: 0.5,
+    upmkMultiplier: 1.0,
+  ),
   companyAcquisition(
     'company_acquisition',
     'Penggabungan, peleburan atau pemisahan',

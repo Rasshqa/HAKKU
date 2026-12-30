@@ -48,7 +48,7 @@ export default function TentangPage() {
               HAKKU <strong>bukan kantor advokat, bukan aparat penegak hukum, dan bukan lembaga peradilan</strong>. Informasi yang disajikan merupakan pemetaan awal berdasarkan peraturan perundang-undangan yang berlaku dan tidak menggantikan nasihat hukum advokat berlisensi.
             </p>
             <p>
-              Fokus layanan kami adalah membantu warga merapikan fakta kejadian, menghitung hak normatif secara terukur, menginventarisasi alat bukti sesuai Pasal 235 UU 20/2025 (cek aturan peralihan) & UU ITE, serta menyusun draf surat formil yang siap digunakan.
+              Fokus layanan kami adalah membantu warga merapikan fakta kejadian, menghitung hak normatif secara terukur, menyusun daftar bukti menurut jenis perkara & UU ITE, serta menyusun draf surat formil yang siap digunakan.
             </p>
 
             <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 space-y-2 mt-2">

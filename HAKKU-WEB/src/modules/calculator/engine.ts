@@ -84,7 +84,7 @@ export const TERMINATION_REASONS: TerminationReasonMeta[] = [
     upmkMultiplier: 1.0,
     legalBasis: "Pasal 55 PP No. 35 Tahun 2021",
     description:
-      "Pekerja mengalami sakit menahun melebihi 12 bulan terus menerus atau disabilitas akibat kecelakaan kerja.",
+      "Periksa apakah sakit berkepanjangan atau disabilitas akibat kecelakaan kerja membuat pekerja tidak dapat bekerja melampaui 12 bulan.",
   },
   {
     id: "retirement",
@@ -212,12 +212,9 @@ export function calculateCompensation(
   const tenureRemainingMonths = totalMonths % 12;
   const tenureFormatted = `${tenureYears} Tahun ${tenureRemainingMonths} Bulan (${totalMonths} Bulan)`;
 
-  const matchedReason = TERMINATION_REASONS.find((r) => r.id === input.terminationReason);
-  const reasonMeta =
-    matchedReason && matchedReason.applicableTo.includes(input.employmentType)
-      ? matchedReason
-      : TERMINATION_REASONS.find((r) => r.applicableTo.includes(input.employmentType)) ||
-        TERMINATION_REASONS[0];
+  const reasonMeta = TERMINATION_REASONS.find(r =>
+    r.id === input.terminationReason && r.applicableTo.includes(input.employmentType));
+  if (!reasonMeta) throw new RangeError("Alasan tidak sesuai jenis kontrak.");
 
   const breakdown: CalculationBreakdownItem[] = [];
   const legalNotes: string[] = [];
@@ -236,7 +233,7 @@ export function calculateCompensation(
   let remainingContractPenaltyAmount = 0;
   const voluntarySeparationPayAmount = Math.max(
     0,
-    input.voluntarySeparationPay || 0
+    input.terminationReason === "resignation" ? input.voluntarySeparationPay || 0 : 0
   );
 
   // 1. Logika PKWT (Karyawan Kontrak)
@@ -320,7 +317,7 @@ export function calculateCompensation(
   // 3. Hak Penggantian Cuti Tahunan (UPH - Pasal 40 ayat 4)
   const unusedLeaveDays = Math.max(0, input.unusedLeaveDays || 0);
   if (unusedLeaveDays > 0) {
-    // Rumus Kemenaker: 1 hari upah = Upah Bulanan / 21 (standar 5 hari kerja per minggu)
+    // Asumsi simulasi untuk pola kerja lima hari per minggu.
     uphAmount = Math.round((salary / 21) * unusedLeaveDays);
     breakdown.push({
       key: "uph_cuti",
@@ -342,7 +339,7 @@ export function calculateCompensation(
       title: "Tunggakan Gaji Berjalan",
       amount: unpaidWagesAmount,
       formula: `${unpaidWagesMonths} bulan × ${formatRupiah(salary)}`,
-      legalBasis: "Pasal 55 & 61 PP No. 36 Tahun 2021 jo. PP No. 51 Tahun 2023",
+      legalBasis: "PP 36/2021 Pasal 55 dan 61, periksa perubahan PP 51/2023 dan PP 49/2025",
       description:
         "Upah pokok dan tunjangan tetap yang wajib dilunasi oleh perusahaan dan tidak boleh dipotong sepihak.",
     });
@@ -357,6 +354,9 @@ export function calculateCompensation(
     remainingContractPenaltyAmount +
     voluntarySeparationPayAmount;
 
+  if (input.employmentType === "pkwtt") {
+    legalNotes.push("Faktor PP 35/2021 adalah skenario simulasi. Periksa batas minimum pesangon menurut Putusan MK 168/PUU-XXI/2023, termasuk bila faktor di bawah satu. Periksa juga pengecualian bagi usaha mikro dan kecil.");
+  }
   // Catatan Hukum Edukatif Tambahan
   legalNotes.push(
     "Simulasi memakai upah bulanan yang Anda masukkan. Periksa upah pokok, tunjangan tetap dan pola pembayaran. Untuk cuti, asumsi pembagi 21 mengikuti contoh lima hari kerja per minggu."

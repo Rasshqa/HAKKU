@@ -71,14 +71,14 @@ function getEvidenceMacroCategory(type: EvidenceType): {
       key: "testimonial",
       label: "Testimonial",
       badgeClass: "bg-[#E8EEF5] text-[#1B365D] border-[#1B365D]/25",
-      statutoryBasis: "Pasal 235 UU 20/2025 (cek aturan peralihan) dan Pasal 1895 KUHPerdata (Keterangan Saksi)",
+      statutoryBasis: "Pidana saja — Pasal 235 dan 361 UU 20/2025 dan Pasal 1895 KUHPerdata (Keterangan Saksi)",
     };
   }
   return {
     key: "physical",
     label: "Physical",
     badgeClass: "bg-slate-100 text-slate-800 border-slate-300",
-    statutoryBasis: "Pasal 235 UU 20/2025 (cek aturan peralihan) jo. Pasal 1867 KUHPerdata (Surat / Bukti Fisik & Rekaman)",
+    statutoryBasis: "Periksa bentuk asli, sumber, waktu dan cara memperoleh bukti.",
   };
 }
 
@@ -458,7 +458,7 @@ export function EvidenceAuditWorkspace({
       title: newEvidenceTitle.trim(),
       type: newEvidenceType,
       dateObtained: newEvidenceDate.trim() || "Oktober 2026",
-      description: newEvidenceDesc.trim() || "Alat bukti sah pendukung laporan.",
+      description: newEvidenceDesc.trim() || "Berkas pendukung laporan.",
       weight: "primary",
       storageLocation: newEvidenceLocation.trim() || "Tersimpan di Penyimpanan Pelapor",
       sourceNotes:
@@ -669,7 +669,7 @@ export function EvidenceAuditWorkspace({
       doc.setFontSize(7.5);
       doc.setTextColor(100, 116, 139);
       doc.text(
-        "Standar Formil Pasal 235 UU 20/2025 (cek aturan peralihan) jo. UU No. 1/2024 (ITE) • Keaslian perlu diperiksa",
+        "Daftar persiapan • Periksa keaslian, sumber dan cara memperoleh bukti",
         margin + 15,
         cursorY + 12
       );
@@ -1022,7 +1022,7 @@ export function EvidenceAuditWorkspace({
               Audit Jejak Bukti & Berita Acara Kejadian
             </h2>
             <p className="text-xs sm:text-sm text-brand-muted max-w-2xl leading-relaxed">
-              Strukturkan alat bukti Anda sesuai standar Pasal 235 UU 20/2025 (cek aturan peralihan) & UU ITE No. 1/2024. Evaluasi kekuatan berkas secara real-time dan susun Berita Acara Kronologis siap bawa ke SPKT Polisi, BPSK, atau Disnaker.
+              Susun kronologi dan periksa kelengkapan berkas. Skor persiapan tidak menentukan keabsahan bukti atau hasil perkara.
             </p>
           </div>
 
@@ -1301,7 +1301,7 @@ export function EvidenceAuditWorkspace({
                 <span>2. Matriks Alat Bukti Sah ({evidences.length})</span>
               </h3>
               <span className="text-[10px] text-brand-primary font-semibold">
-                Pasal 235 UU 20/2025 (cek aturan peralihan)
+                Pidana saja — Pasal 235 dan 361 UU 20/2025
               </span>
             </div>
 
@@ -1781,7 +1781,7 @@ export function EvidenceAuditWorkspace({
                           Berita Acara Kronologis Kejadian & Matriks Alat Bukti Hukum Positif RI
                         </div>
                         <div className="text-[9px] text-slate-500 font-mono mt-0.5">
-                          Standar Formil Pasal 235 UU 20/2025 (cek aturan peralihan) jo. UU No. 1/2024 (ITE) • Keaslian perlu diperiksa
+                          Daftar persiapan • Periksa keaslian, sumber dan cara memperoleh bukti
                         </div>
                       </div>
                     </div>
@@ -1913,7 +1913,7 @@ export function EvidenceAuditWorkspace({
                               Matriks Alat Bukti Terdaftar ({filteredPaperEvidences.length}/{evidences.length} Item)
                             </span>
                             <span className="font-mono text-[10px] text-[#93C5FD] hidden sm:inline">
-                              · Pasal 235 UU 20/2025 (cek aturan peralihan) · UU ITE
+                              · Pidana saja — Pasal 235 dan 361 UU 20/2025 · UU ITE
                             </span>
                           </div>
                           <div className="flex items-center gap-2">
@@ -1983,7 +1983,7 @@ export function EvidenceAuditWorkspace({
                                 <option value="physical">Physical (Dokumen, Identitas & Rekaman)</option>
                                 <option value="testimonial">Testimonial (Keterangan Saksi)</option>
                               </optgroup>
-                              <optgroup label="Spesifik Pasal 235 UU 20/2025 (cek aturan peralihan) / UU ITE">
+                              <optgroup label="Spesifik Pidana saja — Pasal 235 dan 361 UU 20/2025 / UU ITE">
                                 <option value="digital_transaction">Bukti Transaksi Finansial</option>
                                 <option value="digital_communication">Komunikasi Elektronik</option>
                                 <option value="written_contract">Dokumen Tertulis / Kontrak</option>

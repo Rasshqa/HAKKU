@@ -128,12 +128,17 @@ export function supportsCalculation(text: string, facts: SeveranceFacts) {
   if (!confirmedBase || wages[0] !== facts.monthlySalary) return false;
   if (/\btunjangan(?: tetap)?\s*(?:rp\.?\s*)?[1-9]|\b(?:bonus|komisi|lembur)\b/i.test(text)) return false;
   if ((text.match(/\d+\s*tahun/gi)?.length ?? 0) > 1 || (text.match(/\d+\s*bulan/gi)?.length ?? 0) > 1) return false;
+  if (/\d+\s*(?:hari|minggu)|\b(?:diperpanjang|perpanjangan|tka|usaha mikro|usaha kecil|berhenti sementara|putus sambung)\b/i.test(text)) return false;
+  if (tenure && (/\d+\s*bulan/i.test(text) !== Boolean(tenure[2]) ||
+      /\d+\s*tahun/i.test(text) !== Boolean(tenure[1]))) return false;
   if (!tenure || (!tenure[1] && !tenure[2]) ||
       Number(tenure[1] ?? 0) !== facts.yearsOfService ||
       Number(tenure[2] ?? 0) !== facts.monthsOfService) return false;
   if (facts.unusedLeaveDays || facts.unpaidWagesMonths || facts.remainingContractMonths) return false;
   if (facts.yearsOfService === 0 && facts.monthsOfService === 0) return false;
   if (/gaji bersih|upah bersih|take home pay|sisa cuti|tunggakan|sisa kontrak/i.test(text)) return false;
+  if (/\b(?:pailit|bangkrut|meninggal|akuisisi|merger|force majeure|sp3|perusahaan tutup)\b/i.test(text)) return false;
+  if (/mencegah kerugian/i.test(text) && /merugi|mengalami kerugian/i.test(text)) return false;
   if ([/efisiensi/i, /mengundurkan diri|resign/i, /pensiun/i, /(?:kontrak|pkwt) (?:telah )?(?:berakhir|habis)/i]
       .filter(pattern => pattern.test(text)).length > 1) return false;
   switch (facts.terminationReason) {
@@ -593,7 +598,7 @@ function materializeIntent(
         title: "Siapkan & Audit Alat Bukti Anda",
         summary:
           intent.focusNote ||
-          "Susun kronologi dan cek kekuatan bukti sesuai Pasal 235 UU 20/2025 (cek aturan peralihan) & UU ITE agar siap cetak A4.",
+          "Susun kronologi dan periksa kelengkapan bukti sebelum mencetak.",
         metrics: items.slice(0, 2).map((item, idx) => ({
           label: `Prioritas Bukti ${idx + 1}`,
           value: item,

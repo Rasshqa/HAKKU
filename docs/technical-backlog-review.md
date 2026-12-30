@@ -82,10 +82,10 @@ Di PostgreSQL, setiap penghapusan arsip memanfaatkan relasi anak ON DELETE CASCA
 
 | Pemeriksaan | Hasil dan lingkup |
 | --- | --- |
-| Node | 128 lulus, 0 gagal, 0 dilewati. Termasuk dua pengujian PostgreSQL nyata di klaster sementara. Cakupan file TypeScript yang termuat 85,06% baris, 75,87% cabang, 88,44% fungsi. TSX dan modul yang tidak dimuat berada di luar pengukuran. |
+| Node | 141 lulus, 0 gagal, 0 dilewati. Termasuk dua pengujian PostgreSQL nyata di klaster sementara. Cakupan file TypeScript yang termuat 87,02% baris, 76,10% cabang, 89,66% fungsi. TSX dan modul yang tidak dimuat berada di luar pengukuran. |
 | PostgreSQL | Uji dua akun, perubahan parameter, penolakan, percobaan bersamaan, kedaluwarsa, kegagalan dalam transaksi, kuota dan hitungan giliran. Uji persetujuan lulus pada skema public dan legacy_v1. Uji terpisah membaca arsip ketika public.cases berbeda. Pengujian berdasarkan kode dan UUID mencakup detail, perubahan status, ceklis serta penghapusan. Pengguna kedua tetap dapat membuka berkasnya setelah seluruh percobaan akun pertama. Dua migrasi berulang di database lokal berhasil. |
 | Web | Lint, pemeriksaan tipe dan build produksi lokal berhasil. Instalasi bersih dan pemeriksaan dependensi dilakukan pada putaran sebelumnya. Next.js menghasilkan 36 halaman statis. Hasil npm audit mencatat 0 temuan dari registri saat uji setelah pembaruan jsPDF, Zod, Next dan PostCSS. |
-| Flutter | Analisis bersih dan 58 pengujian lulus. LCOV mencatat 2.354 dari 6.435 baris. APK debug Android berhasil dibangun. Uji instalasi, notifikasi dan penyimpanan rahasia pada perangkat fisik masih terbuka. |
+| Flutter | Analisis bersih dan 65 pengujian lulus. LCOV mencatat 2.527 dari 6.505 baris. APK debug Android berhasil dibangun. Uji instalasi, notifikasi dan penyimpanan rahasia pada perangkat fisik masih terbuka. |
 | API lokal pada putaran terdahulu | Dua sesi sintetis pada build saat pengujian. Data upah yang belum dikonfirmasi memicu klarifikasi. Setelah konfirmasi, kartu estimasi dan satu usulan muncul. Akun kedua ditolak saat mengambil keputusan (409) serta membaca, mengubah status, memperbarui daftar periksa dan menghapus arsip (404). Pemilik berhasil menyimpan, membaca dan menghapus. Pengulangan persetujuan mendapat 409. |
 | Chromium | Dua putaran sebelum pengetatan validasi upah memakai data sintetis, sesi lokal bertanda tangan, PostgreSQL dan penyedia mock. Estimasi muncul, penolakan menjaga jumlah kasus, persetujuan menambah satu, pengulangan keduanya menghasilkan 409. Kode kasus tampak di arsip. Impor dan ekspor JSON tanpa parameter URL, unduhan PDF diawali %PDF-. Perjalanan terakhir sekitar 14,1 detik termasuk akses alat dan PDF. |
 | Responsivitas | Sepuluh rute pada 390 dan 1440 piksel menghasilkan HTTP 200 dan selisih lebar dokumen 0. Cakupan meliputi beranda, konsultasi, darurat, tenggat, kalkulator, kasus, rujukan, kontrak, bukti dan dokumen. Uji ini mengukur batas lebar. Pembaca layar memerlukan uji interaksi tersendiri. |
@@ -95,6 +95,8 @@ Di PostgreSQL, setiap penghapusan arsip memanfaatkan relasi anak ON DELETE CASCA
 Tes memakai klaster PostgreSQL lokal dengan dua database sementara. Eksekusi ulang DDL persetujuan di skema uji berhasil. Sebelum menggunakan server baru pada instalasi yang sudah berjalan, terapkan [approvals.sql](../HAKKU-WEB/src/modules/db/approvals.sql) sesuai bagian migrasi. Pastikan peran pemilik bisa memasang pemicu dan peran aplikasi bisa menulis kejadian. Sertakan `public.agent_approval_events` dalam kebijakan akses, retensi dan penghapusan akun. Kejadian dibatasi ke metadata keputusan. ID pemilik tetap dapat dikaitkan dengan akun.
 
 Konsultasi mengirim pesan pengguna yang disaring, kategori dan petunjuk tindak lanjut. Penilaian bukti mengirim jenis bukti yang tersedia. Analisis cerita dan kontrak dapat mengirim cuplikan setelah penyamaran. Aplikasi seluler dapat memakai Gemini dengan kunci pribadi. Tes mencegat permintaan sintetis dan tidak mengukur retensi pihak luar. Periksa [ketentuan Gemini](https://ai.google.dev/gemini-api/terms) untuk paket yang digunakan. Dokumentasikan operator, penyedia lanjutan, masa penyimpanan, pelatihan, akses petugas dan mekanisme penghapusan pada akun 9router dan Gemini yang digunakan sebelum menutup P0-04.13. [Dokumentasi 9router](https://docs.9router.com/) menjelaskan pemilihan rute. Tujuan akhir permintaan bergantung pada konfigurasi operator.
+
+Menurut [ketentuan penggunaan data Gemini](https://ai.google.dev/gemini-api/terms), masukan dan jawaban pada layanan gratis dapat digunakan untuk pengembangan produk dan ditinjau manusia. Hindari mengirim informasi pribadi, sensitif atau rahasia melalui layanan gratis. Pada layanan berbayar, Google menyatakan bahwa masukan dan jawaban tidak dipakai untuk peningkatan produk, tetapi pencatatan untuk pencegahan penyalahgunaan tetap berlaku. [Kebijakan pemantauan](https://ai.google.dev/gemini-api/docs/usage-policies) menyebut masa 55 hari untuk data yang dicakup kebijakan itu. Jangan menganggap angka tersebut berlaku untuk log perantara atau semua konfigurasi. Catat jenis paket dan tujuan akhir tiap rute tanpa menyertakan kunci atau isi kasus.
 
 ## Performa
 
@@ -111,6 +113,8 @@ Lighthouse 13 pada build produksi lokal untuk halaman utama. Simulasi Chromium d
 Kueri berurutan dengan sesi sintetis pada localhost menghasilkan p50, p95, p99 sebesar 7, 13, 214 ms untuk 20 GET daftar kasus dan 10, 28, 28 ms untuk empat POST chat aturan lokal. Sampel ini terlalu kecil untuk mengukur p99 layanan publik. Hasil penyedia AI eksternal, INP, beban serentak, cold start dan jaringan lapangan masih perlu diukur. Skor rendah perlu diuji ulang pada mesin khusus dengan pengulangan yang sama.
 
 ## Migrasi dan pemulihan
+
+Untuk revisi 2026-12-review.5, rilis API kasus lebih dulu. Server menormalkan kategori Flutter lama, mengabaikan sitasi dari klien dan menentukan sumber dari kategori. Klien baru tidak mengirim sumber pengisi yang diwajibkan server lama. Jika perlu kembali ke server lama, pulihkan klien yang kompatibel terlebih dahulu. Tidak ada migrasi ulang arsip lama dalam perubahan ini.
 
 1. Pisahkan database, peran, OAuth, dan rahasia tiap lingkungan. Pulihkan salinan sintetis di staging. Periksa skema kasus aktif dan hak akses peran aplikasi. Ambil cadangan dan buktikan pemulihan ke database baru.
 2. Uji DDL dua kali dengan peran pemilik tabel. Untuk instalasi baru jalankan `npm run db:migrate`. Pada skema kasus yang sudah ada, periksa kompatibilitas lalu terapkan `psql -v ON_ERROR_STOP=1 --single-transaction -f src/modules/db/approvals.sql` dengan variabel PG lingkungan tujuan. Pastikan tiga tabel terbaca dan dapat ditulis hanya dari peran aplikasi. Periksa koneksi TLS dan pool.
@@ -142,6 +146,22 @@ psql -X -v ON_ERROR_STOP=1 -f src/modules/db/expire-proposals.sql
 | trigger_emergency_protocol | Membuka informasi keselamatan. Pengguna memilih layanan dan memulai panggilan. |
 
 ## Peninjauan materi hukum
+
+### Hasil pemeriksaan 17 P0
+
+[Bukti per butir, sumber dan batas pengujian](p0-validation.md) mencakup revisi 2026-12-review.7. Enam butir memenuhi pemeriksaan lokal. P0-04.10, P0-06.21 dan P0-07.02 masih parsial. P0-04.13, P0-06.02–04, P0-06.08–10 dan P0-06.23 memerlukan validasi lebih lanjut.
+
+Pada analisis awal, Gemini dan 9router hanya menentukan kategori dan tingkat urgensi. Aplikasi menyusun pertanyaan, fakta dan nomor bantuan secara lokal. Pengujian memakai respons buatan untuk memeriksa bahwa nomor dan pasal dari penyedia tidak ditampilkan. Untuk konsultasi bebas, penyaringan pola masih dapat melewatkan klaim tanpa sitasi. Penyaringan angka panjang dapat menyamarkan nominal besar.
+
+### Asal tanggal awal instrumen
+
+Revisi 2026-12-review.5 mencatat tanggal awal instrumen utama pada 11 kategori web dan enam entri Flutter, terpisah dari tanggal telaah ahli. Tanggal historis BW mengikuti [kajian pada JDIH Tanjung Jabung Timur](https://jdih.tanjabtimkab.go.id/storage/documents/tZcUcegB6E1rKChABVohbCVdgcevdpsq2edIREw0.pdf#page=1). Penerapan per pasal dan golongan pada waktu tertentu perlu ditinjau terpisah.
+
+- Rujukan ketenagakerjaan dan bantuan hukum mencakup [penundaan UU 2/2004](https://jdih.kemnaker.go.id/asset/data_puu/peraturan_file_314.pdf), [UU 13/2003](https://jdih.kemenkeu.go.id/api/download/fulltext/2003/13TAHUN2003UU.htm), [PP 35/2021](https://jdih.kemnaker.go.id/asset/data_puu/PP352021.pdf) dan [UU 16/2011](https://peraturan.bpk.go.id/Details/39234/uu-no-16-tahun-2011).
+- Untuk kategori lain, lihat [UU 5/1960](https://peraturan.bpk.go.id/Details/51310/uu-no-5-tahun-1960), [UU 22/2009](https://peraturan.bpk.go.id/Details/38654/uu-no-22-tahun-2009), [UU 25/2009](https://peraturan.bpk.go.id/Details/38748/uu-no-25-tahun-2009), [UU 20/2016](https://peraturan.bpk.go.id/Details/37595/uu-no-20-tahun-2016) dan [UU 20/2025](https://jdih.pu.go.id/internal/assets/assets/produk/UU/2025/12/2025uu20.pdf#page=183).
+- Kalender nasional dibandingkan dengan pengumuman Sekretariat Negara untuk [2026](https://www.setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2026) dan [2027](https://www.setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2027).
+
+### Proses pembaruan
 
 Untuk pembaruan P0-06.19, ubah rujukan serta catatan ketidakpastian pada web dan Flutter. Cocokkan ID instrumen, tautan dan tanggal yang dapat dibuktikan. Perbarui CORPUS_VERSION dan corpusVersion bersama. Jalankan `node --import tsx --test tests/privacy-and-legal.test.ts` dari HAKKU-WEB. Tinjau perbedaan sebelum menambahkan sidik SHA-256 yang dilaporkan ke daftar versi pada tes. Pertahankan versi lama. Uji arsip PostgreSQL dan fixture tenggat. Kutipan baru menyimpan sourceRevision di articles_cited. Kutipan lama tanpa metadata tetap terbaca dan versi asalnya tidak diketahui.
 

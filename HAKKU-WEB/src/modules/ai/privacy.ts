@@ -78,6 +78,17 @@ const PII_PATTERNS: Array<{ type: string; pattern: RegExp; replacement: string }
     pattern: /\b(?:no\.?\s*(?:rek(?:ening)?|hp|telp)|norek|rekening|nik|npwp|ktp|kk|iban|bca|bni|bri|mandiri|bsi|cimb|danamon)\b\s*[:=#.-]?\s*(?:\+?62\s*)?(?:\d[ ().-]?){6,21}\d\b/gi,
     replacement: "[IDENTITAS_DISAMARKAN]",
   },
+  // Mask grouped identifiers before the final contiguous digit fallback.
+  {
+    type: "identifier",
+    pattern: /\d(?:[ \t\u00a0.()-]{0,3}\d){8,}/g,
+    replacement: "[IDENTITAS_DISAMARKAN]",
+  },
+  {
+    type: "identifier",
+    pattern: /\b(?:iban|swift|bic)\s*[:=-]?\s*[a-z]{2}[a-z0-9]{6,32}\b/gi,
+    replacement: "[IDENTITAS_DISAMARKAN]",
+  },
 ];
 
 /**
@@ -191,7 +202,7 @@ export function verifyCitationsAgainstCorpus(text: string): CitationVerification
 // Provider prose may include an invented instrument without any numbered article.
 export function hasGeneratedCitation(text: string): boolean {
   const plain = text.normalize("NFKC").replace(/[*_\u200B-\u200D]/g, "");
-  return /\b(?:pasal|ayat|uu(?:d)?|undang[- ]undang|pp|pojk|perpu|perppu|perpres|permen\w*|perma|putusan\s+(?:mk|ma)|kuh(?:ap|p(?:erdata)?))\b/i.test(plain);
+  return /\b(?:pasal|ayat|uu(?:d)?|undang[- ]undang|pp|peraturan\s+(?:pemerintah|presiden|menteri|daerah|otoritas|mahkamah)|perda|sema|surat\s+edaran|keppres|inpres|skep|kepmen\w*|yurisprudensi|putusan\s+(?:nomor|pengadilan|mahkamah)|pojk|perpu|perppu|perpres|permen\w*|perma|putusan\s+(?:mk|ma)|kuh(?:ap|p(?:erdata)?))\b/i.test(plain);
 }
 
 export function filterLegalReply(text: string) {
@@ -207,7 +218,9 @@ export function filterLegalReply(text: string) {
         rest = rest.replaceAll(label.toLowerCase(), "");
       }
     }
-    return !hasGeneratedCitation(rest);
+    // An exact label establishes identity only. A model can attach a
+    // fabricated holding or a different subsection to a genuine label.
+    return !/[\p{L}\p{N}]/u.test(rest);
   });
   return { text: kept.join("\n").trim(), omitted: lines.length !== kept.length };
 }

@@ -74,6 +74,7 @@ export async function POST(request: NextRequest) {
     const remaining = parseResult.data.remainingContractMonths;
     const needsRemaining = terminationReason === "pkwt_early_employer";
     if (!reason?.applicableTo.includes(employmentType) || !monthlySalary ||
+        (terminationReason !== "resignation" && parseResult.data.voluntarySeparationPay > 0) ||
         (needsRemaining ? remaining === 0 : remaining > 0) ||
         (employmentType === "pkwt" && (parseResult.data.unusedLeaveDays || parseResult.data.voluntarySeparationPay)) ||
         !Number.isInteger(yearsOfService) || !Number.isInteger(monthsOfService) ||

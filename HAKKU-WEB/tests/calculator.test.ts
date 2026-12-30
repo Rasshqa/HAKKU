@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
@@ -143,4 +144,29 @@ describe("Calculator Engine: PP No. 35 Tahun 2021 Statutory Compensation", () =>
       assert.ok(reason.legalBasis.includes("PP No. 35"));
     });
   });
+});
+
+it("rejects incompatible reasons and excludes separation pay outside resignation", () => {
+  const input = { employmentType:"pkwtt", terminationReason:"retirement", monthlySalary:6000000,
+    yearsOfService:3, monthsOfService:0, voluntarySeparationPay:1000000 } as const;
+  assert.throws(() => calculateCompensation({...input, employmentType:"pkwt"}), RangeError);
+  assert.equal(calculateCompensation(input).voluntarySeparationPayAmount, 0);
+  for (let months=1; months<=60; months++) {
+    const value = calculateCompensation({...input, employmentType:"pkwt", terminationReason:"pkwt_end",
+      yearsOfService:Math.floor(months/12),monthsOfService:months%12});
+    assert.equal(value.grandTotal, months*500000);
+  }
+});
+
+it("checks every supported PKWTT reason against the shared three-year examples", () => {
+  const rows = JSON.parse(readFileSync("../docs/severance-fixtures.json", "utf8"));
+  const reasons = TERMINATION_REASONS.filter(r => r.applicableTo.includes("pkwtt"));
+  assert.deepEqual(rows.map((row: {reason:string}) => row.reason), reasons.map(r => r.id));
+  for (const {reason, up, upmk} of rows) {
+    const result = calculateCompensation({employmentType:"pkwtt", terminationReason:reason,
+      monthlySalary:6000000, yearsOfService:3, monthsOfService:0});
+    assert.equal(result.pesangonAmount, up, reason);
+    assert.equal(result.upmkAmount, upmk, reason);
+    assert.equal(result.grandTotal, up + upmk, reason);
+  }
 });

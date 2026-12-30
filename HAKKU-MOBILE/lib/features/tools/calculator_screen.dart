@@ -615,7 +615,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   Text(
                     _contractType == ContractType.pkwt
                         ? 'Periksa masa kerja terus-menerus, perpanjangan, status pekerja asing dan ketentuan usaha mikro atau kecil sebelum memakai estimasi.'
-                        : 'Simulasi memakai faktor PP 35/2021. Periksa alasan PHK, perjanjian kerja dan dampak Putusan MK 168/PUU-XXI/2023 bersama pendamping hukum.',
+                        : 'Simulasi memakai faktor PP 35/2021. Periksa batas minimum pesangon menurut Putusan MK 168/PUU-XXI/2023, terutama bila faktor di bawah satu. Periksa juga pengecualian usaha mikro dan kecil.',
                   ),
                   const SizedBox(height: 12),
                   // Action Buttons
@@ -626,7 +626,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                           onPressed: () {
                             HapticFeedback.lightImpact();
                             final text =
-                                'Estimasi Hak Kompensasi HAKKU:\nTotal: ${HakkuFormatters.formatRupiah(_result!.grandTotal)}\nDasar: PP No. 35/2021';
+                                'Simulasi HAKKU — ${_contractType.code}\nTotal: ${HakkuFormatters.formatRupiah(_result!.grandTotal)}\n'
+                                'PP 35/2021. Periksa masa kerja, dasar upah dan pengecualian. '
+                                '${_contractType == ContractType.pkwtt ? "Periksa batas minimum menurut Putusan MK 168/PUU-XXI/2023." : "Sisa kontrak adalah asumsi terpisah dari kompensasi."}';
                             Clipboard.setData(ClipboardData(text: text));
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(

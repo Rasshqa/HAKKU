@@ -129,7 +129,9 @@ it("legal snapshots share instrument IDs and keep pending review metadata explic
     ids.add(item.id);
     assert.ok(item.instrumentIds.includes(item.linkedInstrumentId));
     assert.notEqual(new URL(item.sourceUrl).pathname, "/");
-    if (item.effectiveFrom) assert.ok(Number.isFinite(Date.parse(item.effectiveFrom)));
+    assert.ok(item.effectiveFrom);
+    assert.equal(new Date(item.effectiveFrom).toISOString().slice(0, 10), item.effectiveFrom);
+    assert.equal(caseLegalSource(item.category).linkedInstrumentId, item.linkedInstrumentId);
     const archived = caseLegalSource(item.category);
     assert.equal(archived.corpusVersion,CORPUS_VERSION);
     assert.deepEqual(archived.instrumentIds,item.instrumentIds);
@@ -154,9 +156,21 @@ it("changes to either legal corpus require a new shared release version", () => 
     .digest("hex");
   // Retain older versions so archived references cannot silently change meaning.
   const releases: Record<string, string> = {
+    "2026-12-review.7": "6f7ab243ffaa30b4ffb8429f291d1ac2e28c38996f93ad1c59298abe5ca23af6",
+    "2026-12-review.6": "6cdf9d025a7b7f7b998261dca3601925b2a1c37c5303bd4284c411ee8ec240a0",
+    "2026-12-review.5": "960c686964520a0ab19e05acc778aae70b98da710d22b85ac974f12ffff284db",
     "2026-12-review.4": "22cdb80979287f9de13a66e8f3c9836d80eb9f5ccd0d5f8d71cbe55bb556ca88",
     "2026-12-review.3": "d649b245b7948dea2358348ffcd2c468e0a58cedf1e0a90118c7603b88b9c5b9",
   };
   assert.equal(fingerprint, releases[CORPUS_VERSION],
     "Bump both corpus versions and record the new fingerprint: " + fingerprint);
+});
+
+it("keeps updated wage, transition, collection and trademark references distinct", () => {
+  const corpus = VERIFIED_LEGAL_CORPUS;
+  assert.ok(corpus.labor.instrumentIds.includes("pp49-2025"));
+  assert.match(corpus.criminal_safety.uncertainties.join(" "), /Pasal 361/);
+  assert.match(corpus.finance_loans.articles[0].officialContent, /kontak darurat tidak diperbolehkan/);
+  assert.doesNotMatch(corpus.finance_loans.articles[1].officialContent, /5 tahun/);
+  assert.match(corpus.tax_business.articles[0].articleLabel, /83 dan 100/);
 });

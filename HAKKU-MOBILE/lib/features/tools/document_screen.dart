@@ -108,7 +108,6 @@ class _DocumentScreenState extends State<DocumentScreen> {
       recipientAddress: _recipientAddressController.text,
       letterCity: _cityController.text,
       responseDeadlineDays: _responseDays,
-      proposedMeetingDate: '7 (tujuh) hari kerja setelah surat ini diterima',
     );
 
     return DocumentTemplateEngine.generate(
